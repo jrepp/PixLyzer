@@ -1,7 +1,8 @@
-package de.bixilon.pixlyzer.generator
+package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.core.Registry
 import net.minecraft.stats.Stat
 import net.minecraft.stats.StatFormatter
@@ -31,13 +32,17 @@ object StatisticsGenerator : Generator(
                 else -> "other"
             })
 
-            val subStatistics = JsonArray()
+            val sortedStatistics: MutableSet<String> = mutableSetOf()
             for (subStatistic in statistic) {
                 val key = when (subStatistic) {
                     is Stat -> subStatistic.name
                     else -> subStatistic.toString()
                 }
-                subStatistics.add(key)
+                sortedStatistics.add(key)
+            }
+            val subStatistics = JsonArray()
+            for (subStatistic in sortedStatistics.toSortedSet()) {
+                subStatistics.add(subStatistic)
             }
             if (subStatistics.size() > 0) {
                 statisticData.add("sub_statistics", subStatistics)

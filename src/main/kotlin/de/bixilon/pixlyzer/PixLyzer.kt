@@ -1,11 +1,18 @@
 package de.bixilon.pixlyzer
 
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.Util
+import net.minecraft.DetectedVersion
 import net.minecraft.core.Registry
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.FileWriter
+import java.security.MessageDigest
+import java.util.*
+import java.util.zip.GZIPOutputStream
 
 
 object PixLyzer {
@@ -16,6 +23,7 @@ object PixLyzer {
 
     private val GSON = GsonBuilder()
         .create()
+
     private val PRETTY_GSON = GsonBuilder()
         .setPrettyPrinting()
         .create()
@@ -25,6 +33,23 @@ object PixLyzer {
     fun main(args: Array<String>) {
         println("Starting PixLyzer")
 
+        if (args.size != 3) {
+            error("Usage: java -cp minecraft,pixlyzer de.bixilon.pixlyzer.PixLyzer <Output directory> <Hash directory> <Assets index>")
+        }
+
+        val outputDirectory = File(args[0])
+        outputDirectory.mkdirs()
+        val hashDirectory = File(args[1])
+        hashDirectory.mkdirs()
+        val assetsIndex = File(args[2])
+
+
+        try {
+            Class.forName("net.minecraft.DetectedVersion")
+        } catch (exception: Exception) {
+            throw IllegalStateException("Can not find minecraft in the classpath. Please add it to the classpath and restart PixLyzer", exception)
+        }
+
 
         println("Loading classes...")
         val classesLoadStartTime = System.currentTimeMillis()
@@ -33,42 +58,85 @@ object PixLyzer {
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 
-        File("out/").mkdirs()
 
+        val all = JsonObject()
         for (generator in Generators.GENERATORS) {
             val startTime = System.currentTimeMillis()
             println("Starting ${generator.name}...")
 
             generator.generate()
 
-            println("Saving to out/${generator.fileName}")
+            println("Saving to ${outputDirectory.absolutePath}/${generator.fileName}.json")
 
-            val fileWriter = FileWriter("out/${generator.fileName}.json")
-            fileWriter.write(PRETTY_GSON.toJson(generator.data))
-            fileWriter.close()
-
-            val minFileWriter = FileWriter("out/${generator.fileName}.min.json")
-            minFileWriter.write(GSON.toJson(generator.data))
-            minFileWriter.close()
+            writeJson("out/${generator.fileName}", generator.data)
+            all.add(generator.fileName, generator.data)
 
 
             println("Done generating ${generator.name} in ${System.currentTimeMillis() - startTime}ms, generated ${generator.entries} entries.")
         }
 
+        println("Writing all to file...")
 
-        println("Generating entity data")
+        writeJson("${outputDirectory.absolutePath}/all", all)
 
-        //     for (entityType in Registry.ENTITY_TYPE) {
-        //         val resourceIdentifier = Registry.ENTITY_TYPE.getKey(entityType)
-        //         val entity = entityType.spawn(DummyLevel, null, null, BlockPos(0, 0, 0), MobSpawnType.COMMAND, true, true)
-        //         if (entity is LivingEntity) {
-        //             println("Max health($resourceIdentifier): " + entity.attributes.getInstance(SharedMonsterAttributes.MAX_HEALTH)?.value)
-        //         } else {
-        //             println(resourceIdentifier)
-        //         }
-        //     }
+        val encodedOutput = GSON.toJson(all).byteInputStream()
+
+        val tempFileOutputPath = System.getProperty("java.io.tmpdir") + "/" + UUID.randomUUID().toString()
+
+        val fileOutputStream = GZIPOutputStream(FileOutputStream(tempFileOutputPath))
+
+
+        val buffer = ByteArray(4096)
+        var length: Int
+        while (encodedOutput.read(buffer, 0, buffer.size).also { length = it } != -1) {
+            fileOutputStream.write(buffer, 0, length)
+        }
+        fileOutputStream.close()
+
+
+        val fileInputStream = FileInputStream(tempFileOutputPath)
+
+        val crypt = MessageDigest.getInstance("SHA-1")
+
+        while (fileInputStream.read(buffer, 0, buffer.size).also { length = it } != -1) {
+            crypt.update(buffer, 0, length)
+        }
+        fileInputStream.close()
+
+        val hash: String = Util.byteArrayToHexString(crypt.digest())
+
+        val outputFile = File(hashDirectory.absolutePath + "/" + hash.substring(0, 2) + "/" + hash + ".gz")
+        outputFile.parentFile.mkdirs()
+
+        if (outputFile.exists()) {
+            println("Hash file does already exist, skipping")
+        } else {
+            File(tempFileOutputPath).renameTo(outputFile)
+            println("Generated and saved hash file to ${outputFile.absolutePath}")
+
+            val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath)
+
+            val versionId = DetectedVersion.tryDetectVersion().id
+
+            assetsIndexJson.addProperty(versionId, hash)
+
+            val fileWriter = FileWriter(assetsIndex.absolutePath)
+            fileWriter.write(PRETTY_GSON.toJson(assetsIndexJson))
+            fileWriter.close()
+
+        }
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")
+    }
+
+    private fun writeJson(path: String, data: JsonObject) {
+        val fileWriter = FileWriter("$path.json")
+        fileWriter.write(PRETTY_GSON.toJson(data))
+        fileWriter.close()
+
+        val minFileWriter = FileWriter("$path.min.json")
+        minFileWriter.write(GSON.toJson(data))
+        minFileWriter.close()
     }
 
 }

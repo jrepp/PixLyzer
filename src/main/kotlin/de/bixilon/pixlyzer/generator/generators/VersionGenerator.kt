@@ -1,5 +1,6 @@
-package de.bixilon.pixlyzer.generator
+package de.bixilon.pixlyzer.generator.generators
 
+import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.DetectedVersion
 
 object VersionGenerator : Generator(

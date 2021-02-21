@@ -1,9 +1,10 @@
-package de.bixilon.pixlyzer.generator
+package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.dummy.DummyPlayer
 import de.bixilon.pixlyzer.dummy.chunk.DummyLevel
+import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
 import net.minecraft.network.syncher.EntityDataAccessor
@@ -44,30 +45,56 @@ object EntityGenerator : Generator(
             entityData.addProperty("size_fixed", entityType.dimensions.fixed)
 
             val entity = summonEntity(entityType)
+            val entity2 = summonEntity(entityType)
+            // some entities have random values, we can and will ignore these ones
 
-            if (entity is LivingEntity) {
+            if (entity is LivingEntity && entity2 is LivingEntity) {
                 entity.attributes.getInstance(SharedMonsterAttributes.MAX_HEALTH)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.MAX_HEALTH)?.value) {
+                        return
+                    }
                     entityData.addProperty("max_health", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.FOLLOW_RANGE)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.FOLLOW_RANGE)?.value) {
+                        return
+                    }
                     entityData.addProperty("follow_range", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.MOVEMENT_SPEED)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.MOVEMENT_SPEED)?.value) {
+                        return
+                    }
                     entityData.addProperty("movement_speed", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.FLYING_SPEED)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.FLYING_SPEED)?.value) {
+                        return
+                    }
                     entityData.addProperty("flying_speed", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.ATTACK_DAMAGE)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.ATTACK_DAMAGE)?.value) {
+                        return
+                    }
                     entityData.addProperty("attack_damage", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.ARMOR)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.ARMOR)?.value) {
+                        return
+                    }
                     entityData.addProperty("armor", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.ARMOR_TOUGHNESS)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.ARMOR_TOUGHNESS)?.value) {
+                        return
+                    }
                     entityData.addProperty("armor_toughness", it)
                 }
                 entity.attributes.getInstance(SharedMonsterAttributes.LUCK)?.value?.let {
+                    if (it != entity2.attributes.getInstance(SharedMonsterAttributes.LUCK)?.value) {
+                        return
+                    }
                     entityData.addProperty("luck", it)
                 }
             }

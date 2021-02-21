@@ -1,5 +1,7 @@
 package de.bixilon.pixlyzer.generator
 
+import de.bixilon.pixlyzer.generator.generators.*
+
 
 object Generators {
     val GENERATORS: List<Generator> = mutableListOf(
@@ -19,5 +21,10 @@ object Generators {
         BlockEntityGenerator,
         StatisticsGenerator,
         VersionGenerator,
+        VillagerTypeGenerator,
+        PointOfInterestGenerator,
+        VillagerProfessionGenerator,
+        MenuTypeGenerator,
+        SoundEventGenerator,
     )
 }

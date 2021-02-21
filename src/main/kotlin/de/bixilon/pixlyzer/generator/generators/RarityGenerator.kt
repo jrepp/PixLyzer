@@ -1,6 +1,7 @@
-package de.bixilon.pixlyzer.generator
+package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.world.item.Rarity
 
 object RarityGenerator : Generator(

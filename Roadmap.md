@@ -1,17 +1,15 @@
 # Roadmap
 
-## Planned features
+## Features implemented
 
 - Entity data
   - Entity id, sizes, health, modifiers
   - Identifier, Inherits
   - Meta data
-  - Entity animations
 - Items
 - Dimensions
 - Blocks
 - Biomes
-- Achievements
 - Particles
 - Statistics
 - General version information
@@ -19,7 +17,6 @@
   - Protocol version
   - Data version
 - Block entities
-- Block actions
 - Sounds
   - Categories
   - Sounds
@@ -28,5 +25,8 @@
 
 - Entity data
   - Models
+  - Entity animations
 - Recipes
 - Packets
+- Block actions
+- Achievements

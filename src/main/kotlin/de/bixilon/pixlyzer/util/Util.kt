@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.util
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.FileInputStream
 import java.io.InputStreamReader
 
 object Util {
@@ -18,6 +19,21 @@ object Util {
         val json: JsonObject = JsonParser().parse(reader).asJsonObject
         reader.close()
         return json
+    }
+
+    fun readJsonFile(path: String): JsonObject {
+        val reader = InputStreamReader(FileInputStream(path))
+        val json: JsonObject = JsonParser().parse(reader).asJsonObject
+        reader.close()
+        return json
+    }
+
+    fun byteArrayToHexString(byteArray: ByteArray): String {
+        val result = StringBuilder()
+        for (value in byteArray) {
+            result.append(((value.toInt() and 0xff) + 0x100).toString(16).substring(1))
+        }
+        return result.toString()
     }
 
 }

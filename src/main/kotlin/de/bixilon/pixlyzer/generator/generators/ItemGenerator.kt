@@ -1,7 +1,8 @@
-package de.bixilon.pixlyzer.generator
+package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.core.Registry
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
@@ -47,7 +48,7 @@ object ItemGenerator : Generator(
             }
             if (item is DiggerItem) {
                 val blocks = JsonArray()
-                (DIGGER_ITEM_BLOCKS_FIELD.get(item) as Set<Block>?)?.let {
+                (DIGGER_ITEM_BLOCKS_FIELD.get(item) as Set<Block>?)?.toSortedSet { block: Block, block1: Block -> Registry.BLOCK.getId(block) - Registry.BLOCK.getId(block1) }?.let {
                     for (block in it) {
                         blocks.add(Registry.BLOCK.getId(block))
                     }
@@ -67,7 +68,7 @@ object ItemGenerator : Generator(
             }
             if (item is AxeItem) {
                 val stripables = JsonArray()
-                (AXE_ITEM_STRIPABLES_FIELD.get(item) as Map<Block, Block>?)?.let {
+                (AXE_ITEM_STRIPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getId(block) - Registry.BLOCK.getId(block1) }?.let {
                     for ((_, block) in it) {
                         stripables.add(Registry.BLOCK.getId(block))
                     }
@@ -91,7 +92,7 @@ object ItemGenerator : Generator(
             }
             if (item is HoeItem) {
                 val tillables = JsonArray()
-                (HOE_ITEM_TILLABLES_FIELD.get(item) as Map<Block, BlockState>?)?.let {
+                (HOE_ITEM_TILLABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getId(block) - Registry.BLOCK.getId(block1) }?.let {
                     for ((_, state) in it) {
                         tillables.add(Block.getId(state))
                     }
@@ -107,7 +108,7 @@ object ItemGenerator : Generator(
             }
             if (item is ShovelItem) {
                 val flattenables = JsonArray()
-                (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.let {
+                (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getId(block) - Registry.BLOCK.getId(block1) }?.let {
                     for ((_, state) in it) {
                         flattenables.add(Block.getId(state))
                     }
@@ -128,7 +129,11 @@ object ItemGenerator : Generator(
                 itemData.addProperty("attack_speed", ATTACK_SPEED_SWORD_ITEM_FIELD.getFloat(item))
             }
 
-            // ToDo: Record Item,
+            if (item is RecordItem) {
+                itemData.addProperty("analog_output", item.analogOutput)
+                itemData.addProperty("sound", Registry.SOUND_EVENT.getId(item.sound))
+            }
+
 
             itemData.addProperty("class", item::class.java.simpleName)
 
