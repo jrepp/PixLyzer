@@ -68,7 +68,7 @@ object PixLyzer {
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.fileName}.json")
 
-            writeJson("out/${generator.fileName}", generator.data)
+            writeJson("${outputDirectory.absolutePath}/${generator.fileName}", generator.data)
             all.add(generator.fileName, generator.data)
 
 
@@ -114,16 +114,13 @@ object PixLyzer {
             File(tempFileOutputPath).renameTo(outputFile)
             println("Generated and saved hash file to ${outputFile.absolutePath}")
 
-            val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath)
+            val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
             val versionId = DetectedVersion.tryDetectVersion().id
 
             assetsIndexJson.addProperty(versionId, hash)
 
-            val fileWriter = FileWriter(assetsIndex.absolutePath)
-            fileWriter.write(PRETTY_GSON.toJson(assetsIndexJson))
-            fileWriter.close()
-
+            writeJson(assetsIndex.absolutePath, assetsIndexJson)
         }
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")

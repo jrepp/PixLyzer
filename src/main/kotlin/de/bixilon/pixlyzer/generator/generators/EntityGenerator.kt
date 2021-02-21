@@ -1,20 +1,14 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.PixLyzer
-import de.bixilon.pixlyzer.dummy.DummyPlayer
-import de.bixilon.pixlyzer.dummy.chunk.DummyLevel
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.MobSpawnType
-import net.minecraft.world.entity.fishing.FishingHook
-import net.minecraft.world.entity.global.LightningBolt
 import net.minecraft.world.entity.monster.SharedMonsterAttributes
 
 object EntityGenerator : Generator(
@@ -44,8 +38,8 @@ object EntityGenerator : Generator(
             entityData.addProperty("height", entityType.dimensions.height)
             entityData.addProperty("size_fixed", entityType.dimensions.fixed)
 
-            val entity = summonEntity(entityType)
-            val entity2 = summonEntity(entityType)
+            val entity = EntitySpawner.summonEntity(entityType)
+            val entity2 = EntitySpawner.summonEntity(entityType)
             // some entities have random values, we can and will ignore these ones
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
@@ -112,7 +106,7 @@ object EntityGenerator : Generator(
         for (entityType in Registry.ENTITY_TYPE) {
             val entity: Entity
             try {
-                entity = summonEntity(entityType)
+                entity = EntitySpawner.summonEntity(entityType)
             } catch (exception: Exception) {
                 continue
             }
@@ -179,22 +173,5 @@ object EntityGenerator : Generator(
         }
 
         return json
-    }
-
-    private fun summonEntity(entityType: EntityType<*>): Entity {
-        var entity = entityType.spawn(DummyLevel, null, DummyPlayer, BlockPos(0, 0, 0), MobSpawnType.COMMAND, true, true)
-
-        if (entity == null) {
-            entity = when (entityType) {
-                EntityType.PLAYER -> DummyPlayer
-                EntityType.LIGHTNING_BOLT -> LightningBolt(DummyLevel, 0.0, 0.0, 0.0, false)
-                EntityType.FISHING_BOBBER -> FishingHook(DummyPlayer, DummyLevel, 0, 0)
-                else -> entity
-            }
-        }
-        if (entity == null) {
-            error("Can not spawn entity ${Registry.ENTITY_TYPE.getKey(entityType)}")
-        }
-        return entity
     }
 }
