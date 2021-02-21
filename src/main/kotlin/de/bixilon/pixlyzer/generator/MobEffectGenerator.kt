@@ -28,12 +28,12 @@ object MobEffectGenerator : Generator(
 
             for ((attribute, modifier) in mobEffect.getModifiers()) {
                 val modifierData = JsonObject()
-                modifierData.addProperty("name", modifier.name)
+                modifierData.addProperty("name", modifier.name.toLowerCase())
                 modifierData.addProperty("uuid", modifier.id.toString())
                 modifierData.addProperty("amount", modifier.amount)
                 modifierData.addProperty("operation", modifier.operation.name.toLowerCase())
 
-                modifiers.add(attribute.name, modifierData)
+                modifiers.add(attribute.name.toLowerCase(), modifierData)
             }
 
             if (modifiers.size() > 0) {

@@ -49,10 +49,6 @@ object BlockGenerator : Generator(
 
             val colorProperties = DEFAULT_BLOCK_COLORS.getColoringProperties(block)
 
-            if (resourceIdentifier.toString() == "minecraft:oak_leaves") {
-                println()
-            }
-
             // tints
             when (block) {
                 Blocks.LARGE_FERN, Blocks.TALL_GRASS -> {
@@ -111,19 +107,19 @@ object BlockGenerator : Generator(
 
                     try {
                         val int = propertyValueName.toInt()
-                        propertyData.addProperty(property.name, int)
+                        propertyData.addProperty(property.name.toLowerCase(), int)
                         continue
                     } catch (exception: Exception) {
                     }
 
                     try {
                         val boolean = propertyValueName.toBoolean()
-                        propertyData.addProperty(property.name, boolean)
+                        propertyData.addProperty(property.name.toLowerCase(), boolean)
                         continue
                     } catch (exception: Exception) {
                     }
 
-                    propertyData.addProperty(property.name, propertyValueName)
+                    propertyData.addProperty(property.name.toLowerCase(), propertyValueName)
 
                 }
 

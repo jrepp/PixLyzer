@@ -20,7 +20,7 @@ object EnchantmentGenerator : Generator(
             enchantment.descriptionId?.let {
                 enchantmentData.addProperty("description_id", it)
             }
-            enchantmentData.addProperty("rarity", enchantment.rarity.name.toLowerCase())
+            enchantmentData.addProperty("rarity", enchantment.rarity.ordinal)
 
             enchantment.category?.let {
                 enchantmentData.addProperty("category", it.name.toLowerCase())

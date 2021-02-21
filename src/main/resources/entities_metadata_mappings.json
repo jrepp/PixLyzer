@@ -1,0 +1,494 @@
+{
+  "Entity": {
+    "data": {
+      "DATA_SHARED_FLAGS_ID": "ENTITY_FLAGS",
+      "DATA_AIR_SUPPLY_ID": "ENTITY_AIR_SUPPLY",
+      "DATA_CUSTOM_NAME": "ENTITY_CUSTOM_NAME",
+      "DATA_CUSTOM_NAME_VISIBLE": "ENTITY_CUSTOM_NAME_VISIBLE",
+      "DATA_SILENT": "ENTITY_SILENT",
+      "DATA_NO_GRAVITY": "ENTITY_NO_GRAVITY",
+      "DATA_POSE": "ENTITY_POSE",
+      "DATA_TICKS_FROZEN": "ENTITY_TICKS_FROZEN"
+    }
+  },
+  "LivingEntity": {
+    "data": {
+      "DATA_LIVING_ENTITY_FLAGS": "LIVING_ENTITY_FLAGS",
+      "DATA_HEALTH_ID": "LIVING_ENTITY_HEALTH",
+      "DATA_EFFECT_COLOR_ID": "LIVING_ENTITY_EFFECT_COLOR",
+      "DATA_EFFECT_AMBIENCE_ID": "LIVING_ENTITY_EFFECT_AMBIENCE",
+      "DATA_ARROW_COUNT_ID": "LIVING_ENTITY_ARROW_COUNT",
+      "DATA_STINGER_COUNT_ID": "LIVING_ENTITY_ABSORPTION_HEARTS",
+      "SLEEPING_POS_ID": "LIVING_ENTITY_BED_POSITION"
+    }
+  },
+  "Mob": {
+    "data": {
+      "DATA_MOB_FLAGS_ID": "MOB_FLAGS"
+    }
+  },
+  "Zombie": {
+    "data": {
+      "DATA_BABY_ID": "ZOMBIE_IS_BABY",
+      "DATA_SPECIAL_TYPE_ID": "ZOMBIE_SPECIAL_TYPE",
+      "DATA_DROWNED_CONVERSION_ID": "ZOMBIE_DROWNING_CONVERSION"
+    }
+  },
+  "AreaEffectCloud": {
+    "data": {
+      "DATA_RADIUS": "AREA_EFFECT_CLOUD_RADIUS",
+      "DATA_COLOR": "AREA_EFFECT_CLOUD_COLOR",
+      "DATA_WAITING": "AREA_EFFECT_CLOUD_WAITING",
+      "DATA_PARTICLE": "AREA_EFFECT_CLOUD_PARTICLE"
+    }
+  },
+  "ArmorStand": {
+    "data": {
+      "DATA_CLIENT_FLAGS": "ARMOR_STAND_FLAGS",
+      "DATA_HEAD_POSE": "ARMOR_STAND_HEAD_ROTATION",
+      "DATA_BODY_POSE": "ARMOR_STAND_BODY_ROTATION",
+      "DATA_LEFT_ARM_POSE": "ARMOR_STAND_LEFT_ARM_ROTATION",
+      "DATA_RIGHT_ARM_POSE": "ARMOR_STAND_RIGHT_ARM_ROTATION",
+      "DATA_LEFT_LEG_POSE": "ARMOR_STAND_LEFT_LAG_ROTATION",
+      "DATA_RIGHT_LEG_POSE": "ARMOR_STAND_RIGHT_LAG_ROTATION"
+    }
+  },
+  "Arrow": {
+    "data": {
+      "ID_EFFECT_COLOR": "ARROW_EFFECT_COLOR"
+    }
+  },
+  "ThrowableItemProjectile": {
+    "data": {
+      "DATA_ITEM_STACK": "THROWABLE_ITEM_PROJECTILE_ITEM"
+    }
+  },
+  "FallingBlockEntity": {
+    "data": {
+      "DATA_START_POS": "FALLING_BLOCK_SPAWN_POSITION"
+    }
+  },
+  "AbstractArrow": {
+    "data": {
+      "ID_FLAGS": "ABSTRACT_ARROW_FLAGS",
+      "PIERCE_LEVEL": "ABSTRACT_ARROW_PIERCE_LEVEL",
+      "DATA_OWNERUUID_ID": "ABSTRACT_ARROW_OWNER_UUID"
+    }
+  },
+  "FishingHook": {
+    "data": {
+      "DATA_HOOKED_ENTITY": "FISHING_HOOK_HOOKED_ENTITY",
+      "DATA_BITING": "FISHING_HOOK_CATCHABLE"
+    }
+  },
+  "ThrownTrident": {
+    "data": {
+      "ID_LOYALTY": "THROWN_TRIDENT_LOYALTY_LEVEL",
+      "ID_FOIL": "THROWN_TRIDENT_FOIL"
+    }
+  },
+  "Boat": {
+    "data": {
+      "DATA_ID_HURT": "BOAT_HURT",
+      "DATA_ID_HURTDIR": "BOAT_HURT_DIRECTION",
+      "DATA_ID_DAMAGE": "BOAT_DAMAGE_TAKEN",
+      "DATA_ID_TYPE": "BOAT_MATERIAL",
+      "DATA_ID_PADDLE_LEFT": "BOAT_PADDLE_LEFT",
+      "DATA_ID_PADDLE_RIGHT": "BOAT_PADDLE_RIGHT",
+      "DATA_ID_BUBBLE_TIME": "BOAT_BUBBLE_TIME"
+    }
+  },
+  "EndCrystal": {
+    "data": {
+      "DATA_BEAM_TARGET": "END_CRYSTAL_BEAM_TARGET",
+      "DATA_SHOW_BOTTOM": "END_CRYSTAL_SHOW_BOTTOM"
+    }
+  },
+  "Fireball": {
+    "data": {
+      "DATA_ITEM_STACK": "FIREBALL_ITEM"
+    }
+  },
+  "WitherSkull": {
+    "data": {
+      "DATA_DANGEROUS": "WITHER_SKULL_DANGEROUS"
+    }
+  },
+  "FireworkRocketEntity": {
+    "data": {
+      "DATA_ID_FIREWORKS_ITEM": "FIREWORK_ROCKET_ENTITY_ITEM",
+      "DATA_ATTACHED_TO_TARGET": "FIREWORK_ROCKET_ENTITY_ATTACHED_ENTITY",
+      "DATA_SHOT_AT_ANGLE": "FIREWORK_ROCKET_ENTITY_SHOT_AT_ANGLE"
+    }
+  },
+  "ItemFrame": {
+    "data": {
+      "DATA_ITEM": "ITEM_FRAME_ITEM",
+      "DATA_ROTATION": "ITEM_FRAME_ROTATION"
+    }
+  },
+  "ItemEntity": {
+    "data": {
+      "DATA_ITEM": "ITEM_ITEM"
+    }
+  },
+  "Player": {
+    "data": {
+      "DATA_PLAYER_ABSORPTION_ID": "PLAYER_ABSORPTION_HEARTS",
+      "DATA_SCORE_ID": "PLAYER_SCORE",
+      "DATA_PLAYER_MODE_CUSTOMISATION": "PLAYER_SKIN_PARTS_FLAGS",
+      "DATA_PLAYER_MAIN_HAND": "PLAYER_SKIN_MAIN_HAND",
+      "DATA_SHOULDER_LEFT": "PLAYER_LEFT_SHOULDER_DATA",
+      "DATA_SHOULDER_RIGHT": "PLAYER_RIGHT_SHOULDER_DATA"
+    }
+  },
+  "Bat": {
+    "data": {
+      "DATA_ID_FLAGS": "BAT_FLAGS"
+    }
+  },
+  "AgeableMob": {
+    "data": {
+      "DATA_BABY_ID": "AGEABLE_IS_BABY"
+    }
+  },
+  "Dolphin": {
+    "data": {
+      "TREASURE_POS": "DOLPHIN_TREASURE_POSITION",
+      "GOT_FISH": "DOLPHIN_HAS_FISH",
+      "MOISTNESS_LEVEL": "DOLPHIN_MOISTNESS_LEVEL",
+      "MOISNTESS_LEVEL": "DOLPHIN_MOISTNESS_LEVEL"
+    }
+  },
+  "AbstractFish": {
+    "data": {
+      "FROM_BUCKET": "ABSTRACT_FISH_FROM_BUCKET"
+    }
+  },
+  "AbstractChestedHorse": {
+    "data": {
+      "DATA_ID_CHEST": "ABSTRACT_CHESTED_HORSE_HAS_CHEST"
+    }
+  },
+  "AbstractHorse": {
+    "data": {
+      "DATA_ID_FLAGS": "ABSTRACT_HORSE_FLAGS",
+      "DATA_ID_OWNER_UUID": "ABSTRACT_HORSE_OWNER_UUID"
+    }
+  },
+  "Horse": {
+    "data": {
+      "DATA_ID_TYPE_VARIANT": "HORSE_VARIANT"
+    }
+  },
+  "Llama": {
+    "data": {
+      "DATA_STRENGTH_ID": "LLAMA_STRENGTH",
+      "DATA_SWAG_ID": "LLAMA_CARPET_COLOR",
+      "DATA_VARIANT_ID": "LLAMA_VARIANT"
+    }
+  },
+  "Bee": {
+    "data": {
+      "DATA_FLAGS_ID": "BEE_FLAGS",
+      "DATA_REMAINING_ANGER_TIME": "BEE_REMAINING_ANGER_TIME",
+      "ANGER_TIME": "BEE_REMAINING_ANGER_TIME"
+    }
+  },
+  "Cat": {
+    "data": {
+      "DATA_TYPE_ID": "CAT_VARIANT",
+      "IS_LYING": "CAT_IS_LYING",
+      "RELAX_STATE_ONE": "CAT_IS_RELAXED",
+      "DATA_COLLAR_COLOR": "CAT_GET_COLLAR_COLOR"
+    }
+  },
+  "TamableAnimal": {
+    "data": {
+      "DATA_FLAGS_ID": "TAMABLE_ENTITY_FLAGS",
+      "DATA_OWNERUUID_ID": "TAMABLE_ENTITY_OWNER_UUID"
+    }
+  },
+  "Fox": {
+    "data": {
+      "DATA_TYPE_ID": "FOX_VARIANT",
+      "DATA_FLAGS_ID": "FOX_FLAGS",
+      "DATA_TRUSTED_ID_0": "FOX_TRUSTED_1",
+      "DATA_TRUSTED_ID_1": "FOX_TRUSTED_2"
+    }
+  },
+  "IronGolem": {
+    "data": {
+      "DATA_FLAGS_ID": "IRON_GOLEM_FLAGS"
+    }
+  },
+  "MushroomCow": {
+    "data": {
+      "DATA_TYPE": "MOOSHROOM_VARIANT"
+    }
+  },
+  "Ocelot": {
+    "data": {
+      "DATA_TRUSTING": "OCELOT_IS_TRUSTING"
+    }
+  },
+  "Panda": {
+    "data": {
+      "UNHAPPY_COUNTER": "PANDA_UNHAPPY_TIMER",
+      "SNEEZE_COUNTER": "PANDA_SNEEZE_TIMER",
+      "EAT_COUNTER": "PANDA_EAT_TIMER",
+      "MAIN_GENE_ID": "PANDA_MAIN_GENE",
+      "HIDDEN_GENE_ID": "PANDA_HIDDEN_GAME",
+      "DATA_ID_FLAGS": "PANDA_FLAGS"
+    }
+  },
+  "Parrot": {
+    "data": {
+      "DATA_VARIANT_ID": "PARROT_VARIANT"
+    }
+  },
+  "Pig": {
+    "data": {
+      "DATA_SADDLE_ID": "PIG_HAS_SADDLE",
+      "DATA_BOOST_TIME": "PIG_BOOST_TIME"
+    }
+  },
+  "PolarBear": {
+    "data": {
+      "DATA_STANDING_ID": "POLAR_BEAR_STANDING"
+    }
+  },
+  "Pufferfish": {
+    "data": {
+      "PUFF_STATE": "PUFFERFISH_PUFF_STATE"
+    }
+  },
+  "Rabbit": {
+    "data": {
+      "DATA_TYPE_ID": "RABBIT_VARIANT"
+    }
+  },
+  "Sheep": {
+    "data": {
+      "DATA_WOOL_ID": "SHEEP_FLAGS"
+    }
+  },
+  "SnowGolem": {
+    "data": {
+      "DATA_PUMPKIN_ID": "SNOW_GOLEM_FLAGS"
+    }
+  },
+  "TropicalFish": {
+    "data": {
+      "DATA_ID_TYPE_VARIANT": "TROPICAL_FISH_VARIANT"
+    }
+  },
+  "Turtle": {
+    "data": {
+      "HOME_POS": "TURTLE_HOME_POSITION",
+      "HAS_EGG": "TURTLE_HAS_EGG",
+      "LAYING_EGG": "TURTLE_IS_LAYING_EGG",
+      "TRAVEL_POS": "TURTLE_TRAVEL_POSITION",
+      "GOING_HOME": "TURTLE_IS_GOING_HOME",
+      "TRAVELLING": "TURTLE_IS_TRAVELING"
+    }
+  },
+  "Wolf": {
+    "data": {
+      "DATA_INTERESTED_ID": "WOLF_IS_BEGGING",
+      "DATA_COLLAR_COLOR": "WOLF_COLLAR_COLOR",
+      "DATA_REMAINING_ANGER_TIME": "WOLF_ANGER_TIME",
+      "DATA_HEALTH_ID": "WOLF_HEALTH"
+    }
+  },
+  "EnderDragon": {
+    "data": {
+      "DATA_PHASE": "ENDER_DRAGON_PHASE"
+    }
+  },
+  "WitherBoss": {
+    "data": {
+      "DATA_TARGET_A": "WITHER_BOSS_CENTER_HEAD_TARGET_ENTITY_ID",
+      "DATA_TARGET_B": "WITHER_BOSS_LEFT_HEAD_TARGET_ENTITY_ID",
+      "DATA_TARGET_C": "WITHER_BOSS_RIGHT_HEAD_TARGET_ENTITY_ID",
+      "DATA_ID_INV": "WITHER_BOSS_INVULNERABLE_TIME"
+    }
+  },
+  "PrimedTnt": {
+    "data": {
+      "DATA_FUSE_ID": "PRIMED_TNT_FUSE_TIME"
+    }
+  },
+  "Hoglin": {
+    "data": {
+      "DATA_IMMUNE_TO_ZOMBIFICATION": "HOGLIN_IMMUNE_TO_ZOMBIFICATION"
+    }
+  },
+  "AbstractPiglin": {
+    "data": {
+      "DATA_IMMUNE_TO_ZOMBIFICATION": "ABSTRACT_PIGLIN_IMMUNE_TO_ZOMBIFICATION"
+    }
+  },
+  "Piglin": {
+    "data": {
+      "DATA_BABY_ID": "PIGLIN_IS_BABY",
+      "DATA_IS_CHARGING_CROSSBOW": "PIGLIN_IS_CHARGING_CROSSBOW",
+      "DATA_IS_DANCING": "PIGLIN_IS_DANCING",
+      "DATA_IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION"
+    }
+  },
+  "Blaze": {
+    "data": {
+      "DATA_FLAGS_ID": "BLAZE_FLAGS"
+    }
+  },
+  "Creeper": {
+    "data": {
+      "DATA_SWELL_DIR": "CREEPER_STATE",
+      "DATA_IS_POWERED": "CREEPER_IS_CHARGED",
+      "DATA_IS_IGNITED": "CREEPER_IS_IGNITED"
+    }
+  },
+  "EnderMan": {
+    "data": {
+      "DATA_CARRY_STATE": "ENDERMAN_CARRIED_BLOCK",
+      "DATA_CREEPY": "ENDERMAN_IS_SCREAMING",
+      "DATA_STARED_AT": "ENDERMAN_IS_STARRING"
+    }
+  },
+  "SpellcasterIllager": {
+    "data": {
+      "DATA_SPELL_CASTING_ID": "SPELLCASTER_ILLAGER_SPELL"
+    }
+  },
+  "Ghast": {
+    "data": {
+      "DATA_IS_CHARGING": "GHAST_IS_ATTACKING"
+    }
+  },
+  "Guardian": {
+    "data": {
+      "DATA_ID_MOVING": "GUARDIAN_IS_MOVING",
+      "DATA_ID_ATTACK_TARGET": "GUARDIAN_TARGET_ENTITY_ID"
+    }
+  },
+  "Phantom": {
+    "data": {
+      "ID_SIZE": "PHANTOM_SIZE"
+    }
+  },
+  "Pillager": {
+    "data": {
+      "IS_CHARGING_CROSSBOW": "PILLAGER_IS_CHARGING_CROSSBOW"
+    }
+  },
+  "Shulker": {
+    "data": {
+      "DATA_ATTACH_FACE_ID": "SHULKER_ATTACH_FACE",
+      "DATA_ATTACH_POS_ID": "SHULKER_ATTACHMENT_POSITION",
+      "DATA_PEEK_ID": "SHULKER_PEEK",
+      "DATA_COLOR_ID": "SHULKER_COLOR"
+    }
+  },
+  "Skeleton": {
+    "data": {
+      "DATA_STRAY_CONVERSION_ID": "SKELETON_STRAY_FREEZE_CONVERTING"
+    }
+  },
+  "Slime": {
+    "data": {
+      "ID_SIZE": "SLIME_SIZE"
+    }
+  },
+  "Spider": {
+    "data": {
+      "DATA_FLAGS_ID": "SPIDER_FLAGS"
+    }
+  },
+  "Strider": {
+    "data": {
+      "DATA_BOOST_TIME": "STRIDER_TIME_TO_BOOST",
+      "DATA_SUFFOCATING": "STRIDER_IS_SUFFOCATING",
+      "DATA_SADDLE_ID": "STRIDER_HAS_SADDLE"
+    }
+  },
+  "Vex": {
+    "data": {
+      "DATA_FLAGS_ID": "VEX_FLAGS"
+    }
+  },
+  "Witch": {
+    "data": {
+      "DATA_USING_ITEM": "WITCH_IS_DRINKING_POTION"
+    }
+  },
+  "ZombieVillager": {
+    "data": {
+      "DATA_CONVERTING_ID": "ZOMBIE_VILLAGER_IS_CONVERTING",
+      "DATA_VILLAGER_DATA": "ZOMBIE_VILLAGER_DATA"
+    }
+  },
+  "AbstractVillager": {
+    "data": {
+      "DATA_UNHAPPY_COUNTER": "ABSTRACT_VILLAGER_UNHAPPY_TIMER"
+    }
+  },
+  "Villager": {
+    "data": {
+      "DATA_VILLAGER_DATA": "VILLAGER_VILLAGER_DATA"
+    }
+  },
+  "EyeOfEnder": {
+    "data": {
+      "DATA_ITEM_STACK": "THROWN_EYE_OF_ENDER_ITEM"
+    }
+  },
+  "ThrownPotion": {
+    "data": {
+      "DATA_ITEM_STACK": "THROWN_POTION_ITEM"
+    }
+  },
+  "Raider": {
+    "data": {
+      "IS_CELEBRATING": "RAIDER_IS_CELEBRATING"
+    }
+  },
+  "AbstractMinecart": {
+    "data": {
+      "DATA_ID_HURT": "MINECART_HURT",
+      "DATA_ID_HURTDIR": "MINECART_HURT_DIRECTION",
+      "DATA_ID_DAMAGE": "MINECART_DAMAGE_TAKEN",
+      "DATA_ID_DISPLAY_BLOCK": "MINECART_BLOCK_ID",
+      "DATA_ID_DISPLAY_OFFSET": "MINECART_BLOCK_Y_OFFSET",
+      "DATA_ID_CUSTOM_DISPLAY": "MINECART_SHOW_BLOCK"
+    }
+  },
+  "MinecartCommandBlock": {
+    "data": {
+      "DATA_ID_COMMAND_NAME": "MINECART_COMMAND_BLOCK_COMMAND",
+      "DATA_ID_LAST_OUTPUT": "MINECART_COMMAND_BLOCK_LAST_OUTPUT"
+    }
+  },
+  "MinecartFurnace": {
+    "data": {
+      "DATA_ID_FUEL": "MINECART_FURNACE_HAS_FUEL"
+    }
+  },
+  "Zoglin": {
+    "data": {
+      "DATA_BABY_ID": "ZOGLIN_IS_BABY"
+    }
+  },
+  "Axolotl": {
+    "data": {
+      "DATA_VARIANT": "AXOLOTL_VARIANT",
+      "DATA_PLAYING_DEAD": "AXOLOTL_PLAYING_DEAD",
+      "FROM_BUCKET": "AXOLOTL_FROM_BUCKET"
+    }
+  },
+  "GlowSquid": {
+    "data": {
+      "DATA_DARK_TICKS_REMAINING": "GLOW_SQUID_DARK_TICKS_REMAINING"
+    }
+  }
+}

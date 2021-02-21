@@ -22,7 +22,7 @@ object ItemGenerator : Generator(
             item.itemCategory?.let {
                 itemData.addProperty("category", CreativeInventoryTabGenerator.CATEGORY_ID_FIELD.getInt(it))
             }
-            itemData.addProperty("rarity", item.getRarity(ItemStack.EMPTY).name.toLowerCase())
+            itemData.addProperty("rarity", item.getRarity(ItemStack.EMPTY).ordinal)
             itemData.addProperty("max_stack_size", item.maxStackSize)
             itemData.addProperty("max_damage", item.maxDamage)
             itemData.addProperty("is_complex", item.isComplex)
@@ -60,10 +60,10 @@ object ItemGenerator : Generator(
                 itemData.addProperty("attack_speed", DIGGER_ITEM_ATTACK_SPEED.getFloat(item))
             }
             if (item is ArmorItem) {
-                itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name)
+                itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.toLowerCase())
                 itemData.addProperty("defense", item.defense)
                 itemData.addProperty("toughness", ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item))
-                itemData.addProperty("armor_material", item.material.name)
+                itemData.addProperty("armor_material", item.material.name.toLowerCase())
             }
             if (item is AxeItem) {
                 val stripables = JsonArray()
@@ -82,7 +82,7 @@ object ItemGenerator : Generator(
                 }
             }
             if (item is DyeItem) {
-                itemData.addProperty("dye_color", item.dyeColor.name)
+                itemData.addProperty("dye_color", item.dyeColor.name.toLowerCase())
             }
             if (item is FishBucketItem) {
                 (BUCKED_FISH_ITEM_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
@@ -131,7 +131,6 @@ object ItemGenerator : Generator(
             // ToDo: Record Item,
 
             itemData.addProperty("class", item::class.java.simpleName)
-            // ToDo
 
             data.add(resourceIdentifier.toString(), itemData)
         }

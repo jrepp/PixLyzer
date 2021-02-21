@@ -11,6 +11,8 @@ import java.io.FileWriter
 object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
+    val ENTITY_META_DATA_MAPPING = Util.readJsonResource("entities_metadata_mappings.json")
+
 
     private val GSON = GsonBuilder()
         .create()
