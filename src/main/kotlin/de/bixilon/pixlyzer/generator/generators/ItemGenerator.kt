@@ -26,6 +26,7 @@ object ItemGenerator : Generator(
             itemData.addProperty("rarity", item.getRarity(ItemStack.EMPTY).ordinal)
             itemData.addProperty("max_stack_size", item.maxStackSize)
             itemData.addProperty("max_damage", item.maxDamage)
+            itemData.addProperty("is_fire_resistant", item.isFireResistant)
             itemData.addProperty("is_complex", item.isComplex)
             item.descriptionId?.let {
                 itemData.addProperty("description_id", it)
@@ -58,13 +59,13 @@ object ItemGenerator : Generator(
                 }
                 itemData.addProperty("speed", DIGGER_ITEM_SPEED_FIELD.getFloat(item))
                 itemData.addProperty("attack_damage", DIGGER_ITEM_ATTACK_DAMAGE.getFloat(item))
-                itemData.addProperty("attack_speed", DIGGER_ITEM_ATTACK_SPEED.getFloat(item))
             }
             if (item is ArmorItem) {
                 itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.toLowerCase())
                 itemData.addProperty("defense", item.defense)
                 itemData.addProperty("toughness", ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item))
                 itemData.addProperty("armor_material", item.material.name.toLowerCase())
+                itemData.addProperty("knockback_resistance", ARMOR_ITEM_KNOCKBACK_RESISTANCE.getFloat(item))
             }
             if (item is AxeItem) {
                 val stripables = JsonArray()
@@ -100,7 +101,6 @@ object ItemGenerator : Generator(
                 if (tillables.size() > 0) {
                     itemData.add("tillables_block_states", tillables)
                 }
-                itemData.addProperty("attack_speed", HOE_ITEM_ATTACK_SPEED_FIELD.getFloat(item))
             }
             if (item is HorseArmorItem) {
                 itemData.addProperty("horse_protection", item.protection)
@@ -126,7 +126,6 @@ object ItemGenerator : Generator(
             }
             if (item is SwordItem) {
                 itemData.addProperty("attack_damage", item.damage)
-                itemData.addProperty("attack_speed", ATTACK_SPEED_SWORD_ITEM_FIELD.getFloat(item))
             }
 
             if (item is RecordItem) {
@@ -153,34 +152,30 @@ object ItemGenerator : Generator(
 
     private val DIGGER_ITEM_BLOCKS_FIELD = DiggerItem::class.java.getDeclaredField("blocks")
     private val DIGGER_ITEM_SPEED_FIELD = DiggerItem::class.java.getDeclaredField("speed")
-    private val DIGGER_ITEM_ATTACK_DAMAGE = DiggerItem::class.java.getDeclaredField("attackDamage")
-    private val DIGGER_ITEM_ATTACK_SPEED = DiggerItem::class.java.getDeclaredField("attackSpeed")
+    private val DIGGER_ITEM_ATTACK_DAMAGE = DiggerItem::class.java.getDeclaredField("attackDamageBaseline")
     private val ARMOR_ITEM_EQUIPMENT_SLOT_FIELD = ArmorItem::class.java.getDeclaredField("slot")
     private val ARMOR_ITEM_TOUGHNESS_FIELD = ArmorItem::class.java.getDeclaredField("toughness")
     private val AXE_ITEM_STRIPABLES_FIELD = AxeItem::class.java.getDeclaredField("STRIPABLES")
     private val BUCKED_ITEM_CONTENT_FIELD = BucketItem::class.java.getDeclaredField("content")
     private val BUCKED_FISH_ITEM_TYPE_FIELD = FishBucketItem::class.java.getDeclaredField("type")
-    private val HOE_ITEM_ATTACK_SPEED_FIELD = HoeItem::class.java.getDeclaredField("attackSpeed")
     private val HOE_ITEM_TILLABLES_FIELD = HoeItem::class.java.getDeclaredField("TILLABLES")
     private val SHOVEL_ITEM_FLATTENABLES_FIELD = ShovelItem::class.java.getDeclaredField("FLATTENABLES")
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("defaultType")
-    private val ATTACK_SPEED_SWORD_ITEM_FIELD = SwordItem::class.java.getDeclaredField("attackSpeed")
+    private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = ArmorItem::class.java.getDeclaredField("knockbackResistance")
 
     init {
         DIGGER_ITEM_BLOCKS_FIELD.isAccessible = true
         DIGGER_ITEM_SPEED_FIELD.isAccessible = true
         DIGGER_ITEM_ATTACK_DAMAGE.isAccessible = true
-        DIGGER_ITEM_ATTACK_SPEED.isAccessible = true
         ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.isAccessible = true
         ARMOR_ITEM_TOUGHNESS_FIELD.isAccessible = true
         AXE_ITEM_STRIPABLES_FIELD.isAccessible = true
         BUCKED_ITEM_CONTENT_FIELD.isAccessible = true
         BUCKED_FISH_ITEM_TYPE_FIELD.isAccessible = true
-        HOE_ITEM_ATTACK_SPEED_FIELD.isAccessible = true
         HOE_ITEM_TILLABLES_FIELD.isAccessible = true
         SHOVEL_ITEM_FLATTENABLES_FIELD.isAccessible = true
         SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.isAccessible = true
-        ATTACK_SPEED_SWORD_ITEM_FIELD.isAccessible = true
+        ARMOR_ITEM_KNOCKBACK_RESISTANCE.isAccessible = true
     }
 
 

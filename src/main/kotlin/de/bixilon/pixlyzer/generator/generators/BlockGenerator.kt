@@ -5,10 +5,12 @@ import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.core.IdMapper
 import net.minecraft.core.Registry
+import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.state.AbstractStateHolder
+import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.StateHolder
 
 object BlockGenerator : Generator(
     "blocks"
@@ -30,8 +32,8 @@ object BlockGenerator : Generator(
             val resourceIdentifier = Registry.BLOCK.getKey(block)
             val blockData = JsonObject()
             blockData.addProperty("id", Registry.BLOCK.getId(block))
-            blockData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(block))
             blockData.addProperty("explosion_resistance", block.explosionResistance)
+            blockData.addProperty("item", Registry.ITEM.getId(block.asItem()))
             if (block.friction != 0.6f) {
                 blockData.addProperty("friction", block.friction)
             }
@@ -44,7 +46,6 @@ object BlockGenerator : Generator(
             blockData.addProperty("default_state", Block.getId(block.defaultBlockState()))
             blockData.addProperty("has_collision", BLOCK_HAS_COLLISION_FIELD.getBoolean(block))
             blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
-            blockData.addProperty("can_occlude", BLOCK_CAN_OCCLUDE_FIELD.getBoolean(block))
 
             val states = JsonObject()
 
@@ -88,7 +89,37 @@ object BlockGenerator : Generator(
                 if (state.useShapeForLightOcclusion()) {
                     stateData.addProperty("use_shape_for_light_occlusion", state.useShapeForLightOcclusion())
                 }
-                // ToDo     stateData.addProperty("sound_type", state.soundType)
+                if (state.soundType.volume != 1f) {
+                    stateData.addProperty("sound_type_volume", state.soundType.volume)
+                }
+                if (state.soundType.pitch != 1f) {
+                    stateData.addProperty("sound_type_volume", state.soundType.pitch)
+                }
+                if (state.soundType.breakSound != SoundEvents.STONE_BREAK) {
+                    stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getId(state.soundType.breakSound))
+                }
+                if (state.soundType.stepSound != SoundEvents.STONE_STEP) {
+                    stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getId(state.soundType.stepSound))
+                }
+                if (state.soundType.placeSound != SoundEvents.STONE_PLACE) {
+                    stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getId(state.soundType.placeSound))
+                }
+                if (state.soundType.hitSound != SoundEvents.STONE_HIT) {
+                    stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getId(state.soundType.hitSound))
+                }
+                if (state.soundType.fallSound != SoundEvents.STONE_FALL) {
+                    stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getId(state.soundType.fallSound))
+                }
+
+
+                if (state.requiresCorrectToolForDrops()) {
+                    stateData.addProperty("requires_correct_tool_for_drop", state.requiresCorrectToolForDrops())
+                }
+                if (!state.canOcclude()) {
+                    stateData.addProperty("can_occlude", state.canOcclude())
+                }
+                stateData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
+
 
                 try {
                     if (colorProperties.size > 0) {
@@ -139,21 +170,17 @@ object BlockGenerator : Generator(
         }
     }
 
-    private val BLOCK_STATE_REGISTRY_FIELD = Block::class.java.getDeclaredField("BLOCK_STATE_REGISTRY")
-    private val BLOCK_DESTROY_SPEED_FIELD = Block::class.java.getDeclaredField("destroySpeed")
-    private val BLOCK_HAS_COLLISION_FIELD = Block::class.java.getDeclaredField("hasCollision")
-    private val BLOCK_CAN_OCCLUDE_FIELD = Block::class.java.getDeclaredField("canOcclude")
-    private val BLOCK_STATE_OWNER_FIELD = AbstractStateHolder::class.java.getDeclaredField("owner")
+    private val BLOCK_DESTROY_SPEED_FIELD = BlockBehaviour.BlockStateBase::class.java.getDeclaredField("destroySpeed")
+    private val BLOCK_HAS_COLLISION_FIELD = BlockBehaviour::class.java.getDeclaredField("hasCollision")
+    private val BLOCK_STATE_OWNER_FIELD = StateHolder::class.java.getDeclaredField("owner")
 
     init {
-        BLOCK_STATE_REGISTRY_FIELD.isAccessible = true
         BLOCK_DESTROY_SPEED_FIELD.isAccessible = true
         BLOCK_HAS_COLLISION_FIELD.isAccessible = true
-        BLOCK_CAN_OCCLUDE_FIELD.isAccessible = true
         BLOCK_STATE_OWNER_FIELD.isAccessible = true
     }
 
-    private val BLOCK_STATE_REGISTRY: IdMapper<BlockState> = BLOCK_STATE_REGISTRY_FIELD.get(null) as IdMapper<BlockState>
+    private val BLOCK_STATE_REGISTRY: IdMapper<BlockState> = Block.BLOCK_STATE_REGISTRY
 
     private val DEFAULT_BLOCK_COLORS = BlockColors.createDefault()
 

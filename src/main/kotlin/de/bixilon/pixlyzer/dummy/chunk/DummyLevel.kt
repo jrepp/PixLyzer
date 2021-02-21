@@ -1,41 +1,55 @@
 package de.bixilon.pixlyzer.dummy.chunk
 
+import de.bixilon.pixlyzer.dummy.DimensionTypeProvider
 import de.bixilon.pixlyzer.dummy.DummyProfileFiller
 import de.bixilon.pixlyzer.dummy.DummyScoreboard
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.Registry
+import net.minecraft.core.RegistryAccess
+import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
-import net.minecraft.tags.TagManager
+import net.minecraft.tags.TagContainer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.crafting.RecipeManager
-import net.minecraft.world.level.*
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.TickList
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.chunk.ChunkSource
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
-import net.minecraft.world.level.storage.LevelData
 import net.minecraft.world.scores.Scoreboard
-import java.util.function.BiFunction
+import java.util.function.Supplier
 
 object DummyLevel : Level(
-    LevelData(LevelSettings(0, GameType.CREATIVE, true, true, LevelType.CUSTOMIZED), "lol"),
-    Registry.DIMENSION_TYPE.get(ResourceLocation("overworld")),
-    BiFunction { t, u ->
-        DummyChunkSource
-    },
-    DummyProfileFiller,
-    false
+    DummyWritableLevelData,
+    ResourceKey.create(Registry.DIMENSION_REGISTRY, ResourceLocation("dummy")),
+    DimensionTypeProvider.DIMENSION_TYPE_OVERWORLD,
+    Supplier { DummyProfileFiller },
+    false,
+    false,
+    0L
 ) {
     override fun players(): MutableList<out Player> {
         return mutableListOf()
     }
 
-    override fun getUncachedNoiseBiome(p0: Int, p1: Int, p2: Int): Biome {
-        return Registry.BIOME.byId(0)!!
+    override fun getShade(p0: Direction?, p1: Boolean): Float {
+        return 0f
+    }
+
+    override fun getUncachedNoiseBiome(p0: Int, p1: Int, p2: Int): Biome? {
+        //return Registry.BIOME.byId(0)!!
+        return null
+    }
+
+    override fun registryAccess(): RegistryAccess {
+        TODO("Not yet implemented")
     }
 
     override fun getBlockTicks(): TickList<Block> {
@@ -44,6 +58,10 @@ object DummyLevel : Level(
 
     override fun getLiquidTicks(): TickList<Fluid> {
         TODO("Not yet implemented")
+    }
+
+    override fun getChunkSource(): ChunkSource {
+        return DummyChunkSource
     }
 
     override fun playSound(p0: Player?, p1: Double, p2: Double, p3: Double, p4: SoundEvent?, p5: SoundSource?, p6: Float, p7: Float) {
@@ -81,10 +99,12 @@ object DummyLevel : Level(
     }
 
     override fun getRecipeManager(): RecipeManager {
+        return RecipeManager()
+    }
+
+    override fun getTagManager(): TagContainer {
         TODO("Not yet implemented")
     }
 
-    override fun getTagManager(): TagManager {
-        TODO("Not yet implemented")
-    }
 }
+

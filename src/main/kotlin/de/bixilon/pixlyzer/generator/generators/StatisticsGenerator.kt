@@ -19,7 +19,6 @@ object StatisticsGenerator : Generator(
             statisticData.addProperty("translation_id", statistic.translationKey)
 
             statisticData.addProperty("unit", when (statistic.registry) {
-                Registry.BIOME -> "biome"
                 Registry.BLOCK -> "block"
                 Registry.ITEM -> "item"
                 Registry.ENTITY_TYPE -> "entity_type"
