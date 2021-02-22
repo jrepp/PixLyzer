@@ -1,7 +1,10 @@
 package de.bixilon.pixlyzer.generator.generators
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.core.IdMapper
 import net.minecraft.core.Registry
@@ -47,9 +50,99 @@ object BlockGenerator : Generator(
             blockData.addProperty("has_collision", BLOCK_HAS_COLLISION_FIELD.getBoolean(block))
             blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
 
-            val states = JsonObject()
+
+            val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
+
+
+            render["multipart"]?.asJsonArray?.let {
+                val multipart = JsonArray()
+                for (condition in it) {
+                    check(condition is JsonObject)
+                    val conditionOut = JsonObject()
+                    condition["when"]?.asJsonObject?.let letWhen@{
+                        it["OR"]?.asJsonArray?.let {
+                            val propertiesOr = JsonArray()
+                            for (or in it) {
+                                val propertyOr = JsonObject()
+                                for ((property, propertyValue) in or.asJsonObject.entrySet()) {
+                                    addJsonWithType(propertyValue.asString, propertyOr, property.toLowerCase())
+                                }
+                                propertiesOr.add(propertyOr)
+                            }
+                            conditionOut.add("properties", propertiesOr)
+                            return@letWhen
+                        }
+                        val properties = JsonObject()
+                        for ((property, propertyValue) in it.entrySet()) {
+                            addJsonWithType(propertyValue.asString, properties, property.toLowerCase())
+                        }
+                        conditionOut.add("properties", properties)
+
+                    }
+                    condition["apply"].let {
+                        when (it) {
+                            is JsonObject -> {
+                                ModelsGenerator.MODELS_TO_GENERATE.add(it["model"].asString)
+                            }
+                            is JsonArray -> {
+                                for (apply in it) {
+                                    ModelsGenerator.MODELS_TO_GENERATE.add(apply.asJsonObject["model"].asString)
+                                }
+                            }
+                            else -> {
+                                error("Invalid variant json")
+                            }
+                        }
+
+                        conditionOut.add("apply", it)
+                    }
+
+                    multipart.add(conditionOut)
+                }
+
+                val renderOut = JsonObject()
+                renderOut.add("multipart", multipart)
+
+                blockData.add("render", renderOut)
+            }
+
+
+            val renderVariants: MutableMap<HashMap<String, String>, JsonElement> = mutableMapOf()
+
+            render["variants"]?.asJsonObject?.entrySet()?.let {
+                for ((properties, variant) in it) {
+
+                    if (properties.isBlank()) {
+                        renderVariants[HashMap()] = variant
+                        continue
+                    }
+
+                    val propertiesOut: HashMap<String, String> = HashMap()
+                    for (split in properties.split(",")) {
+                        val splitProperty = split.split("=")
+                        propertiesOut[splitProperty[0].toLowerCase()] = splitProperty[1].toLowerCase()
+                    }
+                    renderVariants[propertiesOut] = variant
+                    when (variant) {
+                        is JsonObject -> {
+                            ModelsGenerator.MODELS_TO_GENERATE.add(variant["model"].asString)
+                        }
+                        is JsonArray -> {
+                            for (element in variant) {
+                                ModelsGenerator.MODELS_TO_GENERATE.add(element.asJsonObject["model"].asString)
+                            }
+                        }
+                        else -> {
+                            error("Invalid variant json")
+                        }
+                    }
+                }
+            }
 
             val colorProperties = DEFAULT_BLOCK_COLORS.getColoringProperties(block)
+
+            val states = JsonObject()
+
 
             // tints
             when (block) {
@@ -135,28 +228,26 @@ object BlockGenerator : Generator(
                 val propertyData = JsonObject()
 
                 for ((property, stateProperty) in state.values) {
-                    val propertyValueName = stateProperty.toString()
-
-                    try {
-                        val int = propertyValueName.toInt()
-                        propertyData.addProperty(property.name.toLowerCase(), int)
-                        continue
-                    } catch (exception: Exception) {
-                    }
-
-                    try {
-                        val boolean = propertyValueName.toBoolean()
-                        propertyData.addProperty(property.name.toLowerCase(), boolean)
-                        continue
-                    } catch (exception: Exception) {
-                    }
-
-                    propertyData.addProperty(property.name.toLowerCase(), propertyValueName)
-
+                    addJsonWithType(stateProperty.toString(), propertyData, property.name.toLowerCase())
                 }
 
                 if (propertyData.size() > 0) {
                     stateData.add("properties", propertyData)
+                }
+
+                // ToDo: Block models
+
+                for ((propertyMap, variant) in renderVariants) {
+                    var valid = true
+                    for ((propertyName, propertyValue) in propertyMap) {
+                        if (propertyData[propertyName]?.asString != propertyValue) {
+                            valid = false
+                            break
+                        }
+                    }
+                    if (valid) {
+                        stateData.add("render", variant)
+                    }
                 }
 
                 states.add(Block.getId(state).toString(), stateData)
@@ -184,6 +275,27 @@ object BlockGenerator : Generator(
 
     private val DEFAULT_BLOCK_COLORS = BlockColors.createDefault()
 
+
+    fun addJsonWithType(input: String, output: JsonObject, name: String) {
+        try {
+            output.addProperty(name, Integer.parseInt(input))
+            return
+        } catch (exception: Exception) {
+        }
+
+        try {
+            val boolean = when (input) {
+                "true" -> true
+                "false" -> false
+                else -> throw Exception("Not a boolean")
+            }
+            output.addProperty(name, boolean)
+            return
+        } catch (exception: Exception) {
+        }
+
+        output.addProperty(name, input)
+    }
 
 }
 

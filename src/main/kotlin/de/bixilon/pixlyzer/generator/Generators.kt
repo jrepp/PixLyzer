@@ -28,5 +28,7 @@ object Generators {
      SoundEventGenerator,
      BiomeCategoryGenerator,
      BiomePrecipationsGenerator,
+
+     ModelsGenerator,
     )
 }

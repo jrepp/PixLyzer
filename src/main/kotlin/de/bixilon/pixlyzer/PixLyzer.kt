@@ -65,6 +65,9 @@ object PixLyzer {
             println("Starting ${generator.name}...")
 
             generator.generate()
+            if (generator.data.size() == 0) {
+                error("${generator.fileName} has 0 entries!")
+            }
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.fileName}.json")
 

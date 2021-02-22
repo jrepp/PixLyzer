@@ -136,6 +136,9 @@ object ItemGenerator : Generator(
 
             itemData.addProperty("class", item::class.java.simpleName)
 
+
+            // ToDo Item models
+
             data.add(resourceIdentifier.toString(), itemData)
         }
     }
