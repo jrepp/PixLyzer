@@ -21,6 +21,7 @@ object DimensionGenerator : Generator(
                 }
             }
             dimensionData.addProperty("has_sky_light", dimension.hasSkyLight())
+            dimensionData.addProperty("has_ceiling", dimension.hasCeiling())
             dimensionData.addProperty("ultra_warm", dimension.ultraWarm())
             dimensionData.addProperty("natural", dimension.natural())
             dimensionData.addProperty("coordinate_scale", dimension.coordinateScale())
@@ -29,6 +30,8 @@ object DimensionGenerator : Generator(
             dimensionData.addProperty("bed_works", dimension.bedWorks())
             dimensionData.addProperty("respawn_anchor_works", dimension.respawnAnchorWorks())
             dimensionData.addProperty("has_raids", dimension.hasRaids())
+            dimensionData.addProperty("min_y", dimension.minY())
+            dimensionData.addProperty("height", dimension.height())
             dimensionData.addProperty("logical_height", dimension.logicalHeight())
             dimensionData.addProperty("infiniburn", dimension.infiniburn().toString())
             dimensionData.addProperty("effects_location", dimension.effectsLocation().toString())

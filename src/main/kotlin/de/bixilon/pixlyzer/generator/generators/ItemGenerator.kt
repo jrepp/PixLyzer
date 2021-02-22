@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.core.Registry
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.food.FoodProperties
@@ -86,9 +87,12 @@ object ItemGenerator : Generator(
             if (item is DyeItem) {
                 itemData.addProperty("dye_color", item.dyeColor.name.toLowerCase())
             }
-            if (item is FishBucketItem) {
-                (BUCKED_FISH_ITEM_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
+            if (item is MobBucketItem) {
+                (MOB_BUCKED_ITEM_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
                     itemData.addProperty("bucket_fish_type", Registry.ENTITY_TYPE.getId(it))
+                }
+                (MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD.get(item) as SoundEvent?)?.let {
+                    itemData.addProperty("bucket_empty_sound", Registry.SOUND_EVENT.getId(it))
                 }
             }
             if (item is HoeItem) {
@@ -160,7 +164,8 @@ object ItemGenerator : Generator(
     private val ARMOR_ITEM_TOUGHNESS_FIELD = ArmorItem::class.java.getDeclaredField("toughness")
     private val AXE_ITEM_STRIPABLES_FIELD = AxeItem::class.java.getDeclaredField("STRIPABLES")
     private val BUCKED_ITEM_CONTENT_FIELD = BucketItem::class.java.getDeclaredField("content")
-    private val BUCKED_FISH_ITEM_TYPE_FIELD = FishBucketItem::class.java.getDeclaredField("type")
+    private val MOB_BUCKED_ITEM_TYPE_FIELD = MobBucketItem::class.java.getDeclaredField("type")
+    private val MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD = MobBucketItem::class.java.getDeclaredField("emptySound")
     private val HOE_ITEM_TILLABLES_FIELD = HoeItem::class.java.getDeclaredField("TILLABLES")
     private val SHOVEL_ITEM_FLATTENABLES_FIELD = ShovelItem::class.java.getDeclaredField("FLATTENABLES")
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("defaultType")
@@ -174,7 +179,8 @@ object ItemGenerator : Generator(
         ARMOR_ITEM_TOUGHNESS_FIELD.isAccessible = true
         AXE_ITEM_STRIPABLES_FIELD.isAccessible = true
         BUCKED_ITEM_CONTENT_FIELD.isAccessible = true
-        BUCKED_FISH_ITEM_TYPE_FIELD.isAccessible = true
+        MOB_BUCKED_ITEM_TYPE_FIELD.isAccessible = true
+        MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD.isAccessible = true
         HOE_ITEM_TILLABLES_FIELD.isAccessible = true
         SHOVEL_ITEM_FLATTENABLES_FIELD.isAccessible = true
         SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.isAccessible = true

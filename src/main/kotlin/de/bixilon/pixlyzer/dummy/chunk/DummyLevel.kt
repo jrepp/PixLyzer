@@ -21,6 +21,8 @@ import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.chunk.ChunkSource
+import net.minecraft.world.level.entity.LevelEntityGetter
+import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
 import net.minecraft.world.scores.Scoreboard
@@ -35,6 +37,10 @@ object DummyLevel : Level(
     false,
     0L
 ) {
+    override fun getEntities(): LevelEntityGetter<Entity> {
+        TODO("Not yet implemented")
+    }
+
     override fun players(): MutableList<out Player> {
         return mutableListOf()
     }
@@ -73,6 +79,9 @@ object DummyLevel : Level(
     override fun levelEvent(p0: Player?, p1: Int, p2: BlockPos?, p3: Int) {
     }
 
+    override fun gameEvent(p0: Entity?, p1: GameEvent?, p2: BlockPos?) {
+    }
+
     override fun sendBlockUpdated(p0: BlockPos?, p1: BlockState?, p2: BlockState?, p3: Int) {
     }
 
@@ -84,7 +93,7 @@ object DummyLevel : Level(
         return null
     }
 
-    override fun setMapData(p0: MapItemSavedData?) {
+    override fun setMapData(p0: String?, p1: MapItemSavedData?) {
     }
 
     override fun getFreeMapId(): Int {

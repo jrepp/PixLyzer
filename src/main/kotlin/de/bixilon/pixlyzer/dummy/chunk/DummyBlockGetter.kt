@@ -8,6 +8,14 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.FluidState
 
 object DummyBlockGetter : BlockGetter {
+    override fun getHeight(): Int {
+        return 0
+    }
+
+    override fun getMinBuildHeight(): Int {
+        return 0
+    }
+
     override fun getBlockEntity(p0: BlockPos?): BlockEntity? {
         return null
     }

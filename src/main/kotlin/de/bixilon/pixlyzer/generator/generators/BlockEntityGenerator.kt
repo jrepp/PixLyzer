@@ -28,11 +28,6 @@ object BlockEntityGenerator : Generator(
                 }
             }
 
-
-            val blockEntity = blockEntityType.create()!!
-
-            blockEntityData.addProperty("class", blockEntity::class.java.simpleName)
-
             data.add(resourceIdentifier.toString(), blockEntityData)
         }
     }
