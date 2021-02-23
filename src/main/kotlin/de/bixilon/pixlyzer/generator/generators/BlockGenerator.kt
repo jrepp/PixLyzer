@@ -80,20 +80,7 @@ object BlockGenerator : Generator(
 
                     }
                     condition["apply"].let {
-                        when (it) {
-                            is JsonObject -> {
-                                ModelsGenerator.MODELS_TO_GENERATE.add(it["model"].asString)
-                            }
-                            is JsonArray -> {
-                                for (apply in it) {
-                                    ModelsGenerator.MODELS_TO_GENERATE.add(apply.asJsonObject["model"].asString)
-                                }
-                            }
-                            else -> {
-                                error("Invalid variant json")
-                            }
-                        }
-
+                        addBlockModel(it)
                         conditionOut.add("apply", it)
                     }
 
@@ -112,6 +99,7 @@ object BlockGenerator : Generator(
             render["variants"]?.asJsonObject?.entrySet()?.let {
                 for ((properties, variant) in it) {
 
+                    addBlockModel(variant)
                     if (properties.isBlank()) {
                         renderVariants[HashMap()] = variant
                         continue
@@ -123,19 +111,6 @@ object BlockGenerator : Generator(
                         propertiesOut[splitProperty[0].toLowerCase()] = splitProperty[1].toLowerCase()
                     }
                     renderVariants[propertiesOut] = variant
-                    when (variant) {
-                        is JsonObject -> {
-                            ModelsGenerator.MODELS_TO_GENERATE.add(variant["model"].asString)
-                        }
-                        is JsonArray -> {
-                            for (element in variant) {
-                                ModelsGenerator.MODELS_TO_GENERATE.add(element.asJsonObject["model"].asString)
-                            }
-                        }
-                        else -> {
-                            error("Invalid variant json")
-                        }
-                    }
                 }
             }
 
@@ -297,6 +272,21 @@ object BlockGenerator : Generator(
         output.addProperty(name, input)
     }
 
+    private fun addBlockModel(json: JsonElement) {
+        when (json) {
+            is JsonObject -> {
+                ModelsGenerator.MODELS_TO_GENERATE.add(json["model"].asString)
+            }
+            is JsonArray -> {
+                for (element in json) {
+                    ModelsGenerator.MODELS_TO_GENERATE.add(element.asJsonObject["model"].asString)
+                }
+            }
+            else -> {
+                error("Invalid variant json")
+            }
+        }
+    }
 }
 
 
