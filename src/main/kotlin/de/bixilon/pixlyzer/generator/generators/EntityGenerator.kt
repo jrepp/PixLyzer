@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.entity.player.Player
 
 object EntityGenerator : Generator(
     "entities"
@@ -127,6 +128,17 @@ object EntityGenerator : Generator(
             val entityData = data[Registry.ENTITY_TYPE.getKey(entityType).toString()]!!.asJsonObject
 
             generateMetaDataForParents(entityClass, entityData, data)
+        }
+
+        // Fix player
+        data[ResourceLocation("player").toString()]?.asJsonObject?.let {
+            val playerClassName = Player::class.simpleName.toString()
+            val player = data[playerClassName].asJsonObject
+            for ((key, value) in player.entrySet()) {
+                it.add(key, value)
+            }
+            it.addProperty("class", playerClassName)
+            data.remove(playerClassName)
         }
     }
 
