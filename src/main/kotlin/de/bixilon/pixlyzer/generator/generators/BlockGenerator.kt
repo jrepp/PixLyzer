@@ -8,16 +8,18 @@ import de.bixilon.pixlyzer.util.Util
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.core.IdMapper
 import net.minecraft.core.Registry
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateHolder
+import net.minecraft.world.phys.shapes.VoxelShape
 
 object BlockGenerator : Generator(
     "blocks"
 ) {
+    val VOXEL_SHAPES: MutableList<VoxelShape> = mutableListOf()
+
     override fun generate() {
         val stateMap: MutableMap<Block, MutableSet<BlockState>> = mutableMapOf()
 
@@ -47,8 +49,17 @@ object BlockGenerator : Generator(
                 blockData.addProperty("jump_factor", block.jumpFactor)
             }
             blockData.addProperty("default_state", Block.getId(block.defaultBlockState()))
-            blockData.addProperty("has_collision", BLOCK_HAS_COLLISION_FIELD.getBoolean(block))
-            blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
+            BLOCK_HAS_COLLISION_FIELD.getBoolean(block).let {
+                if (it) {
+                    return@let
+                }
+                blockData.addProperty("has_collision", it)
+            }
+            if (block.hasDynamicShape()) {
+                blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
+            }
+
+            blockData.addProperty("default_material_color", block.defaultMaterialColor().col)
 
 
             val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
@@ -157,27 +168,13 @@ object BlockGenerator : Generator(
                 if (state.useShapeForLightOcclusion()) {
                     stateData.addProperty("use_shape_for_light_occlusion", state.useShapeForLightOcclusion())
                 }
-                if (state.soundType.volume != 1f) {
-                    stateData.addProperty("sound_type_volume", state.soundType.volume)
-                }
-                if (state.soundType.pitch != 1f) {
-                    stateData.addProperty("sound_type_volume", state.soundType.pitch)
-                }
-                if (state.soundType.breakSound != SoundEvents.STONE_BREAK) {
-                    stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getId(state.soundType.breakSound))
-                }
-                if (state.soundType.stepSound != SoundEvents.STONE_STEP) {
-                    stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getId(state.soundType.stepSound))
-                }
-                if (state.soundType.placeSound != SoundEvents.STONE_PLACE) {
-                    stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getId(state.soundType.placeSound))
-                }
-                if (state.soundType.hitSound != SoundEvents.STONE_HIT) {
-                    stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getId(state.soundType.hitSound))
-                }
-                if (state.soundType.fallSound != SoundEvents.STONE_FALL) {
-                    stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getId(state.soundType.fallSound))
-                }
+                stateData.addProperty("sound_type_volume", state.soundType.volume)
+                stateData.addProperty("sound_type_volume", state.soundType.pitch)
+                stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getId(state.soundType.breakSound))
+                stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getId(state.soundType.stepSound))
+                stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getId(state.soundType.placeSound))
+                stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getId(state.soundType.hitSound))
+                stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getId(state.soundType.fallSound))
 
 
                 if (state.requiresCorrectToolForDrops()) {
@@ -187,6 +184,9 @@ object BlockGenerator : Generator(
                     stateData.addProperty("can_occlude", state.canOcclude())
                 }
                 stateData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
+
+
+                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.material].toString())
 
 
                 try {
@@ -203,14 +203,13 @@ object BlockGenerator : Generator(
                 val propertyData = JsonObject()
 
                 for ((property, stateProperty) in state.values) {
-                    addJsonWithType(stateProperty.toString(), propertyData, property.name.toLowerCase())
+                    addJsonWithType(stateProperty.toString().toLowerCase(), propertyData, property.name.toLowerCase())
                 }
 
                 if (propertyData.size() > 0) {
                     stateData.add("properties", propertyData)
                 }
 
-                // ToDo: Block models
 
                 for ((propertyMap, variant) in renderVariants) {
                     var valid = true
@@ -225,6 +224,82 @@ object BlockGenerator : Generator(
                     }
                 }
 
+                check(stateData.has("render") || blockData.has("render")) {
+                    "Block state ($resourceIdentifier: $stateData) has no model!"
+                }
+
+                if (!block.hasDynamicShape()) {
+                    // cache
+                    // ToDo: Still need this data on dynamic shapes :(
+                    state.initCache()
+
+                    val cache = BLOCK_STATE_CACHE_FIELD.get(state)
+
+                    CACHE_SOLID_RENDER_FIELD.getBoolean(cache).let {
+                        if (!it) {
+                            return@let
+                        }
+                        stateData.addProperty("solid_render", it)
+                    }
+
+                    CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD.getBoolean(cache).let {
+                        if (it) {
+                            return@let
+                        }
+
+                        stateData.addProperty("propagates_skylight_down", CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD.getBoolean(cache))
+                    }
+
+                    CACHE_LIGHT_BLOCK_FIELD.getInt(cache).let {
+                        if (it == 0) {
+                            return@let
+                        }
+                        stateData.addProperty("light_block", it)
+                    }
+
+                    LARGE_COLLISION_SHAPE_FIELD.getBoolean(cache).let {
+                        if (!it) {
+                            return@let
+                        }
+                        stateData.addProperty("large_collision_shape", it)
+                    }
+                    IS_COLLISION_SHAPE_FULL_BLOCK.getBoolean(cache).let {
+                        if (!it) {
+                            return@let
+                        }
+                        stateData.addProperty("is_collision_shape_full_block", it)
+                    }
+
+                    (CACHE_OCCLUSION_SHAPES_FIELD.get(cache) as Array<VoxelShape>?)?.let {
+                        val occlusionJson = JsonArray()
+                        for (voxelShape in it) {
+                            occlusionJson.add(getOrAddVoxelShape(voxelShape))
+                        }
+
+                        stateData.add("occlusion_shapes", occlusionJson)
+                    }
+
+                    (CACHE_COLLISION_SHAPES_FIELD.get(cache) as VoxelShape?)?.let {
+                        if (it.isEmpty) {
+                            return@let
+                        }
+                        stateData.addProperty("collision_shapes", getOrAddVoxelShape(it))
+                    }
+                    (IS_FACE_STURDY.get(cache) as BooleanArray?)?.let {
+                        if (allTheSame(it)) {
+                            stateData.addProperty("is_sturdy", it[0])
+                            return@let
+                        }
+
+                        val sturdy = JsonArray()
+
+                        for (bool in it) {
+                            sturdy.add(bool)
+                        }
+                        stateData.add("is_sturdy", sturdy)
+                    }
+                }
+
                 states.add(Block.getId(state).toString(), stateData)
             }
 
@@ -236,14 +311,66 @@ object BlockGenerator : Generator(
         }
     }
 
-    private val BLOCK_DESTROY_SPEED_FIELD = BlockBehaviour.BlockStateBase::class.java.getDeclaredField("destroySpeed")
+    private fun getOrAddVoxelShape(voxelShape: VoxelShape): Int {
+        if (VOXEL_SHAPES.contains(voxelShape)) {
+            return VOXEL_SHAPES.indexOf(voxelShape)
+        }
+        val index = VOXEL_SHAPES.size
+        VOXEL_SHAPES.add(voxelShape)
+        return index
+    }
+
+    private fun allTheSame(array: BooleanArray): Boolean {
+        val firstValue = array[0]
+        for (value in array) {
+            if (value != firstValue) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private val BLOCK_STATE_BASE_CLASS = BlockBehaviour.BlockStateBase::class.java
+    private val BLOCK_DESTROY_SPEED_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("destroySpeed")
     private val BLOCK_HAS_COLLISION_FIELD = BlockBehaviour::class.java.getDeclaredField("hasCollision")
     private val BLOCK_STATE_OWNER_FIELD = StateHolder::class.java.getDeclaredField("owner")
+    private val BLOCK_STATE_CACHE_FIELD = BlockBehaviour.BlockStateBase::class.java.getDeclaredField("cache")
+
+    private lateinit var BLOCK_STATE_CACHE_CLASS: Class<*>
+
+    init {
+        for (clazz in BLOCK_STATE_BASE_CLASS.declaredClasses) {
+            if (clazz.name == "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase\$Cache") {
+                BLOCK_STATE_CACHE_CLASS = clazz
+                break
+            }
+        }
+    }
+
+    private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("solidRender")
+    private val CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("propagatesSkylightDown")
+    private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightBlock")
+    private val CACHE_OCCLUSION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("occlusionShapes")
+    private val CACHE_COLLISION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("collisionShape")
+    private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("largeCollisionShape")
+    private val IS_FACE_STURDY = BLOCK_STATE_CACHE_CLASS.getDeclaredField("faceSturdy")
+    private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("isCollisionShapeFullBlock")
+
 
     init {
         BLOCK_DESTROY_SPEED_FIELD.isAccessible = true
         BLOCK_HAS_COLLISION_FIELD.isAccessible = true
         BLOCK_STATE_OWNER_FIELD.isAccessible = true
+        BLOCK_STATE_CACHE_FIELD.isAccessible = true
+
+        CACHE_SOLID_RENDER_FIELD.isAccessible = true
+        CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD.isAccessible = true
+        CACHE_LIGHT_BLOCK_FIELD.isAccessible = true
+        CACHE_OCCLUSION_SHAPES_FIELD.isAccessible = true
+        CACHE_COLLISION_SHAPES_FIELD.isAccessible = true
+        LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
+        IS_FACE_STURDY.isAccessible = true
+        IS_COLLISION_SHAPE_FULL_BLOCK.isAccessible = true
     }
 
     private val BLOCK_STATE_REGISTRY: IdMapper<BlockState> = Block.BLOCK_STATE_REGISTRY
@@ -288,5 +415,4 @@ object BlockGenerator : Generator(
         }
     }
 }
-
 

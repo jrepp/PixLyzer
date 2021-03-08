@@ -37,6 +37,10 @@ object ItemGenerator : Generator(
             }
             // itemData.addProperty("default_destroy_speed", item.getDestroySpeed(ItemStack.EMPTY, Registry.BLOCK.get(Registry.BLOCK.defaultKey).defaultBlockState()))
 
+            item.eatingSound?.let {
+                itemData.addProperty("eating_sound", Registry.SOUND_EVENT.getId(it))
+            }
+
             if (item is BlockItem) {
                 itemData.addProperty("block", Registry.BLOCK.getId(item.block))
             }
@@ -68,6 +72,7 @@ object ItemGenerator : Generator(
                 itemData.addProperty("armor_material", item.material.name.toLowerCase())
                 itemData.addProperty("knockback_resistance", ARMOR_ITEM_KNOCKBACK_RESISTANCE.getFloat(item))
             }
+
             if (item is AxeItem) {
                 val stripables = JsonArray()
                 (AXE_ITEM_STRIPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getId(block) - Registry.BLOCK.getId(block1) }?.let {

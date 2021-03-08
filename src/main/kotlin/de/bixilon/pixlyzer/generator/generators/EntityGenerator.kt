@@ -104,8 +104,13 @@ object EntityGenerator : Generator(
                     }
                     entityData.addProperty("jump_strength", it)
                 }
-            }
 
+                //       entity.getEatingSound(ItemStack.EMPTY)?.let {
+                //           if (it != SoundEvents.GENERIC_EAT) {
+                //               entityData.addProperty("eating_sound", Registry.SOUND_EVENT.getId(it))
+                //           }
+                //       }
+            }
 
             val entityClass = entity::class.java
 

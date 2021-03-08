@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import net.minecraft.client.Minecraft
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.InputStreamReader
 
 object Util {
@@ -39,7 +40,8 @@ object Util {
 
 
     fun readJsonMinecraftResource(path: String): JsonObject {
-        val reader = InputStreamReader(Minecraft::class.java.getResourceAsStream("/$path"))
+        val inputStream = Minecraft::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
+        val reader = InputStreamReader(inputStream)
         val json: JsonObject = JsonParser().parse(reader).asJsonObject
         reader.close()
         return json
