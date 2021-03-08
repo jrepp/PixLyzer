@@ -92,18 +92,6 @@ object EntityGenerator : Generator(
                     }
                     entityData.addProperty("luck", it)
                 }
-                entity.attributes.getInstance(Attributes.SPAWN_REINFORCEMENTS_CHANCE)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.SPAWN_REINFORCEMENTS_CHANCE)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("spawn_reinforcements_chance", it)
-                }
-                entity.attributes.getInstance(Attributes.JUMP_STRENGTH)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.JUMP_STRENGTH)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("jump_strength", it)
-                }
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
                 //           if (it != SoundEvents.GENERIC_EAT) {

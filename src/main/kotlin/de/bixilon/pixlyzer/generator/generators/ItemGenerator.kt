@@ -37,9 +37,6 @@ object ItemGenerator : Generator(
             }
             // itemData.addProperty("default_destroy_speed", item.getDestroySpeed(ItemStack.EMPTY, Registry.BLOCK.get(Registry.BLOCK.defaultKey).defaultBlockState()))
 
-            item.eatingSound?.let {
-                itemData.addProperty("eating_sound", Registry.SOUND_EVENT.getId(it))
-            }
 
             if (item is BlockItem) {
                 itemData.addProperty("block", Registry.BLOCK.getId(item.block))
