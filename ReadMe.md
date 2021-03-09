@@ -57,10 +57,18 @@ I'd be happy. Just make a PR and ensure, it is working for most versions (And pl
     - Models
 - Statistics
 - General version information
-    - Version name
-    - Protocol version
-    - Data version
+  - Version name
+  - Protocol version
+  - Data version
 - Block entities
 - Sounds
-    - Categories
-    - Sounds
+  - Categories
+  - Sounds
+
+## Dependencies
+
+- Maven
+- [MC-Remapper](https://github.com/HeartPattern/MC-Remapper)
+- [objenesis](https://github.com/easymock/objenesis)
+- Kotlin
+- [ujson](https://pypi.org/project/ujson/)
