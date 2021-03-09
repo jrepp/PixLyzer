@@ -4,3 +4,4 @@ out/
 target/
 src/main/resources/*.jar
 logs/
+hash/
