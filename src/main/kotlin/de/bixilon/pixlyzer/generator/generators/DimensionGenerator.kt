@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.dimension.DimensionType
@@ -12,7 +13,6 @@ object DimensionGenerator : Generator(
     "dimensions"
 ) {
     override fun generate() {
-        // val registry = Registry.REGISTRY.get(Registry.DIMENSION_TYPE_REGISTRY.location()) as Registry<DimensionType>
         for ((resourceLocation, id, dimension) in getDimensions()) {
             val dimensionData = JsonObject()
 
@@ -100,6 +100,11 @@ object DimensionGenerator : Generator(
     private val AMBIENT_LIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "ambientLight")
 
 
+    private val RESOURCE_KEY_CLASS = getClass("net.minecraft.resources.ResourceKey")
+
+    private val RESOURCE_KEY_LOCATION_METHOD = RESOURCE_KEY_CLASS?.getDeclaredMethod("location")
+
+
     private fun getDimensions(): MutableSet<Triple<ResourceLocation, Int?, DimensionType>> {
         val types: MutableSet<Triple<ResourceLocation, Int?, DimensionType>> = mutableSetOf()
 
@@ -119,6 +124,14 @@ object DimensionGenerator : Generator(
                 else -> TODO("Can not find dimension ${field.name}")
             }
             types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
+        }
+
+        if (types.isEmpty()) {
+            val field = getField(DimensionType::class.java, "BUILTIN") ?: return types
+
+            for ((resourceLocation, dimension) in field.get(null) as Map<Any, DimensionType>) {
+                types.add(Triple(RESOURCE_KEY_LOCATION_METHOD!!.invoke(resourceLocation) as ResourceLocation, null, dimension))
+            }
         }
 
         return types

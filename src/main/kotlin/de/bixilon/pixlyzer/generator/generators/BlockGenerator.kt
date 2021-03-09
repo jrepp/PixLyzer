@@ -208,7 +208,9 @@ object BlockGenerator : Generator(
                 val propertyData = JsonObject()
 
                 for ((property, stateProperty) in state.values) {
-                    addJsonWithType(stateProperty.toString().toLowerCase(), propertyData, property.name.toLowerCase())
+                    val propertyValue = (PROPERTY_NAME_METHOD.invoke(property) as String).toLowerCase()
+                    val propertyName = stateProperty.toString().toLowerCase()
+                    addJsonWithType(propertyName, propertyData, propertyValue)
                 }
 
                 if (propertyData.size() > 0) {
@@ -315,6 +317,10 @@ object BlockGenerator : Generator(
             data.add(resourceIdentifier.toString(), blockData)
         }
     }
+
+    val PROPERTY_METHOD = getClass("net.minecraft.world.level.block.state.properties.Property")!!
+
+    val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
 
     private fun getOrAddVoxelShape(voxelShape: VoxelShape): Int {
         if (VOXEL_SHAPES.contains(voxelShape)) {

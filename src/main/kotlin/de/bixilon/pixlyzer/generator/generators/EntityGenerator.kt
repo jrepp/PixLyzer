@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.Attribute
+import net.minecraft.world.entity.ai.attributes.AttributeInstance
 import java.lang.reflect.Modifier
 
 object EntityGenerator : Generator(
@@ -49,12 +50,17 @@ object EntityGenerator : Generator(
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
                 for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
-                    entity.attributes.getInstance(attribute)?.value?.let {
-                        if (it != entity2.attributes.getInstance(attribute)?.value) {
-                            return@let
-                        }
-                        entityData.addProperty(resourceIdentifier.toString(), it)
+                    val attributes = LIVING_ENTITY_GET_ATTRIBUTES_METHOD.invoke(entity) ?: continue
+                    val instance = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes, attribute) as AttributeInstance? ?: continue
+                    val value = ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD.invoke(instance) as Double
+
+                    val attributes2 = LIVING_ENTITY_GET_ATTRIBUTES_METHOD.invoke(entity2) ?: continue
+                    val instance2 = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes2, attribute) as AttributeInstance? ?: continue
+                    val value2 = ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD.invoke(instance2) as Double
+                    if (value != value2) {
+                        continue
                     }
+                    entityData.addProperty(resourceLocation, value)
                 }
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
@@ -167,9 +173,19 @@ object EntityGenerator : Generator(
 
     private val ATTRIBUTE_MAP: Map<String, Attribute> = getAttributes()
 
+    private val BASE_ATTRIBUTE_MAP_CLASS = getClass("net.minecraft.world.entity.ai.attributes.AttributeMap", "net.minecraft.world.entity.ai.attributes.BaseAttributeMap")!!
+
+    private val BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD = BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("getInstance", Attribute::class.java)
+
+    private val LIVING_ENTITY_GET_ATTRIBUTES_METHOD = LivingEntity::class.java.getDeclaredMethod("getAttributes")
+
+    private val ATTRIBUTE_INSTANCE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.AttributeInstance")!!
+
+    private val ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD = ATTRIBUTE_INSTANCE_CLASS.getMethod("getBaseValue")
+
 
     private fun getAttributes(): Map<String, Attribute> {
-        val attributeRegistryField = getField(Registry::class.java, "ATTRIBUTE")
+        val attributeRegistryField = getField(Registry::class.java, "ATTRIBUTE", "ATTRIBUTES")
         val attributeNameField = try {
             Attribute::class.java.getMethod("getName")
         } catch (exception: NoSuchMethodException) {

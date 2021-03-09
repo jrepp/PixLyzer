@@ -2,7 +2,7 @@ import os
 import subprocess
 import urllib.request
 import zipfile
-from enum import Enum
+from datetime import datetime
 from pathlib import Path
 
 import ujson
@@ -12,12 +12,11 @@ SKIP_VERSIONS = ["19w35a", "19w34a"]
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
-LOGS_FOLDER = os.path.abspath("data/logs/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
 MC_REMAPPER_EXECUTABLE = "/home/moritz/Games/Minecraft/MC-Remapper/build/install/MC-Remapper/bin/MC-Remapper"
 JAVA_PATH = "/usr/lib/jvm/java-8-openjdk-amd64/bin/java"
-ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar"
+ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar"
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
 
@@ -28,17 +27,6 @@ print("Starting PixLyzer generator")
 print("Downloading version manifest")
 VERSION_MANIFEST = ujson.loads(urllib.request.urlopen(VERSION_MANIFEST_URL).read().decode("utf-8"))
 
-rawExecutionMode = input("Enter execution mode (generate, cherry-pick, generate-start-at) [generate]: ")
-
-
-class ExecutionModes(Enum):
-    GENERATE = 0
-    GENERATE_START_WITH = 1
-    CHERRY_PICK = 2
-
-
-executionMode = ExecutionModes.GENERATE
-
 
 def searchVersion(versionId):
     global VERSION_MANIFEST
@@ -48,45 +36,11 @@ def searchVersion(versionId):
     raise Exception("Unknown version: %s" % versionId)
 
 
-class CherryPickOperators(Enum):
-    EQUALS = 0
-    LESS = 1
-    GREATER = 2
-
-
-cherryPickCommit = ""
-versionToCherryPick = ""
-cherryPickOperator = CherryPickOperators.EQUALS
-
-startWithVersion = ""
-
-
-def detectExecutionMode():
-    global executionMode, cherryPickCommit, versionToCherryPick, cherryPickOperator, startWithVersion
-    if rawExecutionMode == "generate" or rawExecutionMode == "":
-        executionMode = ExecutionModes.GENERATE
-    elif rawExecutionMode == "generate-start-at":
-        executionMode = ExecutionModes.GENERATE_START_WITH
-        startWithVersion = input("Enter version to start with: ")
-        searchVersion(startWithVersion)
-    elif rawExecutionMode == "cherry-pick":
-        executionMode = ExecutionModes.CHERRY_PICK
-        cherryPickCommit = input("Enter commit to cherry-pick: ")
-        versionToCherryPick = input("Enter versions to cherry-pick (<1.15.2, ...): ")
-        if versionToCherryPick.startswith("<"):
-            cherryPickOperator = CherryPickOperators.LESS
-            versionToCherryPick = versionToCherryPick = versionToCherryPick[1:]
-        elif versionToCherryPick.startswith(">"):
-            cherryPickOperator = CherryPickOperators.GREATER
-            versionToCherryPick = versionToCherryPick = versionToCherryPick[1:]
-        searchVersion(versionToCherryPick)
-
-    else:
-        print("Unknown execution mode: %s" % rawExecutionMode)
-        exit(2)
-
-
-detectExecutionMode()
+startWithVersion = input("Enter version to start with: ")
+if startWithVersion == "":
+    startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
+    print("No version provided, starting with %s" % startWithVersion)
+searchVersion(startWithVersion)
 
 
 def runAndWait(command):
@@ -118,18 +72,20 @@ def checkDeobfuscatedJar(jarBasePath, jarType, version, versionJson):
         mojangJarPath = jarBasePath + jarType + "_mojang.jar"
         if not os.path.isfile(mojangJarPath):
             print("Downloading mojang %s jar for %s" % (jarType, version["id"]))
-            urllib.request.urlretrieve(versionJson["downloads"][jarType]["url"], mojangJarPath)
+            urllib.request.urlretrieve(versionJson["downloads"][jarType]["url"], mojangJarPath + ".tmp")
+            os.rename(mojangJarPath + ".tmp", mojangJarPath)
 
         mojangMappingsPath = jarBasePath + jarType + "_mappings.txt"
         if not os.path.isfile(mojangMappingsPath):
             print("Downloading mojang %s mappings for %s" % (jarType, version["id"]))
-            urllib.request.urlretrieve(versionJson["downloads"][jarType + "_mappings"]["url"], mojangMappingsPath)
+            urllib.request.urlretrieve(versionJson["downloads"][jarType + "_mappings"]["url"], mojangMappingsPath + ".tmp")
+            os.rename(mojangMappingsPath + ".tmp", mojangMappingsPath)
 
         # deobfuscate
         print("Deobfuscating %s jar for %s" % (jarType, version["id"]))
         global MC_REMAPPER_EXECUTABLE
 
-        deobfuscateProcess = subprocess.Popen('%s \"%s\" \"%s\" --output-name \"%s\"' % (MC_REMAPPER_EXECUTABLE, mojangJarPath, mojangMappingsPath, jarPath), cwd=r'.', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        deobfuscateProcess = subprocess.Popen('%s \"%s\" \"%s\" --output-name \"%s\"' % (MC_REMAPPER_EXECUTABLE, mojangJarPath, mojangMappingsPath, jarPath + ".tmp"), cwd=r'.', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         exitCode = deobfuscateProcess.wait()
         if exitCode != 0:
             print("Could not deobfuscate %s jar for %s" % (jarType, version["id"]))
@@ -140,8 +96,8 @@ def checkDeobfuscatedJar(jarBasePath, jarType, version, versionJson):
         else:
             # delete mojang jars
             print("Deleting META-INF folder")
-            zipIn = zipfile.ZipFile(jarPath, 'r')
-            zipOut = zipfile.ZipFile(jarPath + ".tmp", 'w')
+            zipIn = zipfile.ZipFile(jarPath + ".tmp", 'r')
+            zipOut = zipfile.ZipFile(jarPath + ".tmp2", 'w')
             for item in zipIn.infolist():
                 buffer = zipIn.read(item.filename)
                 if not item.filename.startswith("META-INF"):
@@ -150,8 +106,8 @@ def checkDeobfuscatedJar(jarBasePath, jarType, version, versionJson):
             zipOut.close()
             zipIn.close()
 
-            os.remove(jarPath)
-            os.rename(jarPath + ".tmp", jarPath)
+            os.remove(jarPath + ".tmp")
+            os.rename(jarPath + ".tmp2", jarPath)
 
             print("Deleting %s jar and mappings for %s" % (jarType, version["id"]))
             os.remove(mojangJarPath)
@@ -172,17 +128,20 @@ def replaceInFile(file, search, replace):
                 fout.write(line.replace(search, replace))
 
 
-stopCherryPicking = cherryPickOperator == CherryPickOperators.LESS
+def compilePixLyzer():
+    print("Compiling pixlyzer...")
+    if runAndWait('mvn clean verify') != 0:
+        raise Exception("Can not compile for %s" % version["id"])
+    print("PixLyzer is now compiled")
 
-startWorking = executionMode == ExecutionModes.GENERATE
+
+compilePixLyzer()
+
+startWorking = False
 
 for version in VERSION_MANIFEST["versions"]:
-    if executionMode == ExecutionModes.CHERRY_PICK:
-        if version["id"] == versionToCherryPick:
-            startWorking = True
-    elif executionMode == ExecutionModes.GENERATE_START_WITH:
-        if version["id"] == startWithVersion:
-            startWorking = True
+    if version["id"] == startWithVersion:
+        startWorking = True
 
     if not startWorking:
         continue
@@ -190,15 +149,6 @@ for version in VERSION_MANIFEST["versions"]:
     if version["id"] in SKIP_VERSIONS:
         print("Skipping %s" % version["id"])
         continue
-
-    if cherryPickOperator == CherryPickOperators.GREATER:
-        if version["id"] == versionToCherryPick:
-            stopCherryPicking = True
-            print("Stop cherry picking.")
-    elif cherryPickOperator == CherryPickOperators.LESS:
-        if version["id"] == versionToCherryPick:
-            stopCherryPicking = False
-            print("Start cherry picking.")
 
     if version["id"] == DOWNLOAD_UNTIL_VERSION:
         print("Breaking at %s" % version["id"])
@@ -208,29 +158,13 @@ for version in VERSION_MANIFEST["versions"]:
 
     checkDeobfuscatedJars(version, versionJson)
 
-    # checkout correct branch, add jars to maven, build and run in maven
-    if runAndWait('git checkout version-%s' % version["id"].replace(" ", "-")) != 0:
-        print("WARN: No branch not found (%s). Skipping this version" % version["id"].replace(" ", "-"))
-        continue
-
-    if executionMode == ExecutionModes.CHERRY_PICK and not stopCherryPicking:
-        print("Cherry-picking commit %s for %s" % (cherryPickCommit, version["id"]))
-        if runAndWait("git cherry-pick --strategy=recursive -X theirs %s" % cherryPickCommit) != 0:
-            print("Failed to cherry-pick commit %s for %s" % (cherryPickCommit, version["id"]))
-            break
-
-    # build
-    if runAndWait('mvn clean verify') != 0:
-        print("Can not compile for %s" % version["id"])
-        break
-
+    versionStartTime = datetime.now()
+    print("Generating data for %s" % version["id"])
     # execute
     if runAndWait("%s -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer %s %s %s" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "/" + version["id"] + "_client.jar", DATA_FOLDER + version["id"] + "/" + version["id"] + "_server.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE)) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 
-    print("Done generating %s" % version["id"])
-
-runAndWait('git checkout master')
+    print("Done generating %s in %s" % (version["id"], (datetime.now() - versionStartTime)))
 
 print("Done with downloading and generating all data")
