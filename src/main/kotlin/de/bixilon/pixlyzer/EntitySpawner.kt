@@ -1,29 +1,49 @@
 package de.bixilon.pixlyzer
 
-import de.bixilon.pixlyzer.dummy.DummyPlayer
-import de.bixilon.pixlyzer.dummy.chunk.DummyLevel
-import net.minecraft.core.Registry
+import com.mojang.authlib.GameProfile
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.player.RemotePlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.LightningBolt
-import net.minecraft.world.entity.projectile.FishingHook
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.border.WorldBorder
+import net.minecraft.world.level.storage.PrimaryLevelData
+import net.minecraft.world.scores.Scoreboard
+import org.objenesis.Objenesis
+import org.objenesis.ObjenesisStd
+import java.util.*
+
 
 object EntitySpawner {
 
     fun summonEntity(entityType: EntityType<*>): Entity {
-        var entity = entityType.create(DummyLevel)
+        val factory = FACTORY_FIELD.get(entityType) as EntityType.EntityFactory<Entity>
+        val entity = factory.create(entityType as EntityType<Entity>?, CLIENT_LEVEL)
 
-        if (entity == null) {
-            entity = when (entityType) {
-                EntityType.PLAYER -> DummyPlayer
-                EntityType.LIGHTNING_BOLT -> LightningBolt(EntityType.LIGHTNING_BOLT, DummyLevel)
-                EntityType.FISHING_BOBBER -> FishingHook(DummyPlayer, DummyLevel, 0, 0)
-                else -> entity
-            }
+
+        if (entity != null) {
+            return entity
         }
-        if (entity == null) {
-            error("Can not spawn entity ${Registry.ENTITY_TYPE.getKey(entityType)}")
+        return when (entityType) {
+            EntityType.PLAYER -> RemotePlayer(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
+            else -> TODO()
         }
-        return entity
     }
+
+    private val FACTORY_FIELD = getField(EntityType::class.java, "factory")!!
+
+    var OBJENSIS: Objenesis = ObjenesisStd()
+
+    val CLIENT_LEVEL = OBJENSIS.newInstance(ClientLevel::class.java)
+
+
+    init {
+        setFinalField(getField(Level::class.java, "random")!!, CLIENT_LEVEL, Random())
+        setFinalField(getField(Level::class.java, "worldBorder")!!, CLIENT_LEVEL, WorldBorder())
+        setFinalField(getField(Level::class.java, "levelData")!!, CLIENT_LEVEL, OBJENSIS.newInstance(PrimaryLevelData::class.java))
+        setFinalField(getField(ClientLevel::class.java, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
+    }
+
 }

@@ -5,6 +5,7 @@ import de.bixilon.pixlyzer.generator.generators.*
 
 object Generators {
     val GENERATORS: List<Generator> = mutableListOf(
+        EntityGenerator,
         BiomeGenerator,
         MaterialGenerator,
         ItemGenerator,
@@ -17,7 +18,6 @@ object Generators {
         BlockGenerator,
         RarityGenerator,
         MobCategoryGenerator,
-        EntityGenerator,
         ParticleGenerator,
         BlockEntityGenerator,
         StatisticsGenerator,
