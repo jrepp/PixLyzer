@@ -3,7 +3,10 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.core.Registry
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.world.entity.npc.VillagerProfession
 
 object VillagerProfessionGenerator : Generator(
     "villager_professions"
@@ -38,12 +41,13 @@ object VillagerProfessionGenerator : Generator(
                 }
             }
 
-            villagerProfession.workSound?.let {
+            (WORK_SOUND_PROFESSION?.get(villagerProfession) as SoundEvent?)?.let {
                 villagerProfessionData.addProperty("work_sound", Registry.SOUND_EVENT.getId(it))
             }
-
 
             data.add(resourceIdentifier.toString(), villagerProfessionData)
         }
     }
+
+    val WORK_SOUND_PROFESSION = getField(VillagerProfession::class.java, "workSound")
 }

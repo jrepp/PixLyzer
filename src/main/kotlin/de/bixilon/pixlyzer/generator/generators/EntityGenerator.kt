@@ -5,6 +5,7 @@ import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.Registry
@@ -168,6 +169,12 @@ object EntityGenerator : Generator(
 
 
     private fun getAttributes(): Map<String, Attribute> {
+        val attributeRegistryField = getField(Registry::class.java, "ATTRIBUTE")
+        val attributeNameField = try {
+            Attribute::class.java.getMethod("getName")
+        } catch (exception: NoSuchMethodException) {
+            null
+        }
         val ret: MutableMap<String, Attribute> = mutableMapOf()
         for (field in ATTRIBUTE_CLASS.declaredFields) {
             if (field.type != Attribute::class.java) {
@@ -177,7 +184,14 @@ object EntityGenerator : Generator(
                 continue
             }
             val attribute = field.get(null) as Attribute
-            ret[attribute.name] = attribute
+            attributeNameField?.let {
+                ret[it.invoke(attribute) as String] = attribute
+            } ?: let {
+                val registry = attributeRegistryField!!.get(null) as Registry<*>
+                val method = attributeRegistryField.type.getMethod("getKey", Object::class.java)
+                ret[method.invoke(registry, attribute).toString()] = attribute
+            }
+
         }
         return ret
     }

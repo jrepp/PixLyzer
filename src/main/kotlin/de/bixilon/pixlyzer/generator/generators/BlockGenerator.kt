@@ -12,7 +12,6 @@ import net.minecraft.core.IdMapper
 import net.minecraft.core.Registry
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.state.AbstractStateHolder
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateHolder
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -44,11 +43,15 @@ object BlockGenerator : Generator(
             if (block.friction != 0.6f) {
                 blockData.addProperty("friction", block.friction)
             }
-            if (block.speedFactor != 1.0f) {
-                blockData.addProperty("speed_factor", block.speedFactor)
+            BLOCK_SPEED_FACTOR_FIELD?.getFloat(block)?.let {
+                if (it != 1.0f) {
+                    blockData.addProperty("speed_factor", it)
+                }
             }
-            if (block.jumpFactor != 1.0f) {
-                blockData.addProperty("jump_factor", block.jumpFactor)
+            BLOCK_JUMP_FACTOR_FIELD?.getFloat(block)?.let {
+                if (it != 1.0f) {
+                    blockData.addProperty("jump_factor", it)
+                }
             }
             blockData.addProperty("default_state", Block.getId(block.defaultBlockState()))
             if (block.hasDynamicShape()) {
@@ -334,7 +337,7 @@ object BlockGenerator : Generator(
 
     private val BLOCK_STATE_BASE_CLASS = getClass("net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase", "net.minecraft.world.level.block.state.BlockState")!!
     private val BLOCK_DESTROY_SPEED_FIELD = getField(BLOCK_STATE_BASE_CLASS, "destroySpeed") ?: getField(Block::class.java, "destroySpeed")!!
-    private val BLOCK_STATE_OWNER_FIELD = getField(StateHolder::class.java, "owner") ?: getField(AbstractStateHolder::class.java, "owner")!!
+    private val BLOCK_STATE_OWNER_FIELD = getField(StateHolder::class.java, "owner") ?: getField(getClass("net.minecraft.world.level.block.state.AbstractStateHolder"), "owner")!!
     private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("cache")
 
     private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(BlockState::class.java, "requiresCorrectToolForDrops")
@@ -358,6 +361,10 @@ object BlockGenerator : Generator(
     private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("largeCollisionShape")
     private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy")!!
     private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("isCollisionShapeFullBlock")
+
+
+    private val BLOCK_SPEED_FACTOR_FIELD = getField(Block::class.java, "speedFactor")
+    private val BLOCK_JUMP_FACTOR_FIELD = getField(Block::class.java, "jumpFactor")
 
 
     init {
