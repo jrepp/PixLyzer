@@ -5,11 +5,8 @@ https://gitlab.bixilon.de/bixilon/pixlyzer-data
 
 ## Contributing
 
-If you make a patch, just create an MR to the newest branch, if accepted, I'll automatically cherry pick it into all versions.
+I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.16.5`, `1.16.2`, `1.15.2`, `1.14.4`). Also tell me, if I should regenerate the assets for older versions.
 
-## I can't find the code
-
-Look at branches. Every version has its own branch. Why? idk, just was a quick idea and worked.
 
 ## Generated data
 

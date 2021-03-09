@@ -88,13 +88,10 @@
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}/${minecraft.version}_server.jar</systemPath>
         </dependency>
-
         <dependency>
-            <groupId>objenesis</groupId>
+            <groupId>org.objenesis</groupId>
             <artifactId>objenesis</artifactId>
-            <version>1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/objenesis-tck-3.1.jar</systemPath>
+            <version>3.1</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
