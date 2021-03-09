@@ -2,49 +2,105 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.core.Registry
-import net.minecraft.data.BuiltinRegistries
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.world.level.biome.Biome
+import java.util.*
 
 object BiomeGenerator : Generator(
     "biomes"
 ) {
     override fun generate() {
-        for (biome in BuiltinRegistries.BIOME) {
-            val resourceIdentifier = BuiltinRegistries.BIOME.getKey(biome)
+        for ((resourceLocation, id, biome) in getBiomes()) {
             val biomeData = JsonObject()
-            biomeData.addProperty("id", BuiltinRegistries.BIOME.getId(biome))
+            biomeData.addProperty("id", id)
             biomeData.addProperty("depth", biome.depth)
             biomeData.addProperty("scale", biome.scale)
-            biomeData.addProperty("temperature", biome.baseTemperature)
-            biomeData.addProperty("downfall", biome.downfall)
             biomeData.addProperty("water_color", biome.waterColor)
             biomeData.addProperty("water_fog_color", biome.waterFogColor)
             biomeData.addProperty("category", biome.biomeCategory.ordinal)
-            biomeData.addProperty("precipitation", biome.precipitation.ordinal)
+            val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
-            biome.specialEffects?.let {
-                biomeData.addProperty("fog_color", it.fogColor)
-                biomeData.addProperty("water_color", it.waterColor)
-                biomeData.addProperty("water_fog_color", it.waterFogColor)
-                biomeData.addProperty("sky_color", it.skyColor)
-                if (it.foliageColorOverride.isPresent) {
-                    biomeData.addProperty("foliage_color_override", it.foliageColorOverride.get())
+            biomeData.addProperty("precipitation", (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal)
+            biomeData.addProperty("temperature", TEMPERATURE_FIELD.getFloat(climateParameters))
+            (TEMPERATURE_MODIFIER_FIELD?.get(climateParameters) as Enum<*>?)?.let {
+                biomeData.addProperty("temperature_modifier", it.name)
+            }
+            biomeData.addProperty("downfall", DOWNFALL_FIELD.getFloat(climateParameters))
+
+
+
+            getField(Biome::class.java, "specialEffects")?.get(biome)?.let {
+                FOG_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
+                    biomeData.addProperty("fog_color", it)
                 }
-                if (it.grassColorOverride.isPresent) {
-                    biomeData.addProperty("grass_color_override", it.grassColorOverride.get())
+                WATER_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
+                    biomeData.addProperty("water_color", it)
                 }
-                it.grassColorModifier?.let {
-                    biomeData.addProperty("grass_color_modifier", it.name.toLowerCase())
+                WATER_FOG_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
+                    biomeData.addProperty("water_fog_color", it)
                 }
-                if (it.ambientLoopSoundEvent.isPresent) {
-                    biomeData.addProperty("ambient_sound_event_loop", Registry.SOUND_EVENT.getId(it.ambientLoopSoundEvent.get()))
+                SKY_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
+                    biomeData.addProperty("sky_color", it)
                 }
-                if (it.backgroundMusic.isPresent) {
-                    biomeData.addProperty("background_music", Registry.SOUND_EVENT.getId(it.backgroundMusic.get().event))
+                (FOLIAGE_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Int>?)?.ifPresent {
+                    biomeData.addProperty("foliage_color_override", it)
+                }
+                (GRASS_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Int>?)?.ifPresent {
+                    biomeData.addProperty("grass_color_override", it)
+                }
+                (GRASS_COLOR_MODIFIER_SPECIAL_EFFECTS_FIELD?.get(it) as Enum<*>?)?.name?.let {
+                    biomeData.addProperty("grass_color_modifier", it)
+                }
+
+                (AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<SoundEvent>?)?.ifPresent {
+                    biomeData.addProperty("ambient_sound_event_loop", Registry.SOUND_EVENT.getId(it))
+                }
+
+                (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
+                    biomeData.addProperty("background_music", Registry.SOUND_EVENT.getId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
                 }
             }
 
-            data.add(resourceIdentifier.toString(), biomeData)
+            data.add(resourceLocation.toString(), biomeData)
         }
+    }
+
+    private val SPECIAL_EFFECTS_CLASS = getClass("net.minecraft.world.level.biome.BiomeSpecialEffects")
+    private val CLIMATE_SETTINGS_CLASS = getClass("net.minecraft.world.level.biome.Biome\$ClimateSettings", "net.minecraft.world.level.biome.Biome")!!
+
+    private val FOG_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "fogColor")
+    private val WATER_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "waterColor")
+    private val WATER_FOG_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "waterFogColor")
+    private val SKY_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "skyColor")
+    private val FOLIAGE_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "foliageColorOverride")
+    private val GRASS_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "grassColorOverride")
+    private val GRASS_COLOR_MODIFIER_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "grassColorModifier")
+    private val AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "ambientLoopSoundEvent")
+    private val BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "backgroundMusic")
+
+
+    private val CLIMATE_PARAMETERS_FIELD = getField(Biome::class.java, "climateSettings")
+    private val PRECIPITATION_FIELD = getField(CLIMATE_SETTINGS_CLASS, "precipitation")!!
+    private val TEMPERATURE_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperature", "baseTemperature")!!
+    private val TEMPERATURE_MODIFIER_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperatureModifier")
+    private val DOWNFALL_FIELD = getField(CLIMATE_SETTINGS_CLASS, "downfall")!!
+
+
+    private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sounds.Music"), "event")
+
+    private fun getBiomes(): Set<Triple<ResourceLocation, Int, Biome>> {
+        val biomes = getField(getClass("net.minecraft.data.BuiltinRegistries", Registry::class.java.name)!!, "BIOME")!!.get(null) as Registry<Biome>
+
+        val ret: MutableSet<Triple<ResourceLocation, Int, Biome>> = mutableSetOf()
+
+        for (biome in biomes) {
+            ret.add(Triple(biomes.getKey(biome)!!, biomes.getId(biome), biome))
+        }
+
+        return ret
     }
 }

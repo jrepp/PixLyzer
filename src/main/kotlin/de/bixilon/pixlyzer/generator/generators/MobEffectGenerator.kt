@@ -34,7 +34,7 @@ object MobEffectGenerator : Generator(
                 modifierData.addProperty("amount", modifier.amount)
                 modifierData.addProperty("operation", modifier.operation.name.toLowerCase())
 
-                modifiers.add(Registry.ATTRIBUTE.getKey(attribute).toString(), modifierData)
+                modifiers.add(EntityGenerator.getKeyFromMobEffect(attribute), modifierData)
             }
 
             if (modifiers.size() > 0) {

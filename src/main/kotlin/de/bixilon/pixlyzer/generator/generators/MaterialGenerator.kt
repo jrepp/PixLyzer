@@ -20,7 +20,7 @@ object MaterialGenerator : Generator(
             materialData.addProperty("liquid", material.isLiquid)
             materialData.addProperty("solid_blocking", material.isSolidBlocking)
             materialData.addProperty("replaceable", material.isReplaceable)
-            materialData.addProperty("sold", material.isSolid)
+            materialData.addProperty("solid", material.isSolid)
 
 
             data.add(resourceLocation.toString(), materialData)

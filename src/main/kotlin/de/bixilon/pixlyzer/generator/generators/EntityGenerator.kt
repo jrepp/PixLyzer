@@ -4,13 +4,16 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.Registry
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.entity.player.Player
+import net.minecraft.world.entity.ai.attributes.Attribute
+import java.lang.reflect.Modifier
 
 object EntityGenerator : Generator(
     "entities"
@@ -44,53 +47,13 @@ object EntityGenerator : Generator(
             // some entities have random values, we can and will ignore these ones
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
-                entity.attributes.getInstance(Attributes.MAX_HEALTH)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.MAX_HEALTH)?.value) {
-                        return@let
+                for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
+                    entity.attributes.getInstance(attribute)?.value?.let {
+                        if (it != entity2.attributes.getInstance(attribute)?.value) {
+                            return@let
+                        }
+                        entityData.addProperty(resourceIdentifier.toString(), it)
                     }
-                    entityData.addProperty("max_health", it)
-                }
-                entity.attributes.getInstance(Attributes.FOLLOW_RANGE)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.FOLLOW_RANGE)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("follow_range", it)
-                }
-                entity.attributes.getInstance(Attributes.MOVEMENT_SPEED)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.MOVEMENT_SPEED)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("movement_speed", it)
-                }
-                entity.attributes.getInstance(Attributes.FLYING_SPEED)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.FLYING_SPEED)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("flying_speed", it)
-                }
-                entity.attributes.getInstance(Attributes.ATTACK_DAMAGE)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.ATTACK_DAMAGE)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("attack_damage", it)
-                }
-                entity.attributes.getInstance(Attributes.ARMOR)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.ARMOR)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("armor", it)
-                }
-                entity.attributes.getInstance(Attributes.ARMOR_TOUGHNESS)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.ARMOR_TOUGHNESS)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("armor_toughness", it)
-                }
-                entity.attributes.getInstance(Attributes.LUCK)?.value?.let {
-                    if (it != entity2.attributes.getInstance(Attributes.LUCK)?.value) {
-                        return@let
-                    }
-                    entityData.addProperty("luck", it)
                 }
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
@@ -124,14 +87,21 @@ object EntityGenerator : Generator(
         }
 
         // Fix player
-        data[ResourceLocation("player").toString()]?.asJsonObject?.let {
-            val playerClassName = Player::class.simpleName.toString()
-            val player = data[playerClassName].asJsonObject
-            for ((key, value) in player.entrySet()) {
-                it.add(key, value)
+        data["minecraft:player"]?.asJsonObject?.let { playerJson ->
+            fun mergePlayerDate(name: String) {
+                data[name]?.asJsonObject?.let {
+                    for ((key, value) in it.entrySet()) {
+                        playerJson.add(key, value)
+                    }
+                    it.remove("class")
+                    it.remove("parent")
+                    data.remove(name)
+                }
             }
-            it.addProperty("class", playerClassName)
-            data.remove(playerClassName)
+            mergePlayerDate(RemotePlayer::class.simpleName.toString())
+            mergePlayerDate(AbstractClientPlayer::class.simpleName.toString())
+            mergePlayerDate("Player")
+            playerJson.addProperty("class", "Player")
         }
     }
 
@@ -190,5 +160,34 @@ object EntityGenerator : Generator(
         }
 
         return json
+    }
+
+    private val ATTRIBUTE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes")!!
+
+    private val ATTRIBUTE_MAP: Map<String, Attribute> = getAttributes()
+
+
+    private fun getAttributes(): Map<String, Attribute> {
+        val ret: MutableMap<String, Attribute> = mutableMapOf()
+        for (field in ATTRIBUTE_CLASS.declaredFields) {
+            if (field.type != Attribute::class.java) {
+                continue
+            }
+            if (!Modifier.isStatic(field.modifiers)) {
+                continue
+            }
+            val attribute = field.get(null) as Attribute
+            ret[attribute.name] = attribute
+        }
+        return ret
+    }
+
+    fun getKeyFromMobEffect(attribute: Attribute): String {
+        for ((resourceLocation, found) in ATTRIBUTE_MAP) {
+            if (found == attribute) {
+                return resourceLocation
+            }
+        }
+        TODO()
     }
 }

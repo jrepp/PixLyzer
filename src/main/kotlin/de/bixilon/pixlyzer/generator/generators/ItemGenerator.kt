@@ -3,6 +3,8 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.core.Registry
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.entity.EntityType
@@ -27,7 +29,9 @@ object ItemGenerator : Generator(
             itemData.addProperty("rarity", item.getRarity(ItemStack.EMPTY).ordinal)
             itemData.addProperty("max_stack_size", item.maxStackSize)
             itemData.addProperty("max_damage", item.maxDamage)
-            itemData.addProperty("is_fire_resistant", item.isFireResistant)
+            IS_FIRE_RESISTANT_FIELD?.let {
+                itemData.addProperty("is_fire_resistant", it.getBoolean(item))
+            }
             itemData.addProperty("is_complex", item.isComplex)
             item.descriptionId?.let {
                 itemData.addProperty("description_id", it)
@@ -67,7 +71,9 @@ object ItemGenerator : Generator(
                 itemData.addProperty("defense", item.defense)
                 itemData.addProperty("toughness", ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item))
                 itemData.addProperty("armor_material", item.material.name.toLowerCase())
-                itemData.addProperty("knockback_resistance", ARMOR_ITEM_KNOCKBACK_RESISTANCE.getFloat(item))
+                ARMOR_ITEM_KNOCKBACK_RESISTANCE?.getFloat(item)?.let {
+                    itemData.addProperty("knockback_resistance", it)
+                }
             }
 
             if (item is AxeItem) {
@@ -89,11 +95,11 @@ object ItemGenerator : Generator(
             if (item is DyeItem) {
                 itemData.addProperty("dye_color", item.dyeColor.name.toLowerCase())
             }
-            if (item is MobBucketItem) {
-                (MOB_BUCKED_ITEM_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
+            if (item::class.java == MOB_BUCKED_ITEM_CLASS) {
+                (MOB_BUCKED_ITEM_TYPE_FIELD?.get(item) as EntityType<*>?)?.let {
                     itemData.addProperty("bucket_fish_type", Registry.ENTITY_TYPE.getId(it))
                 }
-                (MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD.get(item) as SoundEvent?)?.let {
+                (MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD?.get(item) as SoundEvent?)?.let {
                     itemData.addProperty("bucket_empty_sound", Registry.SOUND_EVENT.getId(it))
                 }
             }
@@ -159,34 +165,35 @@ object ItemGenerator : Generator(
         return data
     }
 
+    private val MOB_BUCKED_ITEM_CLASS = getClass("net.minecraft.world.item.MobBucketItem", "net.minecraft.world.item.BucketItem")
+
+
+    private val IS_FIRE_RESISTANT_FIELD = getField(Item::class.java, "blocks")
+
     private val DIGGER_ITEM_BLOCKS_FIELD = DiggerItem::class.java.getDeclaredField("blocks")
     private val DIGGER_ITEM_SPEED_FIELD = DiggerItem::class.java.getDeclaredField("speed")
-    private val DIGGER_ITEM_ATTACK_DAMAGE = DiggerItem::class.java.getDeclaredField("attackDamageBaseline")
+    private val DIGGER_ITEM_ATTACK_DAMAGE = getField(DiggerItem::class.java, "attackDamageBaseline", "attackDamage")!!
     private val ARMOR_ITEM_EQUIPMENT_SLOT_FIELD = ArmorItem::class.java.getDeclaredField("slot")
     private val ARMOR_ITEM_TOUGHNESS_FIELD = ArmorItem::class.java.getDeclaredField("toughness")
     private val AXE_ITEM_STRIPABLES_FIELD = AxeItem::class.java.getDeclaredField("STRIPABLES")
     private val BUCKED_ITEM_CONTENT_FIELD = BucketItem::class.java.getDeclaredField("content")
-    private val MOB_BUCKED_ITEM_TYPE_FIELD = MobBucketItem::class.java.getDeclaredField("type")
-    private val MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD = MobBucketItem::class.java.getDeclaredField("emptySound")
+    private val MOB_BUCKED_ITEM_TYPE_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "type")
+    private val MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "emptySound")
     private val HOE_ITEM_TILLABLES_FIELD = HoeItem::class.java.getDeclaredField("TILLABLES")
     private val SHOVEL_ITEM_FLATTENABLES_FIELD = ShovelItem::class.java.getDeclaredField("FLATTENABLES")
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("defaultType")
-    private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = ArmorItem::class.java.getDeclaredField("knockbackResistance")
+    private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = getField(ArmorItem::class.java, "knockbackResistance")
 
     init {
         DIGGER_ITEM_BLOCKS_FIELD.isAccessible = true
         DIGGER_ITEM_SPEED_FIELD.isAccessible = true
-        DIGGER_ITEM_ATTACK_DAMAGE.isAccessible = true
         ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.isAccessible = true
         ARMOR_ITEM_TOUGHNESS_FIELD.isAccessible = true
         AXE_ITEM_STRIPABLES_FIELD.isAccessible = true
         BUCKED_ITEM_CONTENT_FIELD.isAccessible = true
-        MOB_BUCKED_ITEM_TYPE_FIELD.isAccessible = true
-        MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD.isAccessible = true
         HOE_ITEM_TILLABLES_FIELD.isAccessible = true
         SHOVEL_ITEM_FLATTENABLES_FIELD.isAccessible = true
         SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.isAccessible = true
-        ARMOR_ITEM_KNOCKBACK_RESISTANCE.isAccessible = true
     }
 
 

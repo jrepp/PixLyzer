@@ -4,13 +4,15 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.core.IdMapper
 import net.minecraft.core.Registry
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraft.world.level.block.state.AbstractStateHolder
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateHolder
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -49,17 +51,13 @@ object BlockGenerator : Generator(
                 blockData.addProperty("jump_factor", block.jumpFactor)
             }
             blockData.addProperty("default_state", Block.getId(block.defaultBlockState()))
-            BLOCK_HAS_COLLISION_FIELD.getBoolean(block).let {
-                if (it) {
-                    return@let
-                }
-                blockData.addProperty("has_collision", it)
-            }
             if (block.hasDynamicShape()) {
                 blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
             }
-
-            blockData.addProperty("default_material_color", block.defaultMaterialColor().col)
+            try {
+                blockData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(block))
+            } catch (exception: IllegalArgumentException) {
+            }
 
 
             val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
@@ -177,13 +175,17 @@ object BlockGenerator : Generator(
                 stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getId(state.soundType.fallSound))
 
 
-                if (state.requiresCorrectToolForDrops()) {
-                    stateData.addProperty("requires_correct_tool_for_drop", state.requiresCorrectToolForDrops())
+                REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
+                    stateData.addProperty("requires_correct_tool_for_drop", it.getBoolean(state))
                 }
+
                 if (!state.canOcclude()) {
                     stateData.addProperty("can_occlude", state.canOcclude())
                 }
-                stateData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
+                try {
+                    stateData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
+                } catch (exception: IllegalArgumentException) {
+                }
 
 
                 stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.material].toString())
@@ -330,17 +332,18 @@ object BlockGenerator : Generator(
         return true
     }
 
-    private val BLOCK_STATE_BASE_CLASS = BlockBehaviour.BlockStateBase::class.java
-    private val BLOCK_DESTROY_SPEED_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("destroySpeed")
-    private val BLOCK_HAS_COLLISION_FIELD = BlockBehaviour::class.java.getDeclaredField("hasCollision")
-    private val BLOCK_STATE_OWNER_FIELD = StateHolder::class.java.getDeclaredField("owner")
-    private val BLOCK_STATE_CACHE_FIELD = BlockBehaviour.BlockStateBase::class.java.getDeclaredField("cache")
+    private val BLOCK_STATE_BASE_CLASS = getClass("net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase", "net.minecraft.world.level.block.state.BlockState")!!
+    private val BLOCK_DESTROY_SPEED_FIELD = getField(BLOCK_STATE_BASE_CLASS, "destroySpeed") ?: getField(Block::class.java, "destroySpeed")!!
+    private val BLOCK_STATE_OWNER_FIELD = getField(StateHolder::class.java, "owner") ?: getField(AbstractStateHolder::class.java, "owner")!!
+    private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("cache")
+
+    private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(BlockState::class.java, "requiresCorrectToolForDrops")
 
     private lateinit var BLOCK_STATE_CACHE_CLASS: Class<*>
 
     init {
         for (clazz in BLOCK_STATE_BASE_CLASS.declaredClasses) {
-            if (clazz.name == "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase\$Cache") {
+            if (clazz.name == "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase\$Cache" || clazz.name == "net.minecraft.world.level.block.state.BlockState\$Cache") {
                 BLOCK_STATE_CACHE_CLASS = clazz
                 break
             }
@@ -353,14 +356,12 @@ object BlockGenerator : Generator(
     private val CACHE_OCCLUSION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("occlusionShapes")
     private val CACHE_COLLISION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("collisionShape")
     private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("largeCollisionShape")
-    private val IS_FACE_STURDY = BLOCK_STATE_CACHE_CLASS.getDeclaredField("faceSturdy")
+    private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy")!!
     private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("isCollisionShapeFullBlock")
 
 
     init {
         BLOCK_DESTROY_SPEED_FIELD.isAccessible = true
-        BLOCK_HAS_COLLISION_FIELD.isAccessible = true
-        BLOCK_STATE_OWNER_FIELD.isAccessible = true
         BLOCK_STATE_CACHE_FIELD.isAccessible = true
 
         CACHE_SOLID_RENDER_FIELD.isAccessible = true

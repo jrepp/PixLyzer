@@ -2,6 +2,8 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.dimension.DimensionType
 import java.lang.reflect.Modifier
 import java.util.*
@@ -11,46 +13,95 @@ object DimensionGenerator : Generator(
 ) {
     override fun generate() {
         // val registry = Registry.REGISTRY.get(Registry.DIMENSION_TYPE_REGISTRY.location()) as Registry<DimensionType>
-        for (dimension in getDimensions()) {
+        for ((resourceLocation, id, dimension) in getDimensions()) {
             val dimensionData = JsonObject()
 
+            id?.let {
+                dimensionData.addProperty("id", id)
+            }
+
             dimensionData.addProperty("file_suffix", dimension.fileSuffix)
-            (FIXED_TIME_FIELD.get(dimension) as OptionalLong?)?.let {
+            (FIXED_TIME_FIELD?.get(dimension) as OptionalLong?)?.let {
                 if (it.isPresent) {
                     dimensionData.addProperty("fixed_time", it.asLong)
                 }
             }
-            dimensionData.addProperty("has_sky_light", dimension.hasSkyLight())
-            dimensionData.addProperty("has_ceiling", dimension.hasCeiling())
-            dimensionData.addProperty("ultra_warm", dimension.ultraWarm())
-            dimensionData.addProperty("natural", dimension.natural())
-            dimensionData.addProperty("coordinate_scale", dimension.coordinateScale())
-            dimensionData.addProperty("create_dragon_fight", dimension.createDragonFight())
-            dimensionData.addProperty("piglin_safe", dimension.piglinSafe())
-            dimensionData.addProperty("bed_works", dimension.bedWorks())
-            dimensionData.addProperty("respawn_anchor_works", dimension.respawnAnchorWorks())
-            dimensionData.addProperty("has_raids", dimension.hasRaids())
-            dimensionData.addProperty("min_y", dimension.minY())
-            dimensionData.addProperty("height", dimension.height())
-            dimensionData.addProperty("logical_height", dimension.logicalHeight())
-            dimensionData.addProperty("infiniburn", dimension.infiniburn().toString())
-            dimensionData.addProperty("effects_location", dimension.effectsLocation().toString())
-            dimensionData.addProperty("ambient_light", AMBIENT_LIGHT_FIELD.getFloat(dimension))
+            HAS_SKYLIGHT_FIELD?.let {
+                dimensionData.addProperty("has_sky_light", it.getBoolean(dimension))
+            }
+            HAS_CEILING_FIELD?.let {
+                dimensionData.addProperty("has_ceiling", it.getBoolean(dimension))
+            }
+            ULTRA_WARM_FIELD?.let {
+                dimensionData.addProperty("ultra_warm", it.getBoolean(dimension))
+            }
+            NATURAL_FIELD?.let {
+                dimensionData.addProperty("natural", it.getBoolean(dimension))
+            }
+            COORDINATE_SCALE_FIELD?.let {
+                dimensionData.addProperty("coordinate_scale", it.getDouble(dimension))
+            }
+            CREATE_DRAGON_FIGHT_FIELD?.let {
+                dimensionData.addProperty("create_dragon_fight", it.getBoolean(dimension))
+            }
+            PIGLIN_SAFE_FIELD?.let {
+                dimensionData.addProperty("piglin_safe", it.getBoolean(dimension))
+            }
+            BED_WORKS_FIELD?.let {
+                dimensionData.addProperty("bed_works", it.getBoolean(dimension))
+            }
+            RESPAWN_ANCHOR_WORKS_FIELD?.let {
+                dimensionData.addProperty("respawn_anchor_works", it.getBoolean(dimension))
+            }
+            HAS_RAIDS_FIELD?.let {
+                dimensionData.addProperty("has_raids", it.getBoolean(dimension))
+            }
+            MIN_Y_FIELD?.let {
+                dimensionData.addProperty("min_y", it.getInt(dimension))
+            }
+            HEIGHT_FIELD?.let {
+                dimensionData.addProperty("height", it.getInt(dimension))
+            }
+            LOGICAL_HEIGHT_FIELD?.let {
+                dimensionData.addProperty("logical_height", it.getInt(dimension))
+            }
+            INFINIBURN_FIELD?.let {
+                dimensionData.addProperty("infiniburn", (it.get(dimension) as ResourceLocation).toString())
+            }
+            EFFECTS_LOCATION_FIELD?.let {
+                dimensionData.addProperty("effects_location", (it.get(dimension) as ResourceLocation).toString())
+            }
+            AMBIENT_LIGHT_FIELD?.let {
+                dimensionData.addProperty("ambient_light", it.getFloat(dimension))
+            }
 
-            data.add(dimension.effectsLocation().toString(), dimensionData)
+            data.add(resourceLocation.toString(), dimensionData)
         }
     }
 
-    private val FIXED_TIME_FIELD = DimensionType::class.java.getDeclaredField("fixedTime")
-    private val AMBIENT_LIGHT_FIELD = DimensionType::class.java.getDeclaredField("ambientLight")
+    private val DIMENSION_TYPE_CLASS = DimensionType::class.java
 
-    init {
-        FIXED_TIME_FIELD.isAccessible = true
-        AMBIENT_LIGHT_FIELD.isAccessible = true
-    }
+    private val FIXED_TIME_FIELD = getField(DIMENSION_TYPE_CLASS, "fixedTime")
+    private val HAS_SKYLIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "hasSkylight")
+    private val HAS_CEILING_FIELD = getField(DIMENSION_TYPE_CLASS, "hasCeiling")
+    private val ULTRA_WARM_FIELD = getField(DIMENSION_TYPE_CLASS, "ultraWarm")
+    private val NATURAL_FIELD = getField(DIMENSION_TYPE_CLASS, "natural")
+    private val COORDINATE_SCALE_FIELD = getField(DIMENSION_TYPE_CLASS, "coordinateScale")
+    private val CREATE_DRAGON_FIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "createDragonFight")
+    private val PIGLIN_SAFE_FIELD = getField(DIMENSION_TYPE_CLASS, "piglinSafe")
+    private val BED_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "bedWorks")
+    private val RESPAWN_ANCHOR_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "respawnAnchorWorks")
+    private val HAS_RAIDS_FIELD = getField(DIMENSION_TYPE_CLASS, "hasRaids")
+    private val MIN_Y_FIELD = getField(DIMENSION_TYPE_CLASS, "minY")
+    private val HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "height")
+    private val LOGICAL_HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "logicalHeight")
+    private val INFINIBURN_FIELD = getField(DIMENSION_TYPE_CLASS, "infiniburn")
+    private val EFFECTS_LOCATION_FIELD = getField(DIMENSION_TYPE_CLASS, "effectsLocation")
+    private val AMBIENT_LIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "ambientLight")
 
-    private fun getDimensions(): List<DimensionType> {
-        val types: MutableList<DimensionType> = mutableListOf()
+
+    private fun getDimensions(): MutableSet<Triple<ResourceLocation, Int?, DimensionType>> {
+        val types: MutableSet<Triple<ResourceLocation, Int?, DimensionType>> = mutableSetOf()
 
         for (field in DimensionType::class.java.declaredFields) {
             if (field.type != DimensionType::class.java) {
@@ -60,7 +111,14 @@ object DimensionGenerator : Generator(
                 continue
             }
             field.isAccessible = true
-            types.add(field.get(null) as DimensionType)
+            val resourceLocation = when (field.name) {
+                "DEFAULT_OVERWORLD", "OVERWORLD" -> ResourceLocation("overworld")
+                "DEFAULT_OVERWORLD_CAVES" -> ResourceLocation("overworld_caves")
+                "DEFAULT_NETHER", "NETHER" -> ResourceLocation("the_nether")
+                "DEFAULT_END", "THE_END" -> ResourceLocation("the_end")
+                else -> TODO("Can not find dimension ${field.name}")
+            }
+            types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
         }
 
         return types
