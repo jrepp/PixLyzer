@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.dimension.DimensionType
 import java.lang.reflect.Modifier
@@ -108,24 +109,38 @@ object DimensionGenerator : Generator(
     private fun getDimensions(): MutableSet<Triple<ResourceLocation, Int?, DimensionType>> {
         val types: MutableSet<Triple<ResourceLocation, Int?, DimensionType>> = mutableSetOf()
 
-        for (field in DimensionType::class.java.declaredFields) {
-            if (field.type != DimensionType::class.java) {
-                continue
+        val dimensionRegistry = getField(Registry::class.java, "DIMENSION_TYPE")
+
+        dimensionRegistry?.get(null)?.let {
+            check(it is Registry<*>)
+            val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getKey", Object::class.java)
+            val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getId")
+            for (entry in it) {
+                check(entry is DimensionType)
+                types.add(Triple(registryGetKeyMethod.invoke(it, entry) as ResourceLocation, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
+
             }
-            if (!Modifier.isStatic(field.modifiers)) {
-                continue
-            }
-            field.isAccessible = true
-            val resourceLocation = when (field.name) {
-                "DEFAULT_OVERWORLD", "OVERWORLD" -> ResourceLocation("overworld")
-                "DEFAULT_OVERWORLD_CAVES" -> ResourceLocation("overworld_caves")
-                "DEFAULT_NETHER", "NETHER" -> ResourceLocation("the_nether")
-                "DEFAULT_END", "THE_END" -> ResourceLocation("the_end")
-                else -> TODO("Can not find dimension ${field.name}")
-            }
-            types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
         }
 
+        if (types.isEmpty()) {
+            for (field in DimensionType::class.java.declaredFields) {
+                if (field.type != DimensionType::class.java) {
+                    continue
+                }
+                if (!Modifier.isStatic(field.modifiers)) {
+                    continue
+                }
+                field.isAccessible = true
+                val resourceLocation = when (field.name) {
+                    "DEFAULT_OVERWORLD", "OVERWORLD" -> ResourceLocation("overworld")
+                    "DEFAULT_OVERWORLD_CAVES" -> ResourceLocation("overworld_caves")
+                    "DEFAULT_NETHER", "NETHER" -> ResourceLocation("the_nether")
+                    "DEFAULT_END", "THE_END" -> ResourceLocation("the_end")
+                    else -> TODO("Can not find dimension ${field.name}")
+                }
+                types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
+            }
+        }
         if (types.isEmpty()) {
             val field = getField(DimensionType::class.java, "BUILTIN") ?: return types
 
