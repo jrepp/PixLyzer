@@ -31,6 +31,10 @@ object BiomeGenerator : Generator(
             }
             biomeData.addProperty("downfall", DOWNFALL_FIELD.getFloat(climateParameters))
 
+            BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
+                biomeData.addProperty("sky_color", it)
+            }
+
 
 
             getField(Biome::class.java, "specialEffects")?.get(biome)?.let {
@@ -88,6 +92,9 @@ object BiomeGenerator : Generator(
     private val TEMPERATURE_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperature", "baseTemperature")!!
     private val TEMPERATURE_MODIFIER_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperatureModifier")
     private val DOWNFALL_FIELD = getField(CLIMATE_SETTINGS_CLASS, "downfall")!!
+
+
+    private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "skyColor")
 
 
     private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sounds.Music"), "event")
