@@ -343,7 +343,6 @@ object BlockGenerator : Generator(
         val pair = Pair(VOXEL_SHAPES.size, voxelShape)
 
         VOXEL_SHAPES[string] = pair
-        println(voxelShape)
         return pair.first
     }
 

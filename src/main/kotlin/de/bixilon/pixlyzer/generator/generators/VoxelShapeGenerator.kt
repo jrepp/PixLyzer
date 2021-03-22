@@ -14,7 +14,6 @@ object VoxelShapeGenerator : Generator(
     override fun generate() {
         val shapes = JsonArray()
         for ((_, shape) in BlockGenerator.VOXEL_SHAPES) {
-            println("Shape ${shape.first}")
             shapes.add(shape.second.serialize())
         }
         data.add("shapes", shapes)
