@@ -9,12 +9,13 @@ import net.minecraft.world.phys.shapes.VoxelShape
 object VoxelShapeGenerator : Generator(
     "shapes"
 ) {
-    val AABBS: MutableList<AABB> = mutableListOf()
+    private val AABBS: MutableList<AABB> = mutableListOf()
 
     override fun generate() {
         val shapes = JsonArray()
-        for (shape in BlockGenerator.VOXEL_SHAPES) {
-            shapes.add(shape.serialize())
+        for ((_, shape) in BlockGenerator.VOXEL_SHAPES) {
+            println("Shape ${shape.first}")
+            shapes.add(shape.second.serialize())
         }
         data.add("shapes", shapes)
 

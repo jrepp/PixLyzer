@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 object BlockGenerator : Generator(
     "blocks"
 ) {
-    val VOXEL_SHAPES: MutableList<VoxelShape> = mutableListOf()
+    val VOXEL_SHAPES: MutableMap<String, Pair<Int, VoxelShape>> = mutableMapOf()
 
     override fun generate() {
         val stateMap: MutableMap<Block, MutableSet<BlockState>> = mutableMapOf()
@@ -282,8 +282,20 @@ object BlockGenerator : Generator(
                         for (voxelShape in it) {
                             occlusionJson.add(getOrAddVoxelShape(voxelShape))
                         }
+                        val firstFace = occlusionJson[0].asInt
+                        var allTheSame = true
+                        for (face in occlusionJson) {
+                            if (face.asInt != firstFace) {
+                                allTheSame = false
+                                break
+                            }
+                        }
+                        if (allTheSame) {
+                            stateData.addProperty("occlusion_shapes", firstFace)
+                        } else {
+                            stateData.add("occlusion_shapes", occlusionJson)
+                        }
 
-                        stateData.add("occlusion_shapes", occlusionJson)
                     }
 
                     (CACHE_COLLISION_SHAPES_FIELD.get(cache) as VoxelShape?)?.let {
@@ -318,17 +330,21 @@ object BlockGenerator : Generator(
         }
     }
 
-    val PROPERTY_METHOD = getClass("net.minecraft.world.level.block.state.properties.Property")!!
+    private val PROPERTY_METHOD = getClass("net.minecraft.world.level.block.state.properties.Property")!!
 
-    val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
+    private val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
 
     private fun getOrAddVoxelShape(voxelShape: VoxelShape): Int {
-        if (VOXEL_SHAPES.contains(voxelShape)) {
-            return VOXEL_SHAPES.indexOf(voxelShape)
+        val string = voxelShape.toString()
+        VOXEL_SHAPES[string]?.let {
+            return it.first
         }
-        val index = VOXEL_SHAPES.size
-        VOXEL_SHAPES.add(voxelShape)
-        return index
+
+        val pair = Pair(VOXEL_SHAPES.size, voxelShape)
+
+        VOXEL_SHAPES[string] = pair
+        println(voxelShape)
+        return pair.first
     }
 
     private fun allTheSame(array: BooleanArray): Boolean {
