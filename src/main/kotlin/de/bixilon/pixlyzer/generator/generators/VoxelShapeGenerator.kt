@@ -107,7 +107,7 @@ object VoxelShapeGenerator : Generator(
         to.add(this.maxY)
         to.add(this.maxZ)
 
-        if (maxY == maxY && minY == maxY) {
+        if (maxX == maxY && maxY == maxZ) {
             json.addProperty("to", maxY)
         } else {
             json.add("to", to)
