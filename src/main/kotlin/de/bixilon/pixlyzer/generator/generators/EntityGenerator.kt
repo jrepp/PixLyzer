@@ -160,9 +160,9 @@ object EntityGenerator : Generator(
             }
             field.isAccessible = true
             val dataAccessor: EntityDataAccessor<*> = field.get(null) as EntityDataAccessor<*>
-            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.asJsonObject ?: error(correctClassName(clazz.simpleName))
+            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.asJsonObject ?: error("Can not find entity: " + correctClassName(clazz.simpleName))
             val entityData = entityClazzData["data"].asJsonObject
-            val realFieldName = entityData[field.name].asString
+            val realFieldName = entityData[field.name]?.asString ?: error("Can not find meta data field ${field.name} for ${clazz.simpleName}")
             json.addProperty(realFieldName, dataAccessor.id)
         }
 
