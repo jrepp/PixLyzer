@@ -2,7 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.world.level.biome.Biome
+import net.minecraft.world.biome.Biome
 
 object BiomePrecipationsGenerator : Generator(
     "biome_precipations"

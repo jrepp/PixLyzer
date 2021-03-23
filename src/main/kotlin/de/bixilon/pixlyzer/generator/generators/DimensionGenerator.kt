@@ -4,9 +4,9 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
-import net.minecraft.core.Registry
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.level.dimension.DimensionType
+import net.minecraft.util.Identifier
+import net.minecraft.util.registry.Registry
+import net.minecraft.world.dimension.DimensionType
 import java.lang.reflect.Modifier
 import java.util.*
 
@@ -21,7 +21,7 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("id", id)
             }
 
-            dimensionData.addProperty("file_suffix", dimension.fileSuffix)
+            dimensionData.addProperty("file_suffix", dimension.suffix)
             (FIXED_TIME_FIELD?.get(dimension) as OptionalLong?)?.let {
                 if (it.isPresent) {
                     dimensionData.addProperty("fixed_time", it.asLong)
@@ -67,10 +67,10 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("logical_height", it.getInt(dimension))
             }
             INFINIBURN_FIELD?.let {
-                dimensionData.addProperty("infiniburn", (it.get(dimension) as ResourceLocation).toString())
+                dimensionData.addProperty("infiniburn", (it.get(dimension) as Identifier).toString())
             }
             EFFECTS_LOCATION_FIELD?.let {
-                dimensionData.addProperty("effects_location", (it.get(dimension) as ResourceLocation).toString())
+                dimensionData.addProperty("effects_location", (it.get(dimension) as Identifier).toString())
             }
             AMBIENT_LIGHT_FIELD?.let {
                 dimensionData.addProperty("ambient_light", it.getFloat(dimension))
@@ -106,18 +106,18 @@ object DimensionGenerator : Generator(
     private val RESOURCE_KEY_LOCATION_METHOD = RESOURCE_KEY_CLASS?.getDeclaredMethod("location")
 
 
-    private fun getDimensions(): MutableSet<Triple<ResourceLocation, Int?, DimensionType>> {
-        val types: MutableSet<Triple<ResourceLocation, Int?, DimensionType>> = mutableSetOf()
+    private fun getDimensions(): MutableSet<Triple<Identifier, Int?, DimensionType>> {
+        val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
-        val dimensionRegistry = getField(Registry::class.java, "DIMENSION_TYPE")
+        val dimensionRegistry = getField(Registry::class.java, "DIMENSION")
 
         dimensionRegistry?.get(null)?.let {
             check(it is Registry<*>)
-            val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getKey", Object::class.java)
-            val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getId")
+            val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
+            val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
             for (entry in it) {
                 check(entry is DimensionType)
-                types.add(Triple(registryGetKeyMethod.invoke(it, entry) as ResourceLocation, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
+                types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
 
             }
         }
@@ -132,10 +132,10 @@ object DimensionGenerator : Generator(
                 }
                 field.isAccessible = true
                 val resourceLocation = when (field.name) {
-                    "DEFAULT_OVERWORLD", "OVERWORLD" -> ResourceLocation("overworld")
-                    "DEFAULT_OVERWORLD_CAVES" -> ResourceLocation("overworld_caves")
-                    "DEFAULT_NETHER", "NETHER" -> ResourceLocation("the_nether")
-                    "DEFAULT_END", "THE_END" -> ResourceLocation("the_end")
+                    "DEFAULT_OVERWORLD", "OVERWORLD" -> Identifier("overworld")
+                    "DEFAULT_OVERWORLD_CAVES" -> Identifier("overworld_caves")
+                    "DEFAULT_NETHER", "NETHER" -> Identifier("the_nether")
+                    "DEFAULT_END", "THE_END" -> Identifier("the_end")
                     else -> TODO("Can not find dimension ${field.name}")
                 }
                 types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
@@ -145,7 +145,7 @@ object DimensionGenerator : Generator(
             val field = getField(DimensionType::class.java, "BUILTIN") ?: return types
 
             for ((resourceLocation, dimension) in field.get(null) as Map<Any, DimensionType>) {
-                types.add(Triple(RESOURCE_KEY_LOCATION_METHOD!!.invoke(resourceLocation) as ResourceLocation, null, dimension))
+                types.add(Triple(RESOURCE_KEY_LOCATION_METHOD!!.invoke(resourceLocation) as Identifier, null, dimension))
             }
         }
 

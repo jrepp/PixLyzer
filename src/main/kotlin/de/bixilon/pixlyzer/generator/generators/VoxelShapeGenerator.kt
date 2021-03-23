@@ -3,13 +3,13 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.world.phys.AABB
-import net.minecraft.world.phys.shapes.VoxelShape
+import net.minecraft.util.math.Box
+import net.minecraft.util.shape.VoxelShape
 
 object VoxelShapeGenerator : Generator(
     "shapes"
 ) {
-    private val AABBS: MutableList<AABB> = mutableListOf()
+    private val AABBS: MutableList<Box> = mutableListOf()
 
     override fun generate() {
         val shapes = JsonArray()
@@ -27,7 +27,7 @@ object VoxelShapeGenerator : Generator(
     }
 
 
-    private val VOXEL_SHAPE_FACES_FIELD = VoxelShape::class.java.getDeclaredField("faces")
+    private val VOXEL_SHAPE_FACES_FIELD = VoxelShape::class.java.getDeclaredField("shapeCache")
 
     init {
         VOXEL_SHAPE_FACES_FIELD.isAccessible = true
@@ -76,7 +76,7 @@ object VoxelShapeGenerator : Generator(
             }
         }
         if (!isEmpty) {
-            val bounds = bounds()
+            val bounds = boundingBox
             val boundsIndex = if (AABBS.contains(bounds)) {
                 AABBS.indexOf(bounds)
             } else {
@@ -89,26 +89,26 @@ object VoxelShapeGenerator : Generator(
         return json
     }
 
-    private fun AABB.serialize(): JsonObject {
+    private fun Box.serialize(): JsonObject {
         val json = JsonObject()
 
         val from = JsonArray()
-        from.add(this.minX)
-        from.add(this.minY)
-        from.add(this.minZ)
-        if (minX == minY && minY == minZ) {
-            json.addProperty("from", minX)
+        from.add(this.x1)
+        from.add(this.y1)
+        from.add(this.z1)
+        if (x1 == y1 && y1 == z1) {
+            json.addProperty("from", x1)
         } else {
             json.add("from", from)
         }
 
         val to = JsonArray()
-        to.add(this.maxX)
-        to.add(this.maxY)
-        to.add(this.maxZ)
+        to.add(this.x2)
+        to.add(this.y2)
+        to.add(this.z2)
 
-        if (maxY == maxY && minY == maxY) {
-            json.addProperty("to", maxY)
+        if (x2 == y2 && y2 == z2) {
+            json.addProperty("to", x2)
         } else {
             json.add("to", to)
         }

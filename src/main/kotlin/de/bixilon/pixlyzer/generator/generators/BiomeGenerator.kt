@@ -4,10 +4,10 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
-import net.minecraft.core.Registry
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.sounds.SoundEvent
-import net.minecraft.world.level.biome.Biome
+import net.minecraft.sound.SoundEvent
+import net.minecraft.util.Identifier
+import net.minecraft.util.registry.Registry
+import net.minecraft.world.biome.Biome
 import java.util.*
 
 object BiomeGenerator : Generator(
@@ -21,7 +21,7 @@ object BiomeGenerator : Generator(
             biomeData.addProperty("scale", biome.scale)
             biomeData.addProperty("water_color", biome.waterColor)
             biomeData.addProperty("water_fog_color", biome.waterFogColor)
-            biomeData.addProperty("category", biome.biomeCategory.ordinal)
+            biomeData.addProperty("category", biome.category.ordinal)
             val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
             biomeData.addProperty("precipitation", (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal)
@@ -61,11 +61,11 @@ object BiomeGenerator : Generator(
                 }
 
                 (AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<SoundEvent>?)?.ifPresent {
-                    biomeData.addProperty("ambient_sound_event_loop", Registry.SOUND_EVENT.getId(it))
+                    biomeData.addProperty("ambient_sound_event_loop", Registry.SOUND_EVENT.getRawId(it))
                 }
 
                 (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
-                    biomeData.addProperty("background_music", Registry.SOUND_EVENT.getId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
+                    biomeData.addProperty("background_music", Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
                 }
             }
 
@@ -74,7 +74,7 @@ object BiomeGenerator : Generator(
     }
 
     private val SPECIAL_EFFECTS_CLASS = getClass("net.minecraft.world.level.biome.BiomeSpecialEffects")
-    private val CLIMATE_SETTINGS_CLASS = getClass("net.minecraft.world.level.biome.Biome\$ClimateSettings", "net.minecraft.world.level.biome.Biome")!!
+    private val CLIMATE_SETTINGS_CLASS = getClass("net.minecraft.world.level.biome.Biome\$ClimateSettings", "net.minecraft.world.level.biome.Biome", "net.minecraft.world.biome.Biome")!!
 
     private val FOG_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "fogColor")
     private val WATER_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "waterColor")
@@ -99,13 +99,13 @@ object BiomeGenerator : Generator(
 
     private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sounds.Music"), "event")
 
-    private fun getBiomes(): Set<Triple<ResourceLocation, Int, Biome>> {
+    private fun getBiomes(): Set<Triple<Identifier, Int, Biome>> {
         val biomes = getField(getClass("net.minecraft.data.BuiltinRegistries", Registry::class.java.name)!!, "BIOME")!!.get(null) as Registry<Biome>
 
-        val ret: MutableSet<Triple<ResourceLocation, Int, Biome>> = mutableSetOf()
+        val ret: MutableSet<Triple<Identifier, Int, Biome>> = mutableSetOf()
 
         for (biome in biomes) {
-            ret.add(Triple(biomes.getKey(biome)!!, biomes.getId(biome), biome))
+            ret.add(Triple(biomes.getId(biome)!!, biomes.getRawId(biome), biome))
         }
 
         return ret

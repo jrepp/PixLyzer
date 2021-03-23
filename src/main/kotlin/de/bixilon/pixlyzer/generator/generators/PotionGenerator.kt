@@ -3,20 +3,20 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.core.Registry
-import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.entity.effect.StatusEffectInstance
+import net.minecraft.util.registry.Registry
 
 object PotionGenerator : Generator(
     "potions"
 ) {
     override fun generate() {
         for (potion in Registry.POTION) {
-            val resourceIdentifier = Registry.POTION.getKey(potion)
+            val resourceIdentifier = Registry.POTION.getId(potion)
             val potionData = JsonObject()
 
-            potionData.addProperty("id", Registry.POTION.getId(potion))
+            potionData.addProperty("id", Registry.POTION.getRawId(potion))
 
-            potionData.addProperty("name", potion.getName(""))
+            potionData.addProperty("name", potion.finishTranslationKey(""))
 
             val effects = JsonArray()
 
@@ -32,19 +32,19 @@ object PotionGenerator : Generator(
     }
 
 
-    private fun MobEffectInstance.serialize(): JsonObject {
+    private fun StatusEffectInstance.serialize(): JsonObject {
         val mobEffect = JsonObject()
 
-        effect?.let {
-            mobEffect.addProperty("effect", Registry.MOB_EFFECT.getKey(it).toString())
+        effectType?.let {
+            mobEffect.addProperty("effect", Registry.STATUS_EFFECT.getId(it).toString())
         }
 
         mobEffect.addProperty("duration", duration)
         mobEffect.addProperty("amplifier", amplifier)
         mobEffect.addProperty("ambient", isAmbient)
-        mobEffect.addProperty("no_counter", isNoCounter)
-        mobEffect.addProperty("visible", isVisible)
-        mobEffect.addProperty("showIcon", showIcon())
+        mobEffect.addProperty("no_counter", isPermanent)
+        mobEffect.addProperty("visible", shouldShowParticles())
+        mobEffect.addProperty("showIcon", shouldShowIcon())
 
 
 

@@ -4,25 +4,25 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
-import net.minecraft.core.Registry
-import net.minecraft.sounds.SoundEvent
-import net.minecraft.world.entity.npc.VillagerProfession
+import net.minecraft.sound.SoundEvent
+import net.minecraft.util.registry.Registry
+import net.minecraft.village.VillagerProfession
 
 object VillagerProfessionGenerator : Generator(
     "villager_professions"
 ) {
     override fun generate() {
         for (villagerProfession in Registry.VILLAGER_PROFESSION) {
-            val resourceIdentifier = Registry.VILLAGER_PROFESSION.getKey(villagerProfession)
+            val resourceIdentifier = Registry.VILLAGER_PROFESSION.getId(villagerProfession)
             val villagerProfessionData = JsonObject()
-            villagerProfessionData.addProperty("id", Registry.VILLAGER_PROFESSION.getId(villagerProfession))
+            villagerProfessionData.addProperty("id", Registry.VILLAGER_PROFESSION.getRawId(villagerProfession))
 
-            villagerProfessionData.addProperty("primary_point_of_interest", Registry.POINT_OF_INTEREST_TYPE.getId(villagerProfession.jobPoiType))
+            villagerProfessionData.addProperty("primary_point_of_interest", Registry.POINT_OF_INTEREST_TYPE.getRawId(villagerProfession.workStation))
 
-            villagerProfession.requestedItems.let {
+            villagerProfession.gatherableItems.let {
                 val requestedItems = JsonArray()
                 for (item in it) {
-                    requestedItems.add(Registry.ITEM.getId(item))
+                    requestedItems.add(Registry.ITEM.getRawId(item))
                 }
 
                 if (requestedItems.size() > 0) {
@@ -30,10 +30,10 @@ object VillagerProfessionGenerator : Generator(
                 }
             }
 
-            villagerProfession.secondaryPoi.let {
+            villagerProfession.secondaryJobSites.let {
                 val blocks = JsonArray()
                 for (block in it) {
-                    blocks.add(Registry.BLOCK.getId(block))
+                    blocks.add(Registry.BLOCK.getRawId(block))
                 }
 
                 if (blocks.size() > 0) {
@@ -42,7 +42,7 @@ object VillagerProfessionGenerator : Generator(
             }
 
             (WORK_SOUND_PROFESSION?.get(villagerProfession) as SoundEvent?)?.let {
-                villagerProfessionData.addProperty("work_sound", Registry.SOUND_EVENT.getId(it))
+                villagerProfessionData.addProperty("work_sound", Registry.SOUND_EVENT.getRawId(it))
             }
 
             data.add(resourceIdentifier.toString(), villagerProfessionData)

@@ -3,18 +3,18 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.core.Registry
-import net.minecraft.stats.Stat
-import net.minecraft.stats.StatFormatter
+import net.minecraft.stat.Stat
+import net.minecraft.stat.StatFormatter
+import net.minecraft.util.registry.Registry
 
 object StatisticsGenerator : Generator(
     "statistics"
 ) {
     override fun generate() {
         for (statistic in Registry.STAT_TYPE) {
-            val resourceIdentifier = Registry.STAT_TYPE.getKey(statistic)
+            val resourceIdentifier = Registry.STAT_TYPE.getId(statistic)
             val statisticData = JsonObject()
-            statisticData.addProperty("id", Registry.STAT_TYPE.getId(statistic))
+            statisticData.addProperty("id", Registry.STAT_TYPE.getRawId(statistic))
 
             statisticData.addProperty("translation_id", statistic.translationKey)
 

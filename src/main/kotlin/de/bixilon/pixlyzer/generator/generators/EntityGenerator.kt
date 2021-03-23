@@ -6,37 +6,35 @@ import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
-import net.minecraft.client.player.AbstractClientPlayer
-import net.minecraft.client.player.RemotePlayer
-import net.minecraft.core.Registry
-import net.minecraft.network.syncher.EntityDataAccessor
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.ai.attributes.Attribute
-import net.minecraft.world.entity.ai.attributes.AttributeInstance
+import net.minecraft.entity.Entity
+import net.minecraft.entity.LivingEntity
+import net.minecraft.entity.attribute.EntityAttribute
+import net.minecraft.entity.attribute.EntityAttributeInstance
+import net.minecraft.entity.data.TrackedData
+import net.minecraft.util.Identifier
+import net.minecraft.util.registry.Registry
 import java.lang.reflect.Modifier
 
 object EntityGenerator : Generator(
     "entities"
 ) {
-    private val entityClassMappings: MutableMap<Class<out Entity>, ResourceLocation> = mutableMapOf()
+    private val entityClassMappings: MutableMap<Class<out Entity>, Identifier> = mutableMapOf()
 
     override fun generate() {
         for (entityType in Registry.ENTITY_TYPE) {
-            val resourceIdentifier = Registry.ENTITY_TYPE.getKey(entityType)
+            val resourceIdentifier = Registry.ENTITY_TYPE.getId(entityType)
             val entityData = JsonObject()
-            entityData.addProperty("id", Registry.ENTITY_TYPE.getId(entityType))
-            entityType.descriptionId?.let {
+            entityData.addProperty("id", Registry.ENTITY_TYPE.getRawId(entityType))
+            entityType.translationKey?.let {
                 entityData.addProperty("description_id", it)
             }
             entityData.addProperty("category", entityType.category.ordinal)
-            entityData.addProperty("serialize", entityType.canSerialize())
-            entityData.addProperty("summon", entityType.canSummon())
-            entityData.addProperty("fire_immune", entityType.fireImmune())
-            entityData.addProperty("can_spawn_far_from_player", entityType.canSpawnFarFromPlayer())
+            entityData.addProperty("serialize", entityType.isSaveable)
+            entityData.addProperty("summon", entityType.isSummonable)
+            entityData.addProperty("fire_immune", entityType.isFireImmune)
+            entityData.addProperty("can_spawn_far_from_player", entityType.method_20814())
 
-            entityType.defaultLootTable?.let {
+            entityType.lootTableId?.let {
                 entityData.addProperty("loot_table", it.toString())
             }
 
@@ -51,11 +49,11 @@ object EntityGenerator : Generator(
             if (entity is LivingEntity && entity2 is LivingEntity) {
                 for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
                     val attributes = LIVING_ENTITY_GET_ATTRIBUTES_METHOD.invoke(entity) ?: continue
-                    val instance = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes, attribute) as AttributeInstance? ?: continue
+                    val instance = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes, attribute) as EntityAttributeInstance? ?: continue
                     val value = ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD.invoke(instance) as Double
 
                     val attributes2 = LIVING_ENTITY_GET_ATTRIBUTES_METHOD.invoke(entity2) ?: continue
-                    val instance2 = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes2, attribute) as AttributeInstance? ?: continue
+                    val instance2 = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes2, attribute) as EntityAttributeInstance? ?: continue
                     val value2 = ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD.invoke(instance2) as Double
                     if (value != value2) {
                         continue
@@ -65,7 +63,7 @@ object EntityGenerator : Generator(
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
                 //           if (it != SoundEvents.GENERIC_EAT) {
-                //               entityData.addProperty("eating_sound", Registry.SOUND_EVENT.getId(it))
+                //               entityData.addProperty("eating_sound", Registry.SOUND_EVENT.getRawId(it))
                 //           }
                 //       }
             }
@@ -88,7 +86,7 @@ object EntityGenerator : Generator(
             }
             val entityClass = entity::class.java
 
-            val entityData = data[Registry.ENTITY_TYPE.getKey(entityType).toString()]!!.asJsonObject
+            val entityData = data[Registry.ENTITY_TYPE.getId(entityType).toString()]!!.asJsonObject
 
             generateMetaDataForParents(entityClass, entityData, data)
         }
@@ -105,8 +103,8 @@ object EntityGenerator : Generator(
                     data.remove(name)
                 }
             }
-            mergePlayerDate(RemotePlayer::class.simpleName.toString())
-            mergePlayerDate(AbstractClientPlayer::class.simpleName.toString())
+            mergePlayerDate("RemotePlayer")
+            mergePlayerDate("AbstractClientPlayer")
             mergePlayerDate("Player")
             playerJson.addProperty("class", "Player")
         }
@@ -155,51 +153,59 @@ object EntityGenerator : Generator(
         val json = JsonObject()
 
         for (field in clazz.declaredFields) {
-            if (field.type != EntityDataAccessor::class.java) {
+            if (field.type != TrackedData::class.java) {
+                continue
+            }
+            if (!Modifier.isStatic(field.modifiers)) {
                 continue
             }
             field.isAccessible = true
-            val dataAccessor: EntityDataAccessor<*> = field.get(null) as EntityDataAccessor<*>
-            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.asJsonObject ?: error(correctClassName(clazz.simpleName))
+            val dataAccessor: TrackedData<*> = field.get(null) as TrackedData<*>
+            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.asJsonObject ?: error("Can not find entity: " + correctClassName(clazz.simpleName))
             val entityData = entityClazzData["data"].asJsonObject
-            val realFieldName = entityData[field.name].asString
+            val realFieldName = entityData[field.name]?.asString ?: error("Can not find meta data field ${field.name} for ${clazz.simpleName}")
             json.addProperty(realFieldName, dataAccessor.id)
         }
 
         return json
     }
 
-    private val ATTRIBUTE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes")!!
+    private val ATTRIBUTE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes", "net.minecraft.entity.attribute.EntityAttributes")!!
 
-    private val ATTRIBUTE_MAP: Map<String, Attribute> = getAttributes()
+    private val ATTRIBUTE_MAP: Map<String, EntityAttribute> = getAttributes()
 
-    private val BASE_ATTRIBUTE_MAP_CLASS = getClass("net.minecraft.world.entity.ai.attributes.AttributeMap", "net.minecraft.world.entity.ai.attributes.BaseAttributeMap")!!
+    private val BASE_ATTRIBUTE_MAP_CLASS = getClass("net.minecraft.entity.attribute.AbstractEntityAttributeContainer")!!
 
-    private val BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD = BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("getInstance", Attribute::class.java)
+
+    private val BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD = BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("createInstance", EntityAttribute::class.java)
+
+    init {
+        BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.isAccessible = true
+    }
 
     private val LIVING_ENTITY_GET_ATTRIBUTES_METHOD = LivingEntity::class.java.getDeclaredMethod("getAttributes")
 
-    private val ATTRIBUTE_INSTANCE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.AttributeInstance")!!
+    private val ATTRIBUTE_INSTANCE_CLASS = getClass("net.minecraft.entity.attribute.EntityAttributeInstance")!!
 
     private val ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD = ATTRIBUTE_INSTANCE_CLASS.getMethod("getBaseValue")
 
 
-    private fun getAttributes(): Map<String, Attribute> {
+    private fun getAttributes(): Map<String, EntityAttribute> {
         val attributeRegistryField = getField(Registry::class.java, "ATTRIBUTE", "ATTRIBUTES")
         val attributeNameField = try {
-            Attribute::class.java.getMethod("getName")
+            EntityAttribute::class.java.getMethod("getId")
         } catch (exception: NoSuchMethodException) {
             null
         }
-        val ret: MutableMap<String, Attribute> = mutableMapOf()
+        val ret: MutableMap<String, EntityAttribute> = mutableMapOf()
         for (field in ATTRIBUTE_CLASS.declaredFields) {
-            if (field.type != Attribute::class.java) {
+            if (field.type != EntityAttribute::class.java) {
                 continue
             }
             if (!Modifier.isStatic(field.modifiers)) {
                 continue
             }
-            val attribute = field.get(null) as Attribute
+            val attribute = field.get(null) as EntityAttribute
             attributeNameField?.let {
                 ret[it.invoke(attribute) as String] = attribute
             } ?: let {
@@ -212,7 +218,7 @@ object EntityGenerator : Generator(
         return ret
     }
 
-    fun getKeyFromMobEffect(attribute: Attribute): String {
+    fun getKeyFromMobEffect(attribute: EntityAttribute): String {
         for ((resourceLocation, found) in ATTRIBUTE_MAP) {
             if (found == attribute) {
                 return resourceLocation

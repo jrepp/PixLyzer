@@ -3,8 +3,8 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.common.collect.HashBiMap
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.level.material.Material
+import net.minecraft.block.Material
+import net.minecraft.util.Identifier
 import java.lang.reflect.Modifier
 
 object MaterialGenerator : Generator(
@@ -13,12 +13,12 @@ object MaterialGenerator : Generator(
     override fun generate() {
         for ((resourceLocation, material) in MATERIALS) {
             val materialData = JsonObject()
-            materialData.addProperty("color", material.color.col)
-            materialData.addProperty("push_reaction", material.pushReaction.name.toLowerCase())
-            materialData.addProperty("blocks_motion", material.blocksMotion())
-            materialData.addProperty("flammable", material.isFlammable)
+            materialData.addProperty("color", material.color.color)
+            materialData.addProperty("push_reaction", material.pistonBehavior.name.toLowerCase())
+            materialData.addProperty("blocks_motion", material.blocksMovement())
+            materialData.addProperty("flammable", material.isBurnable)
             materialData.addProperty("liquid", material.isLiquid)
-            materialData.addProperty("solid_blocking", material.isSolidBlocking)
+            materialData.addProperty("solid_blocking", material.blocksLight())
             materialData.addProperty("replaceable", material.isReplaceable)
             materialData.addProperty("solid", material.isSolid)
 
@@ -27,8 +27,8 @@ object MaterialGenerator : Generator(
         }
     }
 
-    private fun getMaterials(): HashBiMap<ResourceLocation, Material> {
-        val materials: HashBiMap<ResourceLocation, Material> = HashBiMap.create()
+    private fun getMaterials(): HashBiMap<Identifier, Material> {
+        val materials: HashBiMap<Identifier, Material> = HashBiMap.create()
         for (field in Material::class.java.declaredFields) {
             if (field.type != Material::class.java) {
                 continue
@@ -38,7 +38,7 @@ object MaterialGenerator : Generator(
             }
 
             field.isAccessible = true
-            materials[ResourceLocation(field.name.toLowerCase())] = field.get(null) as Material
+            materials[Identifier(field.name.toLowerCase())] = field.get(null) as Material
         }
 
         return materials

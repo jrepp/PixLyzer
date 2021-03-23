@@ -2,16 +2,16 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.core.Registry
+import net.minecraft.util.registry.Registry
 
 object MenuTypeGenerator : Generator(
     "menu_types"
 ) {
     override fun generate() {
-        for (menuType in Registry.MENU) {
-            val resourceIdentifier = Registry.MENU.getKey(menuType)
+        for (menuType in Registry.CONTAINER) {
+            val resourceIdentifier = Registry.CONTAINER.getId(menuType)
             val menuTypeData = JsonObject()
-            menuTypeData.addProperty("id", Registry.MENU.getId(menuType))
+            menuTypeData.addProperty("id", Registry.CONTAINER.getRawId(menuType))
 
             //     val container = menuType.create(0, Inventory(DummyPlayer))
 

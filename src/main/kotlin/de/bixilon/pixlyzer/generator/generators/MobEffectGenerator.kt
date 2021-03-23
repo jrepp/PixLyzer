@@ -2,11 +2,11 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.core.Registry
-import net.minecraft.world.effect.MobEffect
-import net.minecraft.world.effect.MobEffectCategory
-import net.minecraft.world.entity.ai.attributes.Attribute
-import net.minecraft.world.entity.ai.attributes.AttributeModifier
+import net.minecraft.entity.attribute.EntityAttribute
+import net.minecraft.entity.attribute.EntityAttributeModifier
+import net.minecraft.entity.effect.StatusEffect
+import net.minecraft.entity.effect.StatusEffectType
+import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
 
 object MobEffectGenerator : Generator(
@@ -14,15 +14,15 @@ object MobEffectGenerator : Generator(
     "mob_effect"
 ) {
     override fun generate() {
-        for (mobEffect in Registry.MOB_EFFECT) {
-            val resourceIdentifier = Registry.MOB_EFFECT.getKey(mobEffect)
+        for (mobEffect in Registry.STATUS_EFFECT) {
+            val resourceIdentifier = Registry.STATUS_EFFECT.getId(mobEffect)
             val mobEffectData = JsonObject()
-            mobEffectData.addProperty("id", Registry.MOB_EFFECT.getId(mobEffect))
+            mobEffectData.addProperty("id", Registry.STATUS_EFFECT.getRawId(mobEffect))
 
-            mobEffectData.addProperty("category", mobEffect.category.name.toLowerCase()) // ToDo: add category color
+            mobEffectData.addProperty("category", mobEffect.type.name.toLowerCase()) // ToDo: add category color
             mobEffectData.addProperty("color", mobEffect.color)
 
-            mobEffect.descriptionId?.let {
+            mobEffect.translationKey?.let {
                 mobEffectData.addProperty("description_id", it)
             }
             val modifiers = JsonObject()
@@ -45,20 +45,20 @@ object MobEffectGenerator : Generator(
         }
     }
 
-    private val MOB_EFFECT_CATEGORY_FIELD: Field = MobEffect::class.java.getDeclaredField("category")
-    private val MOB_EFFECT_MODIFIERS_FIELD: Field = MobEffect::class.java.getDeclaredField("attributeModifiers")
+    private val MOB_EFFECT_CATEGORY_FIELD: Field = StatusEffect::class.java.getDeclaredField("type")
+    private val MOB_EFFECT_MODIFIERS_FIELD: Field = StatusEffect::class.java.getDeclaredField("attributeModifiers")
 
     init {
         MOB_EFFECT_CATEGORY_FIELD.isAccessible = true
         MOB_EFFECT_MODIFIERS_FIELD.isAccessible = true
     }
 
-    private fun MobEffect.getCategory(): MobEffectCategory {
-        return MOB_EFFECT_CATEGORY_FIELD.get(this) as MobEffectCategory
+    private fun StatusEffect.getCategory(): StatusEffectType {
+        return MOB_EFFECT_CATEGORY_FIELD.get(this) as StatusEffectType
     }
 
-    private fun MobEffect.getModifiers(): Map<Attribute, AttributeModifier> {
-        return MOB_EFFECT_MODIFIERS_FIELD.get(this) as Map<Attribute, AttributeModifier>
+    private fun StatusEffect.getModifiers(): Map<EntityAttribute, EntityAttributeModifier> {
+        return MOB_EFFECT_MODIFIERS_FIELD.get(this) as Map<EntityAttribute, EntityAttributeModifier>
     }
 
 }

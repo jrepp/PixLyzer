@@ -7,14 +7,14 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util
+import net.minecraft.block.Block
+import net.minecraft.block.BlockState
+import net.minecraft.block.Blocks
 import net.minecraft.client.color.block.BlockColors
-import net.minecraft.core.IdMapper
-import net.minecraft.core.Registry
-import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.block.state.StateHolder
-import net.minecraft.world.phys.shapes.VoxelShape
+import net.minecraft.state.AbstractState
+import net.minecraft.util.IdList
+import net.minecraft.util.registry.Registry
+import net.minecraft.util.shape.VoxelShape
 
 object BlockGenerator : Generator(
     "blocks"
@@ -35,13 +35,13 @@ object BlockGenerator : Generator(
 
 
         for (block in Registry.BLOCK) {
-            val resourceIdentifier = Registry.BLOCK.getKey(block)
+            val resourceIdentifier = Registry.BLOCK.getId(block)
             val blockData = JsonObject()
-            blockData.addProperty("id", Registry.BLOCK.getId(block))
-            blockData.addProperty("explosion_resistance", block.explosionResistance)
-            blockData.addProperty("item", Registry.ITEM.getId(block.asItem()))
-            if (block.friction != 0.6f) {
-                blockData.addProperty("friction", block.friction)
+            blockData.addProperty("id", Registry.BLOCK.getRawId(block))
+            blockData.addProperty("explosion_resistance", block.blastResistance)
+            blockData.addProperty("item", Registry.ITEM.getRawId(block.asItem()))
+            if (block.slipperiness != 0.6f) {
+                blockData.addProperty("friction", block.slipperiness)
             }
             BLOCK_SPEED_FACTOR_FIELD?.getFloat(block)?.let {
                 if (it != 1.0f) {
@@ -53,9 +53,9 @@ object BlockGenerator : Generator(
                     blockData.addProperty("jump_factor", it)
                 }
             }
-            blockData.addProperty("default_state", Block.getId(block.defaultBlockState()))
-            if (block.hasDynamicShape()) {
-                blockData.addProperty("has_dynamic_shape", block.hasDynamicShape())
+            blockData.addProperty("default_state", Block.getRawIdFromState(block.defaultState))
+            if (block.hasDynamicBounds()) {
+                blockData.addProperty("has_dynamic_shape", block.hasDynamicBounds())
             }
             try {
                 blockData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(block))
@@ -126,7 +126,7 @@ object BlockGenerator : Generator(
                 }
             }
 
-            val colorProperties = DEFAULT_BLOCK_COLORS.getColoringProperties(block)
+            val colorProperties = DEFAULT_BLOCK_COLORS.method_21592(block)
 
             val states = JsonObject()
 
@@ -140,7 +140,7 @@ object BlockGenerator : Generator(
                     blockData.addProperty("tint", "minecraft:grass_tint")
                 }
                 Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM -> {
-                    blockData.addProperty("tint_color", DEFAULT_BLOCK_COLORS.getColor(block.defaultBlockState(), null, null))
+                    blockData.addProperty("tint_color", DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null))
                 }
                 Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE -> {
                     blockData.addProperty("tint", "minecraft:foliage_tint")
@@ -160,30 +160,30 @@ object BlockGenerator : Generator(
             for (state in stateMap[block]!!) {
                 val stateData = JsonObject()
 
-                if (state.lightEmission != 0) {
-                    stateData.addProperty("light_emission", state.lightEmission)
+                if (state.luminance != 0) {
+                    stateData.addProperty("light_emission", state.luminance)
                 }
-                if (state.isRandomlyTicking) {
-                    stateData.addProperty("is_randomly_ticking", state.isRandomlyTicking)
+                if (state.hasRandomTicks()) {
+                    stateData.addProperty("is_randomly_ticking", state.hasRandomTicks())
                 }
-                if (state.useShapeForLightOcclusion()) {
-                    stateData.addProperty("use_shape_for_light_occlusion", state.useShapeForLightOcclusion())
+                if (state.hasSidedTransparency()) {
+                    stateData.addProperty("use_shape_for_light_occlusion", state.hasSidedTransparency())
                 }
-                stateData.addProperty("sound_type_volume", state.soundType.volume)
-                stateData.addProperty("sound_type_volume", state.soundType.pitch)
-                stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getId(state.soundType.breakSound))
-                stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getId(state.soundType.stepSound))
-                stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getId(state.soundType.placeSound))
-                stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getId(state.soundType.hitSound))
-                stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getId(state.soundType.fallSound))
+                stateData.addProperty("sound_type_volume", state.soundGroup.volume)
+                stateData.addProperty("sound_type_volume", state.soundGroup.pitch)
+                stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.breakSound))
+                stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.stepSound))
+                stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.placeSound))
+                stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.hitSound))
+                stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.fallSound))
 
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData.addProperty("requires_correct_tool_for_drop", it.getBoolean(state))
                 }
 
-                if (!state.canOcclude()) {
-                    stateData.addProperty("can_occlude", state.canOcclude())
+                if (!state.isOpaque) {
+                    stateData.addProperty("can_occlude", state.isOpaque)
                 }
                 try {
                     stateData.addProperty("destroy_speed", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
@@ -207,7 +207,7 @@ object BlockGenerator : Generator(
 
                 val propertyData = JsonObject()
 
-                for ((property, stateProperty) in state.values) {
+                for ((property, stateProperty) in state.entries) {
                     val propertyValue = (PROPERTY_NAME_METHOD.invoke(property) as String).toLowerCase()
                     val propertyName = stateProperty.toString().toLowerCase()
                     addJsonWithType(propertyName, propertyData, propertyValue)
@@ -235,10 +235,10 @@ object BlockGenerator : Generator(
                     "Block state ($resourceIdentifier: $stateData) has no model!"
                 }
 
-                if (!block.hasDynamicShape()) {
+                if (!block.hasDynamicBounds()) {
                     // cache
                     // ToDo: Still need this data on dynamic shapes :(
-                    state.initCache()
+                    state.initShapeCache()
 
                     val cache = BLOCK_STATE_CACHE_FIELD.get(state)
 
@@ -319,7 +319,7 @@ object BlockGenerator : Generator(
                     }
                 }
 
-                states.add(Block.getId(state).toString(), stateData)
+                states.add(Block.getRawIdFromState(state).toString(), stateData)
             }
 
             blockData.add("states", states)
@@ -330,7 +330,7 @@ object BlockGenerator : Generator(
         }
     }
 
-    private val PROPERTY_METHOD = getClass("net.minecraft.world.level.block.state.properties.Property")!!
+    private val PROPERTY_METHOD = getClass("net.minecraft.state.property.Property")!!
 
     private val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
 
@@ -356,10 +356,10 @@ object BlockGenerator : Generator(
         return true
     }
 
-    private val BLOCK_STATE_BASE_CLASS = getClass("net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase", "net.minecraft.world.level.block.state.BlockState")!!
-    private val BLOCK_DESTROY_SPEED_FIELD = getField(BLOCK_STATE_BASE_CLASS, "destroySpeed") ?: getField(Block::class.java, "destroySpeed")!!
-    private val BLOCK_STATE_OWNER_FIELD = getField(StateHolder::class.java, "owner") ?: getField(getClass("net.minecraft.world.level.block.state.AbstractStateHolder"), "owner")!!
-    private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("cache")
+    private val BLOCK_STATE_BASE_CLASS = getClass("net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase", "net.minecraft.world.level.block.state.BlockState", "net.minecraft.block.BlockState")!!
+    private val BLOCK_DESTROY_SPEED_FIELD = getField(BLOCK_STATE_BASE_CLASS, "destroySpeed") ?: getField(Block::class.java, "hardness")!!
+    private val BLOCK_STATE_OWNER_FIELD = getField(AbstractState::class.java, "owner") ?: getField(getClass("net.minecraft.world.level.block.state.AbstractStateHolder"), "owner")!!
+    private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("shapeCache")
 
     private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(BlockState::class.java, "requiresCorrectToolForDrops")
 
@@ -367,21 +367,21 @@ object BlockGenerator : Generator(
 
     init {
         for (clazz in BLOCK_STATE_BASE_CLASS.declaredClasses) {
-            if (clazz.name == "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase\$Cache" || clazz.name == "net.minecraft.world.level.block.state.BlockState\$Cache") {
+            if (clazz.name == "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase\$Cache" || clazz.name == "net.minecraft.world.level.block.state.BlockState\$Cache" || clazz.name == "net.minecraft.block.BlockState\$ShapeCache") {
                 BLOCK_STATE_CACHE_CLASS = clazz
                 break
             }
         }
     }
 
-    private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("solidRender")
-    private val CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("propagatesSkylightDown")
-    private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightBlock")
-    private val CACHE_OCCLUSION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("occlusionShapes")
+    private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("fullOpaque")
+    private val CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("translucent")
+    private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
+    private val CACHE_OCCLUSION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("shapes")
     private val CACHE_COLLISION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("collisionShape")
-    private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("largeCollisionShape")
-    private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy")!!
-    private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("isCollisionShapeFullBlock")
+    private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("field_17651")
+    private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy", "solidFullSquare")!!
+    private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("shapeIsFullCube")
 
 
     private val BLOCK_SPEED_FACTOR_FIELD = getField(Block::class.java, "speedFactor")
@@ -402,9 +402,9 @@ object BlockGenerator : Generator(
         IS_COLLISION_SHAPE_FULL_BLOCK.isAccessible = true
     }
 
-    private val BLOCK_STATE_REGISTRY: IdMapper<BlockState> = Block.BLOCK_STATE_REGISTRY
+    private val BLOCK_STATE_REGISTRY: IdList<BlockState> = Block.STATE_IDS
 
-    private val DEFAULT_BLOCK_COLORS = BlockColors.createDefault()
+    private val DEFAULT_BLOCK_COLORS = BlockColors.create()
 
 
     fun addJsonWithType(input: String, output: JsonObject, name: String) {

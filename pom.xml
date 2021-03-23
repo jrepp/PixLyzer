@@ -15,7 +15,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <kotlin.code.style>official</kotlin.code.style>
         <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
-        <minecraft.version>21w11a</minecraft.version>
+        <minecraft.version>1.14.4</minecraft.version>
     </properties>
 
     <repositories>
@@ -78,7 +78,7 @@
             <artifactId>client</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}/${minecraft.version}_client.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}_yarn_client.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -86,7 +86,7 @@
             <artifactId>server</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}/${minecraft.version}_server.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}_server.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>org.objenesis</groupId>

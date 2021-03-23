@@ -4,8 +4,8 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.Util
-import net.minecraft.DetectedVersion
-import net.minecraft.core.Registry
+import net.minecraft.MinecraftVersion
+import net.minecraft.util.registry.Registry
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -46,7 +46,13 @@ object PixLyzer {
 
         try {
             Class.forName("net.minecraft.DetectedVersion")
-        } catch (exception: Exception) {
+            throw  IllegalStateException("This branch only works with yarn mappings, not with mojangs!")
+        } catch (exception: ClassNotFoundException) {
+        }
+
+        try {
+            Class.forName("net.minecraft.MinecraftVersion")
+        } catch (exception: ClassNotFoundException) {
             throw IllegalStateException("Can not find minecraft in the classpath. Please add it to the classpath and restart PixLyzer", exception)
         }
 
@@ -119,7 +125,7 @@ object PixLyzer {
 
             val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
-            val versionId = DetectedVersion.tryDetectVersion().id
+            val versionId = MinecraftVersion.create().id
 
             assetsIndexJson.addProperty(versionId, hash)
 

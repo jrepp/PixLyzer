@@ -1,13 +1,13 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.DetectedVersion
+import net.minecraft.MinecraftVersion
 
 object VersionGenerator : Generator(
     "version"
 ) {
     override fun generate() {
-        val version = DetectedVersion.tryDetectVersion()
+        val version = MinecraftVersion.create()
 
         data.addProperty("id", version.id)
         data.addProperty("name", version.name)

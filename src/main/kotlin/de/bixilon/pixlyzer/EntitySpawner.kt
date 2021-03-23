@@ -4,12 +4,12 @@ import com.mojang.authlib.GameProfile
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
-import net.minecraft.client.player.RemotePlayer
-import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.EntityType
-import net.minecraft.world.level.Level
-import net.minecraft.world.level.border.WorldBorder
-import net.minecraft.world.scores.Scoreboard
+import net.minecraft.client.network.OtherClientPlayerEntity
+import net.minecraft.entity.Entity
+import net.minecraft.entity.EntityType
+import net.minecraft.scoreboard.Scoreboard
+import net.minecraft.world.World
+import net.minecraft.world.border.WorldBorder
 import org.objenesis.Objenesis
 import org.objenesis.ObjenesisStd
 import java.util.*
@@ -26,32 +26,32 @@ object EntitySpawner {
             return entity
         }
         return when (entityType) {
-            EntityType.PLAYER -> RemotePlayer::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
+            EntityType.PLAYER -> OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
             EntityType.LIGHTNING_BOLT -> OBJENSIS.newInstance(LIGHTNING_BOLT_CLASS) as Entity
             EntityType.FISHING_BOBBER -> OBJENSIS.newInstance(FISHING_HOOK_CLASS) as Entity
             else -> TODO("Entity type: $entityType")
         }
     }
 
-    private val LIGHTNING_BOLT_CLASS = getClass("net.minecraft.world.entity.global.LightningBolt", "net.minecraft.world.entity.LightningBolt")!!
-    private val FISHING_HOOK_CLASS = getClass("net.minecraft.world.entity.fishing.FishingHook", "net.minecraft.world.entity.projectile.FishingHook")!!
+    private val LIGHTNING_BOLT_CLASS = getClass("net.minecraft.entity.LightningEntity")!!
+    private val FISHING_HOOK_CLASS = getClass("net.minecraft.entity.projectile.FishingBobberEntity")!!
 
-    private val levelClass = getClass("net.minecraft.client.multiplayer.ClientLevel", "net.minecraft.client.multiplayer.MultiPlayerLevel")
+    private val levelClass = getClass("net.minecraft.client.world.ClientWorld")
 
     private val FACTORY_FIELD = getField(EntityType::class.java, "factory")!!
 
     var OBJENSIS: Objenesis = ObjenesisStd()
 
-    val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as Level
+    val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as World
 
 
     init {
-        setFinalField(getField(Level::class.java, "random")!!, CLIENT_LEVEL, Random())
-        setFinalField(getField(Level::class.java, "worldBorder")!!, CLIENT_LEVEL, WorldBorder())
-        setFinalField(getField(Level::class.java, "levelData")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.storage.PrimaryLevelData", "net.minecraft.world.level.storage.LevelData")))
+        setFinalField(getField(World::class.java, "random")!!, CLIENT_LEVEL, Random())
+        setFinalField(getField(World::class.java, "border")!!, CLIENT_LEVEL, WorldBorder())
+        setFinalField(getField(World::class.java, "properties")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.LevelProperties")))
         setFinalField(getField(levelClass, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
-        getClass("net.minecraft.world.level.dimension.NormalDimension")?.let {
-            setFinalField(getField(Level::class.java, "dimension")!!, CLIENT_LEVEL, OBJENSIS.newInstance(it))
+        getClass("net.minecraft.world.dimension.OverworldDimension")?.let {
+            setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, OBJENSIS.newInstance(it))
         }
     }
 
