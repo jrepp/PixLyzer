@@ -127,7 +127,8 @@ object BlockGenerator : Generator(
             }
 
             val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
-                true
+                val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS) as IdList<Any>
+                blockColorProviderList.get(Registry.BLOCK.getRawId(block)) != null
             }
 
             val states = JsonObject()
@@ -199,10 +200,9 @@ object BlockGenerator : Generator(
                 try {
                     if (hasColorProperties) {
                         val tintColor = DEFAULT_BLOCK_COLORS.getColor(state, null, null)
-                        if (tintColor == -1) {
-                            throw IllegalStateException()
+                        if (tintColor != -1 && tintColor != 0) {
+                            stateData.addProperty("tint_color", tintColor)
                         }
-                        stateData.addProperty("tint_color", tintColor)
                     }
                 } catch (exception: Exception) {
                 }
@@ -331,6 +331,8 @@ object BlockGenerator : Generator(
             data.add(resourceIdentifier.toString(), blockData)
         }
     }
+
+    private val BLOCK_COLORS_PROVIDERS_ID_LIST = getField(BlockColors::class.java, "providers")
 
     private val TINT_PROPERTIES_METHOD = try {
         BlockColors::class.java.getDeclaredMethod("method_21592")

@@ -33,8 +33,9 @@ object BiomeGenerator : Generator(
 
             BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
                 biomeData.addProperty("sky_color", it)
+            } ?: let {
+                biomeData.addProperty("sky_color", SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int)
             }
-
 
 
             getField(Biome::class.java, "specialEffects")?.get(biome)?.let {
@@ -71,6 +72,12 @@ object BiomeGenerator : Generator(
 
             data.add(resourceLocation.toString(), biomeData)
         }
+    }
+
+    private val SKY_COLOR_FUNCTION = try {
+        Biome::class.java.getDeclaredMethod("getSkyColor", Float::class.java)
+    } catch (exception: Exception) {
+        null
     }
 
     private val SPECIAL_EFFECTS_CLASS = getClass("net.minecraft.world.level.biome.BiomeSpecialEffects")
