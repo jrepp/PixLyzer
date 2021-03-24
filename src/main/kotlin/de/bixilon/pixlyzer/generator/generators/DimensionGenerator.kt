@@ -76,10 +76,25 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("ambient_light", it.getFloat(dimension))
             }
 
+            DIMENSION_BIOME_ZOOMER_FIELD?.get(dimension)?.let {
+                when (it::class.java.simpleName) {
+                    "FuzzyOffsetBiomeZoomer" -> {
+                        dimensionData.addProperty("supports_3d_biomes", true)
+                    }
+                    "FuzzyOffsetConstantColumnBiomeZoomer" -> {
+                        dimensionData.addProperty("supports_3d_biomes", false)
+                    }
+                    else -> {
+                        TODO("Can not check if dimension $resourceLocation supports 3d biomes!")
+                    }
+                }
+            }
+
             data.add(resourceLocation.toString(), dimensionData)
         }
     }
 
+    private val DIMENSION_BIOME_ZOOMER_FIELD = getField(DimensionType::class.java, "biomeZoomer")
     private val DIMENSION_TYPE_CLASS = DimensionType::class.java
 
     private val FIXED_TIME_FIELD = getField(DIMENSION_TYPE_CLASS, "fixedTime")
