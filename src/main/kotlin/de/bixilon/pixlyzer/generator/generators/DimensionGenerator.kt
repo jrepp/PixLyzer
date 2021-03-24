@@ -27,7 +27,7 @@ object DimensionGenerator : Generator(
                     dimensionData.addProperty("fixed_time", it.asLong)
                 }
             }
-            HAS_SKYLIGHT_FIELD?.let {
+            HAS_SKYLIGHT_FIELD.let {
                 dimensionData.addProperty("has_sky_light", it.getBoolean(dimension))
             }
             HAS_CEILING_FIELD?.let {
@@ -83,7 +83,7 @@ object DimensionGenerator : Generator(
     private val DIMENSION_TYPE_CLASS = DimensionType::class.java
 
     private val FIXED_TIME_FIELD = getField(DIMENSION_TYPE_CLASS, "fixedTime")
-    private val HAS_SKYLIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "hasSkylight")
+    private val HAS_SKYLIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "hasSkylight", "hasSkyLight")!!
     private val HAS_CEILING_FIELD = getField(DIMENSION_TYPE_CLASS, "hasCeiling")
     private val ULTRA_WARM_FIELD = getField(DIMENSION_TYPE_CLASS, "ultraWarm")
     private val NATURAL_FIELD = getField(DIMENSION_TYPE_CLASS, "natural")
