@@ -126,7 +126,9 @@ object BlockGenerator : Generator(
                 }
             }
 
-            val colorProperties = DEFAULT_BLOCK_COLORS.method_21592(block)
+            val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
+                true
+            }
 
             val states = JsonObject()
 
@@ -195,7 +197,7 @@ object BlockGenerator : Generator(
 
 
                 try {
-                    if (colorProperties.size > 0) {
+                    if (hasColorProperties) {
                         val tintColor = DEFAULT_BLOCK_COLORS.getColor(state, null, null)
                         if (tintColor == -1) {
                             throw IllegalStateException()
@@ -270,7 +272,7 @@ object BlockGenerator : Generator(
                         }
                         stateData.addProperty("large_collision_shape", it)
                     }
-                    IS_COLLISION_SHAPE_FULL_BLOCK.getBoolean(cache).let {
+                    IS_COLLISION_SHAPE_FULL_BLOCK?.getBoolean(cache)?.let {
                         if (!it) {
                             return@let
                         }
@@ -298,13 +300,13 @@ object BlockGenerator : Generator(
 
                     }
 
-                    (CACHE_COLLISION_SHAPES_FIELD.get(cache) as VoxelShape?)?.let {
+                    (CACHE_COLLISION_SHAPES_FIELD?.get(cache) as VoxelShape?)?.let {
                         if (it.isEmpty) {
                             return@let
                         }
                         stateData.addProperty("collision_shapes", getOrAddVoxelShape(it))
                     }
-                    (IS_FACE_STURDY.get(cache) as BooleanArray?)?.let {
+                    (IS_FACE_STURDY?.get(cache) as BooleanArray?)?.let {
                         if (allTheSame(it)) {
                             stateData.addProperty("is_sturdy", it[0])
                             return@let
@@ -329,6 +331,13 @@ object BlockGenerator : Generator(
             data.add(resourceIdentifier.toString(), blockData)
         }
     }
+
+    private val TINT_PROPERTIES_METHOD = try {
+        BlockColors::class.java.getDeclaredMethod("method_21592")
+    } catch (exception: Exception) {
+        null
+    }
+
 
     private val PROPERTY_METHOD = getClass("net.minecraft.state.property.Property")!!
 
@@ -378,10 +387,10 @@ object BlockGenerator : Generator(
     private val CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("translucent")
     private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
     private val CACHE_OCCLUSION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("shapes")
-    private val CACHE_COLLISION_SHAPES_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("collisionShape")
+    private val CACHE_COLLISION_SHAPES_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "collisionShape") // ToDo: Not working in < 1.14.3
     private val LARGE_COLLISION_SHAPE_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("field_17651")
-    private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy", "solidFullSquare")!!
-    private val IS_COLLISION_SHAPE_FULL_BLOCK = BLOCK_STATE_CACHE_CLASS.getDeclaredField("shapeIsFullCube")
+    private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy", "solidFullSquare")
+    private val IS_COLLISION_SHAPE_FULL_BLOCK = getField(BLOCK_STATE_CACHE_CLASS, "shapeIsFullCube", "field_17651")
 
 
     private val BLOCK_SPEED_FACTOR_FIELD = getField(Block::class.java, "speedFactor")
@@ -396,10 +405,7 @@ object BlockGenerator : Generator(
         CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD.isAccessible = true
         CACHE_LIGHT_BLOCK_FIELD.isAccessible = true
         CACHE_OCCLUSION_SHAPES_FIELD.isAccessible = true
-        CACHE_COLLISION_SHAPES_FIELD.isAccessible = true
         LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
-        IS_FACE_STURDY.isAccessible = true
-        IS_COLLISION_SHAPE_FULL_BLOCK.isAccessible = true
     }
 
     private val BLOCK_STATE_REGISTRY: IdList<BlockState> = Block.STATE_IDS

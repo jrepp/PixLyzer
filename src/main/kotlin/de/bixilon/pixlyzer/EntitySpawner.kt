@@ -7,6 +7,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
 import net.minecraft.client.network.OtherClientPlayerEntity
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
+import net.minecraft.entity.decoration.ItemFrameEntity
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
 import net.minecraft.world.border.WorldBorder
@@ -18,20 +19,28 @@ import java.util.*
 object EntitySpawner {
 
     fun summonEntity(entityType: EntityType<*>): Entity {
-        val factory = FACTORY_FIELD.get(entityType) as EntityType.EntityFactory<Entity>
-        val entity = factory.create(entityType as EntityType<Entity>?, CLIENT_LEVEL)
+        when (entityType) {
+            EntityType.PLAYER -> return OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
+            EntityType.LIGHTNING_BOLT -> return OBJENSIS.newInstance(LIGHTNING_BOLT_CLASS) as Entity
+            EntityType.FISHING_BOBBER -> return OBJENSIS.newInstance(FISHING_HOOK_CLASS) as Entity
+            EntityType.ITEM_FRAME -> return OBJENSIS.newInstance(ItemFrameEntity::class.java) as Entity
+        }
+
+        val entity = try {
+            ENTITY_CREATE_METHOD?.invoke(FACTORY_FIELD.get(entityType), entityType, CLIENT_LEVEL) as Entity?
+        } catch (exception: Exception) {
+            exception.printStackTrace()
+            TODO()
+        }
 
 
         if (entity != null) {
             return entity
         }
-        return when (entityType) {
-            EntityType.PLAYER -> OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
-            EntityType.LIGHTNING_BOLT -> OBJENSIS.newInstance(LIGHTNING_BOLT_CLASS) as Entity
-            EntityType.FISHING_BOBBER -> OBJENSIS.newInstance(FISHING_HOOK_CLASS) as Entity
-            else -> TODO("Entity type: $entityType")
-        }
+
+        TODO("Entity type: $entityType")
     }
+
 
     private val LIGHTNING_BOLT_CLASS = getClass("net.minecraft.entity.LightningEntity")!!
     private val FISHING_HOOK_CLASS = getClass("net.minecraft.entity.projectile.FishingBobberEntity")!!
@@ -40,9 +49,21 @@ object EntitySpawner {
 
     private val FACTORY_FIELD = getField(EntityType::class.java, "factory")!!
 
+    private val ENTITY_CREATE_METHOD = try {
+        getClass("net.minecraft.entity.EntityType\$EntityFactory")?.getDeclaredMethod("create", EntityType::class.java, World::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+
+    private val LEGACY_ENTITY_CREATE_METHOD = try {
+        getClass("net.minecraft.entity.EntityType\$EntityFactory")?.getDeclaredMethod("create", EntityType::class.java, World::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+
     var OBJENSIS: Objenesis = ObjenesisStd()
 
-    val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as World
+    private val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as World
 
 
     init {

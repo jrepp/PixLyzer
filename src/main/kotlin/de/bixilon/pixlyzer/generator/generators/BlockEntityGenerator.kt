@@ -3,6 +3,7 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil
 import net.minecraft.block.Block
 import net.minecraft.block.entity.BlockEntityType
 import net.minecraft.util.registry.Registry
@@ -16,7 +17,7 @@ object BlockEntityGenerator : Generator(
             val blockEntityData = JsonObject()
             blockEntityData.addProperty("id", Registry.BLOCK_ENTITY.getRawId(blockEntityType))
 
-            (BLOCK_ENTITY_VALID_BLOCKS_FIELD.get(blockEntityType) as Set<Block>).let {
+            (BLOCK_ENTITY_VALID_BLOCKS_FIELD?.get(blockEntityType) as Set<Block>?)?.let {
                 val blockTypes = JsonArray()
 
                 for (block in it) {
@@ -32,9 +33,5 @@ object BlockEntityGenerator : Generator(
         }
     }
 
-    private val BLOCK_ENTITY_VALID_BLOCKS_FIELD = BlockEntityType::class.java.getDeclaredField("blocks")
-
-    init {
-        BLOCK_ENTITY_VALID_BLOCKS_FIELD.isAccessible = true
-    }
+    private val BLOCK_ENTITY_VALID_BLOCKS_FIELD = ReflectionUtil.getField(BlockEntityType::class.java, "blocks")
 }

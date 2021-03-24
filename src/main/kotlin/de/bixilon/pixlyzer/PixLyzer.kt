@@ -70,7 +70,13 @@ object PixLyzer {
             val startTime = System.currentTimeMillis()
             println("Starting ${generator.name}...")
 
-            generator.generate()
+            try {
+                generator.generate()
+            } catch (exception: IllegalArgumentException) {
+                // not implemented
+                println("Skipping ${generator.name}: ${exception.message}")
+                continue
+            }
             if (generator.data.size() == 0) {
                 error("${generator.fileName} has 0 entries!")
             }
@@ -125,7 +131,7 @@ object PixLyzer {
 
             val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
-            val versionId = MinecraftVersion.create().id
+            val versionId = MinecraftVersion.create().name // ToDo: Should be id, but in 1.14 there is a hash in the id???
 
             assetsIndexJson.addProperty(versionId, hash)
 

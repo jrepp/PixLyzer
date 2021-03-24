@@ -3,21 +3,29 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.util.registry.Registry
 import net.minecraft.world.poi.PointOfInterestType
+import java.lang.reflect.Method
 
 object PointOfInterestGenerator : Generator(
     "points_of_interest"
 ) {
     override fun generate() {
+        if (POINT_OF_INTEREST_REGISTRY == null) {
+            throw IllegalArgumentException("Not available in this version yet!")
+        }
+
         for (pointOfInterestType in Registry.POINT_OF_INTEREST_TYPE) {
             val resourceIdentifier = Registry.POINT_OF_INTEREST_TYPE.getId(pointOfInterestType)
             val pointOfInterestData = JsonObject()
             pointOfInterestData.addProperty("id", Registry.POINT_OF_INTEREST_TYPE.getRawId(pointOfInterestType))
             pointOfInterestData.addProperty("max_tickets", pointOfInterestType.ticketCount)
-            pointOfInterestData.addProperty("valid_range", pointOfInterestType.method_21648())
+            VALID_RANGE_METHOD?.invoke(pointOfInterestType)?.let {
+                pointOfInterestData.addProperty("valid_range", it as Int)
+            }
 
             (POINT_OF_INTEREST_MATCHING_STATES_FIELD.get(pointOfInterestType) as Set<BlockState>).let {
                 val states = JsonArray()
@@ -31,9 +39,18 @@ object PointOfInterestGenerator : Generator(
         }
     }
 
+    val POINT_OF_INTEREST_REGISTRY = ReflectionUtil.getField(Registry::class.java, "POINT_OF_INTEREST_TYPE")?.get(null) as Registry<Any>?
+
     private val POINT_OF_INTEREST_MATCHING_STATES_FIELD = PointOfInterestType::class.java.getDeclaredField("blockStates")
+
+    private val VALID_RANGE_METHOD: Method?
 
     init {
         POINT_OF_INTEREST_MATCHING_STATES_FIELD.isAccessible = true
+        VALID_RANGE_METHOD = try {
+            PointOfInterestType::class.java.getDeclaredMethod("method_21648")
+        } catch (exception: Exception) {
+            null
+        }
     }
 }

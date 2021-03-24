@@ -320,7 +320,8 @@
     "data": {
       "FUSE_SPEED": "CREEPER_STATE",
       "CHARGED": "CREEPER_IS_CHARGED",
-      "IGNITED": "CREEPER_IS_IGNITED"
+      "IGNITED": "CREEPER_IS_IGNITED",
+      "field_19170": "3d_SHAREWARE_D20_BOOLEAN"
     }
   },
   "EndermanEntity": {

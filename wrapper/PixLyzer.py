@@ -1,31 +1,33 @@
 import os
 import subprocess
 import urllib.request
-import zipfile
 from datetime import datetime
 from pathlib import Path
 
 import ujson
 
-DOWNLOAD_UNTIL_VERSION = "1.14.4-pre7"
-SKIP_VERSIONS = ["19w35a", "19w34a"]
+# ToDo: "19w35a", "19w34a","19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
+VERSIONS_DO_GENERATE = ["1.14.4-pre7", "1.14.4-pre6", "1.14.4-pre5", "1.14.4-pre4", "1.14.4-pre3", "1.14.4-pre2", "1.14.4-pre1", "1.14.3", "1.14.3", "1.14.3-pre4",
+                        "1.14.3-pre3", "1.14.3-pre2", "1.14.3-pre1", "1.14.2", "1.14.2 Pre-Release 4", "1.14.2 Pre-Release 3", "1.14.2 Pre-Release 2", "1.14.2 Pre-Release 1", "1.14.1",
+                        "1.14.1 Pre-Release 2", "1.14.1 Pre-Release 1", "1.14", "1.14 Pre-Release 5", "1.14 Pre-Release 4", "1.14 Pre-Release 3", "1.14 Pre-Release 2", "1.14 Pre-Release 1",
+                        "19w14b", "19w14a", "3D Shareware v1.34", "19w13b", "19w13a", "19w12b", "19w12a", "19w11b"]
+
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
-MC_REMAPPER_EXECUTABLE = "/home/moritz/Games/Minecraft/MC-Remapper/build/install/MC-Remapper/bin/MC-Remapper"
-JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java11-21.0.0.2/bin/java"
+JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2//bin/java"
 ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar"
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
 
-COMPILE_VERSION = "21w08a"
+COMPILE_VERSION = "19w35a"
 
 failedVersionIds = []
 partlyFailedVersionIds = []
 
-print("Starting PixLyzer generator")
+print("Starting PixLyzer-yarn generator")
 print("Downloading version manifest")
 VERSION_MANIFEST = ujson.loads(urllib.request.urlopen(VERSION_MANIFEST_URL).read().decode("utf-8"))
 
@@ -36,13 +38,6 @@ def searchVersion(versionId):
         if versionEntry["id"] == versionId:
             return versionEntry
     raise Exception("Unknown version: %s" % versionId)
-
-
-startWithVersion = input("Enter version to start with: ")
-if startWithVersion == "":
-    startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
-    print("No version provided, starting with %s" % startWithVersion)
-searchVersion(startWithVersion)
 
 
 def runAndWait(command):
@@ -58,7 +53,7 @@ def getVersionJson(versionEntry):
     # check cache
     global DATA_FOLDER
     versionId = versionEntry["id"]
-    path = DATA_FOLDER + versionId + "/" + versionId + ".json"
+    path = DATA_FOLDER + versionId + "_yarn/" + versionId + ".json"
     if not os.path.isfile(path):
         # download
         print("Debug: Downloading %s.json" % versionEntry["id"])
@@ -68,60 +63,28 @@ def getVersionJson(versionEntry):
     return ujson.load(open(path))
 
 
-def checkDeobfuscatedJar(jarBasePath, jarType, version, versionJson):
-    jarPath = jarBasePath + jarType + ".jar"
+def checkServerJar(jarBasePath, version, versionJson):
+    jarPath = jarBasePath + ".jar"
 
     if not os.path.isfile(jarPath):
-        mojangJarPath = jarBasePath + jarType + "_mojang.jar"
+        mojangJarPath = jarBasePath + "_server_mojang.jar"
         if not os.path.isfile(mojangJarPath):
-            print("Downloading mojang %s jar for %s" % (jarType, version["id"]))
-            urllib.request.urlretrieve(versionJson["downloads"][jarType]["url"], mojangJarPath + ".tmp")
+            print("Downloading mojang server jar for %s" % (version["id"]))
+            urllib.request.urlretrieve(versionJson["downloads"]["server"]["url"], mojangJarPath + ".tmp")
             os.rename(mojangJarPath + ".tmp", mojangJarPath)
 
-        mojangMappingsPath = jarBasePath + jarType + "_mappings.txt"
-        if not os.path.isfile(mojangMappingsPath):
-            print("Downloading mojang %s mappings for %s" % (jarType, version["id"]))
-            urllib.request.urlretrieve(versionJson["downloads"][jarType + "_mappings"]["url"], mojangMappingsPath + ".tmp")
-            os.rename(mojangMappingsPath + ".tmp", mojangMappingsPath)
 
-        # deobfuscate
-        print("Deobfuscating %s jar for %s" % (jarType, version["id"]))
-        global MC_REMAPPER_EXECUTABLE
-
-        deobfuscateProcess = subprocess.Popen('%s \"%s\" \"%s\" --output-name \"%s\"' % (MC_REMAPPER_EXECUTABLE, mojangJarPath, mojangMappingsPath, jarPath + ".tmp"), cwd=r'.', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        exitCode = deobfuscateProcess.wait()
-        if exitCode != 0:
-            print("Could not deobfuscate %s jar for %s" % (jarType, version["id"]))
-            print()
-            print(deobfuscateProcess.stdout.read().decode('utf-8'))
-            print(deobfuscateProcess.stderr.read().decode('utf-8'))
-            exit(5)
-        else:
-            # delete mojang jars
-            print("Deleting META-INF folder")
-            zipIn = zipfile.ZipFile(jarPath + ".tmp", 'r')
-            zipOut = zipfile.ZipFile(jarPath + ".tmp2", 'w')
-            for item in zipIn.infolist():
-                buffer = zipIn.read(item.filename)
-                if not item.filename.startswith("META-INF"):
-                    zipOut.writestr(item, buffer)
-
-            zipOut.close()
-            zipIn.close()
-
-            os.remove(jarPath + ".tmp")
-            os.rename(jarPath + ".tmp2", jarPath)
-
-            print("Deleting %s jar and mappings for %s" % (jarType, version["id"]))
-            os.remove(mojangJarPath)
-            os.remove(mojangMappingsPath)
+def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
+    yarnJarPath = jarBasePath + "-named.jar"
+    if not os.path.isfile(yarnJarPath):
+        raise Exception("Yarn jar does not exist for %s. You must generate it first!" % version["id"])
 
 
-def checkDeobfuscatedJars(version, versionJson):
+def checkJars(version, versionJson):
     global DATA_FOLDER
-    jarBasePath = DATA_FOLDER + version["id"] + "/" + version["id"] + "_"
-    checkDeobfuscatedJar(jarBasePath, "client", version, versionJson)
-    checkDeobfuscatedJar(jarBasePath, "server", version, versionJson)
+    jarBasePath = DATA_FOLDER + version["id"] + "_yarn/" + version["id"]
+    checkDeobfuscatedClientJar(jarBasePath, version, versionJson)
+    checkServerJar(jarBasePath, version, versionJson)
 
 
 def replaceInFile(file, search, replace):
@@ -139,7 +102,7 @@ def compilePixLyzer():
     for versionEntry in searched:
         compileVersion[versionEntry] = searched[versionEntry]
 
-    checkDeobfuscatedJars(compileVersion, getVersionJson(compileVersion))
+    checkJars(compileVersion, getVersionJson(compileVersion))
     if runAndWait('mvn clean verify') != 0:
         raise Exception("Can not compile PixLyzer")
     print("PixLyzer is now compiled")
@@ -147,31 +110,18 @@ def compilePixLyzer():
 
 compilePixLyzer()
 
-startWorking = False
-
 for version in VERSION_MANIFEST["versions"]:
-    if version["id"] == startWithVersion:
-        startWorking = True
-
-    if not startWorking:
+    if version["id"] not in VERSIONS_DO_GENERATE:
         continue
-
-    if version["id"] in SKIP_VERSIONS:
-        print("Skipping %s" % version["id"])
-        continue
-
-    if version["id"] == DOWNLOAD_UNTIL_VERSION:
-        print("Breaking at %s" % version["id"])
-        break
 
     versionJson = getVersionJson(version)
 
-    checkDeobfuscatedJars(version, versionJson)
+    checkJars(version, versionJson)
 
     versionStartTime = datetime.now()
     print("Generating data for %s" % version["id"])
     # execute
-    if runAndWait("%s -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer %s %s %s" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "/" + version["id"] + "_client.jar", DATA_FOLDER + version["id"] + "/" + version["id"] + "_server.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE)) != 0:
+    if runAndWait("%s -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-named.jar", DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE)) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 

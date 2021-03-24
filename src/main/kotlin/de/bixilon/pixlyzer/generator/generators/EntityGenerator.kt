@@ -7,12 +7,15 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.entity.Entity
+import net.minecraft.entity.EntityCategory
+import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.attribute.EntityAttribute
 import net.minecraft.entity.attribute.EntityAttributeInstance
 import net.minecraft.entity.data.TrackedData
 import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
+import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
 object EntityGenerator : Generator(
@@ -28,23 +31,31 @@ object EntityGenerator : Generator(
             entityType.translationKey?.let {
                 entityData.addProperty("description_id", it)
             }
-            entityData.addProperty("category", entityType.category.ordinal)
             entityData.addProperty("serialize", entityType.isSaveable)
             entityData.addProperty("summon", entityType.isSummonable)
-            entityData.addProperty("fire_immune", entityType.isFireImmune)
-            entityData.addProperty("can_spawn_far_from_player", entityType.method_20814())
+            ENTITY_TYPE_FIRE_IMMUNE_FIELD?.getBoolean(entityType)?.let {
+                entityData.addProperty("fire_immune", it)
+            }
+            CAN_SPAWN_FAR_AWAY_FROM_PLAYER_METHOD?.invoke(entityType)?.let {
+                entityData.addProperty("can_spawn_far_from_player", it as Boolean)
+            }
 
             entityType.lootTableId?.let {
                 entityData.addProperty("loot_table", it.toString())
             }
 
-            entityData.addProperty("width", entityType.dimensions.width)
-            entityData.addProperty("height", entityType.dimensions.height)
-            entityData.addProperty("size_fixed", entityType.dimensions.fixed)
+            getEntitySize(entityType).let {
+                entityData.addProperty("width", it.first)
+                entityData.addProperty("height", it.second)
+                entityData.addProperty("size_fixed", it.third)
+            }
 
             val entity = EntitySpawner.summonEntity(entityType)
             val entity2 = EntitySpawner.summonEntity(entityType)
             // some entities have random values, we can and will ignore these ones
+
+
+            entityData.addProperty("category", entityType.getEntityCategory(entity).ordinal)
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
                 for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
@@ -170,6 +181,14 @@ object EntityGenerator : Generator(
         return json
     }
 
+    private val CAN_SPAWN_FAR_AWAY_FROM_PLAYER_METHOD: Method? = try {
+        EntityType::class.java.getDeclaredMethod("method_20814")
+    } catch (exception: Exception) {
+        null
+    }
+
+    private val ENTITY_TYPE_FIRE_IMMUNE_FIELD = getField(EntityType::class.java, "fireImmune")
+
     private val ATTRIBUTE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes", "net.minecraft.entity.attribute.EntityAttributes")!!
 
     private val ATTRIBUTE_MAP: Map<String, EntityAttribute> = getAttributes()
@@ -188,6 +207,25 @@ object EntityGenerator : Generator(
     private val ATTRIBUTE_INSTANCE_CLASS = getClass("net.minecraft.entity.attribute.EntityAttributeInstance")!!
 
     private val ATTRIBUTE_INSTANCE_BASE_VALUE_METHOD = ATTRIBUTE_INSTANCE_CLASS.getMethod("getBaseValue")
+
+    private val ENTITY_DIMENSION_FIELD = getField(EntityType::class.java, "dimensions")
+    private val ENTITY_DIMENSION_CLASS = getClass("net.minecraft.entity.EntityDimensions")
+    private val ENTITY_DIMENSION_WIDTH_FIELD = getField(ENTITY_DIMENSION_CLASS, "width")
+    private val ENTITY_DIMENSION_HEIGHT_FIELD = getField(ENTITY_DIMENSION_CLASS, "height")
+    private val ENTITY_DIMENSION_FIXED_FIELD = getField(ENTITY_DIMENSION_CLASS, "fixed")
+
+
+    private val ENTITY_WIDTH_FIELD = getField(EntityType::class.java, "field_17488")
+    private val ENTITY_HEIGHT_FIELD = getField(EntityType::class.java, "field_17489")
+
+    private fun getEntitySize(entityType: EntityType<*>): Triple<Float, Float, Boolean?> {
+        ENTITY_DIMENSION_CLASS?.let {
+            val dimension = ENTITY_DIMENSION_FIELD!!.get(entityType)
+
+            return Triple(ENTITY_DIMENSION_WIDTH_FIELD!!.getFloat(dimension), ENTITY_DIMENSION_HEIGHT_FIELD!!.getFloat(dimension), ENTITY_DIMENSION_FIXED_FIELD!!.getBoolean(dimension))
+        }
+        return Triple(ENTITY_WIDTH_FIELD!!.getFloat(entityType), ENTITY_HEIGHT_FIELD!!.getFloat(entityType), null)
+    }
 
 
     private fun getAttributes(): Map<String, EntityAttribute> {
@@ -226,4 +264,19 @@ object EntityGenerator : Generator(
         }
         TODO()
     }
+}
+
+private val CATEGORY_FIELD = getField(EntityType::class.java, "category")
+
+private val ENTITY_CATEGORY_GET_CATEGORY_METHOD = try {
+    EntityCategory::class.java.getDeclaredMethod("method_17350", Entity::class.java)
+} catch (exception: Exception) {
+    null
+}
+
+private fun EntityType<*>.getEntityCategory(entity: Entity): EntityCategory {
+    (CATEGORY_FIELD?.get(this) as EntityCategory?)?.let {
+        return it
+    }
+    return ENTITY_CATEGORY_GET_CATEGORY_METHOD!!.invoke(entity) as EntityCategory
 }

@@ -3,6 +3,7 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil
 import net.minecraft.util.math.Box
 import net.minecraft.util.shape.VoxelShape
 
@@ -27,16 +28,12 @@ object VoxelShapeGenerator : Generator(
     }
 
 
-    private val VOXEL_SHAPE_FACES_FIELD = VoxelShape::class.java.getDeclaredField("shapeCache")
-
-    init {
-        VOXEL_SHAPE_FACES_FIELD.isAccessible = true
-    }
+    private val VOXEL_SHAPE_FACES_FIELD = ReflectionUtil.getField(VoxelShape::class.java, "shapeCache")
 
 
     private fun VoxelShape.serialize(): JsonObject {
         val json = JsonObject()
-        val faces = VOXEL_SHAPE_FACES_FIELD.get(this) as Array<VoxelShape>?
+        val faces = VOXEL_SHAPE_FACES_FIELD?.get(this) as Array<VoxelShape>?
         if (faces != null) {
             check(faces.size == 6)
 
