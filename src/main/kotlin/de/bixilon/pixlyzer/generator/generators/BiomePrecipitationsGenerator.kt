@@ -4,8 +4,8 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.world.level.biome.Biome
 
-object BiomePrecipationsGenerator : Generator(
-    "biome_precipations"
+object BiomePrecipitationsGenerator : Generator(
+    "biome_precipitations"
 ) {
     override fun generate() {
         for (biomeCategory in Biome.Precipitation.values()) {
