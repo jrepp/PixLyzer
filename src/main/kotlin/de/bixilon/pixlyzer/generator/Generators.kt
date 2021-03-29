@@ -28,7 +28,7 @@ object Generators {
         MenuTypeGenerator,
         SoundEventGenerator,
         BiomeCategoryGenerator,
-        BiomePrecipationsGenerator,
+        BiomePrecipitationsGenerator,
         FluidGenerator,
 
 
