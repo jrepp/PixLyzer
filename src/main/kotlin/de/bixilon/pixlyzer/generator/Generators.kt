@@ -1,6 +1,8 @@
 package de.bixilon.pixlyzer.generator
 
 import de.bixilon.pixlyzer.generator.generators.*
+import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
+import de.bixilon.pixlyzer.generator.generators.enums.EnchantmentCategoriesGenerator
 
 
 object Generators {
@@ -9,7 +11,6 @@ object Generators {
         BiomeGenerator,
         MaterialGenerator,
         ItemGenerator,
-        CreativeInventoryTabGenerator,
         MobEffectGenerator,
         EnchantmentGenerator,
         PotionGenerator,
@@ -30,6 +31,10 @@ object Generators {
         BiomeCategoryGenerator,
         BiomePrecipitationsGenerator,
         FluidGenerator,
+
+
+        CreativeInventoryTabGenerator,
+        EnchantmentCategoriesGenerator,
 
 
         VoxelShapeGenerator,

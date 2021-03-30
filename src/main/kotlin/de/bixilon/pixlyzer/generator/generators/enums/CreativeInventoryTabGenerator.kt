@@ -1,13 +1,14 @@
-package de.bixilon.pixlyzer.generator.generators
+package de.bixilon.pixlyzer.generator.generators.enums
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import net.minecraft.core.Registry
 import net.minecraft.world.item.CreativeModeTab
 import java.lang.reflect.Field
 
 object CreativeInventoryTabGenerator : Generator(
-    "creative inventory tabs",
-    "creative_inventory_tab",
+    "creative inventory tabs"
 ) {
     override fun generate() {
         for (tab in CreativeModeTab.TABS) {
@@ -23,6 +24,20 @@ object CreativeInventoryTabGenerator : Generator(
 
             itemData.addProperty("can_scroll", tab.canScroll())
             itemData.addProperty("show_title", tab.showTitle())
+
+            itemData.addProperty("is_right_aligned", tab.isAlignedRight)
+            itemData.addProperty("is_top_row", tab.isTopRow)
+            itemData.addProperty("column", tab.column)
+
+            itemData.addProperty("icon", Registry.ITEM.getId(tab.makeIcon().item))
+
+            val enchantmentCategories = JsonArray()
+            for (enchantmentCategory in tab.enchantmentCategories) {
+                enchantmentCategories.add(enchantmentCategory.ordinal)
+            }
+            if (enchantmentCategories.size() > 0) {
+                itemData.add("enchantment_categories", enchantmentCategories)
+            }
 
 
             data.add(tab.id.toString(), itemData)
