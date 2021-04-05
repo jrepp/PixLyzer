@@ -58,7 +58,7 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("has_raids", it.getBoolean(dimension))
             }
             MIN_Y_FIELD?.let {
-                dimensionData.addProperty("min_y", it.getInt(dimension))
+                dimensionData.addProperty("minimum_y", it.getInt(dimension))
             }
             HEIGHT_FIELD?.let {
                 dimensionData.addProperty("height", it.getInt(dimension))

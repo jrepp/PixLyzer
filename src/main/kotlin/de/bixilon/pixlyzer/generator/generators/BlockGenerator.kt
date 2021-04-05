@@ -10,7 +10,9 @@ import de.bixilon.pixlyzer.util.Util
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.block.Blocks
+import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
+import net.minecraft.fluid.Fluid
 import net.minecraft.util.collection.IdList
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
@@ -59,6 +61,14 @@ object BlockGenerator : Generator(
             try {
                 blockData.addProperty("hardness", BLOCK_DESTROY_SPEED_FIELD.getFloat(block))
             } catch (exception: IllegalArgumentException) {
+            }
+
+            blockData.addProperty("class", block::class.java.simpleName)
+
+            if (block is FluidBlock) {
+                (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
+                    blockData.addProperty("fluid", Registry.FLUID.getRawId(it))
+                }
             }
 
 
@@ -384,6 +394,7 @@ object BlockGenerator : Generator(
         }
     }
 
+    private val FLUID_BLOCK_FLUID_FIELD = getField(FluidBlock::class.java, "fluid")!!
     private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("fullOpaque")
     private val CACHE_PROPAGATES_SKYLIGHT_DOWN_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("translucent")
     private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
