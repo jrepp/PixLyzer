@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.util
 
 import org.apache.commons.lang3.reflect.FieldUtils
 import java.lang.reflect.Field
+import java.lang.reflect.Method
 
 object ReflectionUtil {
 
@@ -26,6 +27,22 @@ object ReflectionUtil {
                 field.isAccessible = true
                 return field
             } catch (exception: NoSuchFieldException) {
+                continue
+            }
+        }
+        return null
+    }
+
+    fun getGetter(clazz: Class<*>?, vararg methodNames: String): Method? {
+        if (clazz == null) {
+            return null
+        }
+        for (name in methodNames) {
+            try {
+                val method = clazz.getMethod(name)
+                method.isAccessible = true
+                return method
+            } catch (exception: NoSuchMethodException) {
                 continue
             }
         }

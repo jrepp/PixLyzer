@@ -1,4 +1,4 @@
-package de.bixilon.pixlyzer.generator.generators
+package de.bixilon.pixlyzer.generator.generators.enums
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator

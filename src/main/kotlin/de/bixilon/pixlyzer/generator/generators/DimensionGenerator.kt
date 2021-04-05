@@ -132,10 +132,10 @@ object DimensionGenerator : Generator(
                 }
                 field.isAccessible = true
                 val resourceLocation = when (field.name) {
-                    "DEFAULT_OVERWORLD", "OVERWORLD" -> Identifier("overworld")
-                    "DEFAULT_OVERWORLD_CAVES" -> Identifier("overworld_caves")
-                    "DEFAULT_NETHER", "NETHER" -> Identifier("the_nether")
-                    "DEFAULT_END", "THE_END" -> Identifier("the_end")
+                    "OVERWORLD", "OVERLORD" -> Identifier("overworld")
+                    "OVERWORLD_CAVES" -> Identifier("overworld_caves")
+                    "THE_NETHER" -> Identifier("the_nether")
+                    "THE_END" -> Identifier("the_end")
                     else -> TODO("Can not find dimension ${field.name}")
                 }
                 types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))

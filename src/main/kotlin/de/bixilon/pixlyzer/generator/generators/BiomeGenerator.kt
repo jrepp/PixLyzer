@@ -6,6 +6,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.sound.SoundEvent
 import net.minecraft.util.Identifier
+import net.minecraft.util.math.BlockPos
 import net.minecraft.util.registry.Registry
 import net.minecraft.world.biome.Biome
 import java.util.*
@@ -31,14 +32,8 @@ object BiomeGenerator : Generator(
             }
             biomeData.addProperty("downfall", DOWNFALL_FIELD.getFloat(climateParameters))
 
-            BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
-                biomeData.addProperty("sky_color", it)
-            } ?: let {
-                biomeData.addProperty("sky_color", SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int)
-            }
 
-
-            getField(Biome::class.java, "specialEffects")?.get(biome)?.let {
+            getField(Biome::class.java, "effects")?.get(biome)?.let {
                 FOG_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
                     biomeData.addProperty("fog_color", it)
                 }
@@ -68,10 +63,37 @@ object BiomeGenerator : Generator(
                 (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
                     biomeData.addProperty("background_music", Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
                 }
+            } ?: let {
+                // calculate color overrider
+                try {
+                    biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_OVERRIDE_METHOD!!.invoke(biome) as Int)
+                } catch (exception: NullPointerException) {
+                }
+                try {
+                    biomeData.addProperty("grass_color_modifier", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome) as Int)
+                } catch (exception: NullPointerException) {
+                }
+
+                BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
+                    biomeData.addProperty("sky_color", it)
+                } ?: let {
+                    biomeData.addProperty("sky_color", SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int)
+                }
             }
 
             data.add(resourceLocation.toString(), biomeData)
         }
+    }
+
+    private val FOLIAGE_COLOR_OVERRIDE_METHOD = try {
+        Biome::class.java.getMethod("getFoliageColorAt", BlockPos::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+    private val GRASS_COLOR_OVERRIDE_METHOD = try {
+        Biome::class.java.getMethod("getGrassColorAt", BlockPos::class.java)
+    } catch (exception: Exception) {
+        null
     }
 
     private val SKY_COLOR_FUNCTION = try {
@@ -80,21 +102,21 @@ object BiomeGenerator : Generator(
         null
     }
 
-    private val SPECIAL_EFFECTS_CLASS = getClass("net.minecraft.world.level.biome.BiomeSpecialEffects")
-    private val CLIMATE_SETTINGS_CLASS = getClass("net.minecraft.world.level.biome.Biome\$ClimateSettings", "net.minecraft.world.level.biome.Biome", "net.minecraft.world.biome.Biome")!!
+    private val SPECIAL_EFFECTS_CLASS = getClass("net.minecraft.world.biome.BiomeEffects")
+    private val CLIMATE_SETTINGS_CLASS = getClass("net.minecraft.world.biome.Biome\$Weather", "net.minecraft.world.level.biome.Biome\$ClimateSettings", "net.minecraft.world.level.biome.Biome", "net.minecraft.world.biome.Biome")!!
 
     private val FOG_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "fogColor")
     private val WATER_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "waterColor")
     private val WATER_FOG_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "waterFogColor")
     private val SKY_COLOR_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "skyColor")
-    private val FOLIAGE_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "foliageColorOverride")
-    private val GRASS_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "grassColorOverride")
+    private val FOLIAGE_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "foliageColor")
+    private val GRASS_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "grassColor")
     private val GRASS_COLOR_MODIFIER_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "grassColorModifier")
-    private val AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "ambientLoopSoundEvent")
-    private val BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "backgroundMusic")
+    private val AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "loopSound")
+    private val BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD = getField(SPECIAL_EFFECTS_CLASS, "music")
 
 
-    private val CLIMATE_PARAMETERS_FIELD = getField(Biome::class.java, "climateSettings")
+    private val CLIMATE_PARAMETERS_FIELD = getField(Biome::class.java, "weather", "climateSettings")
     private val PRECIPITATION_FIELD = getField(CLIMATE_SETTINGS_CLASS, "precipitation")!!
     private val TEMPERATURE_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperature", "baseTemperature")!!
     private val TEMPERATURE_MODIFIER_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperatureModifier")
@@ -104,10 +126,10 @@ object BiomeGenerator : Generator(
     private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "skyColor")
 
 
-    private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sounds.Music"), "event")
+    private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sound.MusicSound"), "sound")
 
     private fun getBiomes(): Set<Triple<Identifier, Int, Biome>> {
-        val biomes = getField(getClass("net.minecraft.data.BuiltinRegistries", Registry::class.java.name)!!, "BIOME")!!.get(null) as Registry<Biome>
+        val biomes = getField(getClass("net.minecraft.util.registry.BuiltinRegistries", "net.minecraft.data.BuiltinRegistries", Registry::class.java.name)!!, "BIOME")!!.get(null) as Registry<Biome>
 
         val ret: MutableSet<Triple<Identifier, Int, Biome>> = mutableSetOf()
 

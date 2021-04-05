@@ -28,7 +28,7 @@ object StatisticsGenerator : Generator(
                 StatFormatter.DIVIDE_BY_TEN -> "divide_by_ten"
                 StatFormatter.DISTANCE -> "distance"
                 StatFormatter.TIME -> "time"
-                else -> "other"
+                else -> TODO("Can not find unit ${statistic.registry}")
             })
 
             val sortedStatistics: MutableSet<String> = mutableSetOf()

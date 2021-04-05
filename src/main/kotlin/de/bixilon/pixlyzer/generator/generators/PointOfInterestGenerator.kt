@@ -22,9 +22,9 @@ object PointOfInterestGenerator : Generator(
             val resourceIdentifier = Registry.POINT_OF_INTEREST_TYPE.getId(pointOfInterestType)
             val pointOfInterestData = JsonObject()
             pointOfInterestData.addProperty("id", Registry.POINT_OF_INTEREST_TYPE.getRawId(pointOfInterestType))
-            pointOfInterestData.addProperty("max_tickets", pointOfInterestType.ticketCount)
-            VALID_RANGE_METHOD?.invoke(pointOfInterestType)?.let {
-                pointOfInterestData.addProperty("valid_range", it as Int)
+            pointOfInterestData.addProperty("ticket_count", pointOfInterestType.ticketCount)
+            SEARCH_DISTANCE_METHOD?.invoke(pointOfInterestType)?.let {
+                pointOfInterestData.addProperty("search_distance", it as Int)
             }
 
             (POINT_OF_INTEREST_MATCHING_STATES_FIELD.get(pointOfInterestType) as Set<BlockState>).let {
@@ -43,14 +43,18 @@ object PointOfInterestGenerator : Generator(
 
     private val POINT_OF_INTEREST_MATCHING_STATES_FIELD = PointOfInterestType::class.java.getDeclaredField("blockStates")
 
-    private val VALID_RANGE_METHOD: Method?
+    private val SEARCH_DISTANCE_METHOD: Method?
 
     init {
         POINT_OF_INTEREST_MATCHING_STATES_FIELD.isAccessible = true
-        VALID_RANGE_METHOD = try {
+        SEARCH_DISTANCE_METHOD = try {
             PointOfInterestType::class.java.getDeclaredMethod("method_21648")
         } catch (exception: Exception) {
-            null
+            try {
+                PointOfInterestType::class.java.getDeclaredMethod("getSearchDistance")
+            } catch (exception: Exception) {
+                null
+            }
         }
     }
 }

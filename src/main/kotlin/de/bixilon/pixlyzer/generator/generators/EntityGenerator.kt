@@ -7,7 +7,6 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.entity.Entity
-import net.minecraft.entity.EntityCategory
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.attribute.EntityAttribute
@@ -29,12 +28,12 @@ object EntityGenerator : Generator(
             val entityData = JsonObject()
             entityData.addProperty("id", Registry.ENTITY_TYPE.getRawId(entityType))
             entityType.translationKey?.let {
-                entityData.addProperty("description_id", it)
+                entityData.addProperty("translation_key", it)
             }
-            entityData.addProperty("serialize", entityType.isSaveable)
-            entityData.addProperty("summon", entityType.isSummonable)
+            entityData.addProperty("serializable", entityType.isSaveable)
+            entityData.addProperty("summonable", entityType.isSummonable)
             ENTITY_TYPE_FIRE_IMMUNE_FIELD?.getBoolean(entityType)?.let {
-                entityData.addProperty("fire_immune", it)
+                entityData.addProperty("is_fire_immune", it)
             }
             CAN_SPAWN_FAR_AWAY_FROM_PLAYER_METHOD?.invoke(entityType)?.let {
                 entityData.addProperty("can_spawn_far_from_player", it as Boolean)
@@ -55,7 +54,7 @@ object EntityGenerator : Generator(
             // some entities have random values, we can and will ignore these ones
 
 
-            entityData.addProperty("category", entityType.getEntityCategory(entity).ordinal)
+            // ToDo: entityData.addProperty("category", entityType.getEntityCategory(entity).ordinal)
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
                 for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
@@ -193,10 +192,14 @@ object EntityGenerator : Generator(
 
     private val ATTRIBUTE_MAP: Map<String, EntityAttribute> = getAttributes()
 
-    private val BASE_ATTRIBUTE_MAP_CLASS = getClass("net.minecraft.entity.attribute.AbstractEntityAttributeContainer")!!
+    private val BASE_ATTRIBUTE_MAP_CLASS = getClass("net.minecraft.entity.attribute.AttributeContainer", "net.minecraft.entity.attribute.AbstractEntityAttributeContainer")!!
 
 
-    private val BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD = BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("createInstance", EntityAttribute::class.java)
+    private val BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD = try {
+        BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("createInstance", EntityAttribute::class.java)
+    } catch (exception: Exception) {
+        BASE_ATTRIBUTE_MAP_CLASS.getDeclaredMethod("getCustomInstance", EntityAttribute::class.java)
+    }
 
     init {
         BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.isAccessible = true
@@ -264,19 +267,4 @@ object EntityGenerator : Generator(
         }
         TODO()
     }
-}
-
-private val CATEGORY_FIELD = getField(EntityType::class.java, "category")
-
-private val ENTITY_CATEGORY_GET_CATEGORY_METHOD = try {
-    EntityCategory::class.java.getDeclaredMethod("method_17350", Entity::class.java)
-} catch (exception: Exception) {
-    null
-}
-
-private fun EntityType<*>.getEntityCategory(entity: Entity): EntityCategory {
-    (CATEGORY_FIELD?.get(this) as EntityCategory?)?.let {
-        return it
-    }
-    return ENTITY_CATEGORY_GET_CATEGORY_METHOD!!.invoke(entity) as EntityCategory
 }

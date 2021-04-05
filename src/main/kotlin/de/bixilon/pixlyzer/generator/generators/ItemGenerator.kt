@@ -3,8 +3,10 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.entity.EntityType
@@ -33,7 +35,7 @@ object ItemGenerator : Generator(
             }
             itemData.addProperty("is_complex", item.isNetworkSynced)
             item.translationKey?.let {
-                itemData.addProperty("description_id", it)
+                itemData.addProperty("translation_key", it)
             }
             item.foodComponent?.let {
                 itemData.add("food_properties", it.serialize())
@@ -46,7 +48,7 @@ object ItemGenerator : Generator(
             }
             if (item is ToolItem) {
                 itemData.addProperty("uses", item.material.durability)
-                itemData.addProperty("speed", item.material.miningSpeed)
+                itemData.addProperty("speed", TOOL_ITEM_GETTER.invoke(item.material) as Float)
                 itemData.addProperty("attack_damage_bonus", item.material.attackDamage)
                 itemData.addProperty("level", item.material.miningLevel)
                 itemData.addProperty("enchantment_value", item.material.enchantability)
@@ -166,6 +168,8 @@ object ItemGenerator : Generator(
 
     private val MOB_BUCKED_ITEM_CLASS = getClass("net.minecraft.world.item.MobBucketItem", "net.minecraft.world.item.BucketItem")
 
+    private val TOOL_ITEM_GETTER = getGetter(ToolMaterial::class.java, "getMiningSpeed", "getMiningSpeedMultiplier")!!
+
 
     private val IS_FIRE_RESISTANT_FIELD = getField(Item::class.java, "blocks")
 
@@ -179,7 +183,7 @@ object ItemGenerator : Generator(
     private val MOB_BUCKED_ITEM_TYPE_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "type")
     private val MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "emptySound")
     private val HOE_ITEM_TILLABLES_FIELD = HoeItem::class.java.getDeclaredField("TILLED_BLOCKS")
-    private val SHOVEL_ITEM_FLATTENABLES_FIELD = ShovelItem::class.java.getDeclaredField("PATH_BLOCKSTATES")
+    private val SHOVEL_ITEM_FLATTENABLES_FIELD = getField(ShovelItem::class.java, "PATH_STATES", "PATH_BLOCKSTATES")!!
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("type")
     private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = getField(ArmorItem::class.java, "knockbackResistance")
 

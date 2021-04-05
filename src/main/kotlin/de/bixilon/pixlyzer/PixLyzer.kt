@@ -77,14 +77,14 @@ object PixLyzer {
                 println("Skipping ${generator.name}: ${exception.message}")
                 continue
             }
-            if (generator.data.size() == 0) {
-                error("${generator.fileName} has 0 entries!")
+            if (generator.data.size() == 0 && !generator.allowEmpty) {
+                error("${generator.name} has 0 entries!")
             }
 
-            println("Saving to ${outputDirectory.absolutePath}/${generator.fileName}.json")
+            println("Saving to ${outputDirectory.absolutePath}/${generator.name}.json")
 
-            writeJson("${outputDirectory.absolutePath}/${generator.fileName}", generator.data)
-            all.add(generator.fileName, generator.data)
+            writeJson("${outputDirectory.absolutePath}/${generator.name}", generator.data)
+            all.add(generator.name, generator.data)
 
 
             println("Done generating ${generator.name} in ${System.currentTimeMillis() - startTime}ms, generated ${generator.entries} entries.")
