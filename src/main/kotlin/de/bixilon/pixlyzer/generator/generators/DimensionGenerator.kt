@@ -76,6 +76,21 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("ambient_light", it.getFloat(dimension))
             }
 
+            DIMENSION_BIOME_ZOOMER_FIELD?.get(dimension)?.let {
+                when (it::class.java.simpleName) {
+                    "VoronoiBiomeAccessType" -> {
+                        dimensionData.addProperty("supports_3d_biomes", true)
+                    }
+                    "HorizontalVoronoiBiomeAccessType" -> {
+                        dimensionData.addProperty("supports_3d_biomes", false)
+                    }
+                    else -> {
+                        TODO("Can not check if dimension $resourceLocation supports 3d biomes!")
+                    }
+                }
+            }
+
+
             data.add(resourceLocation.toString(), dimensionData)
         }
     }
@@ -93,7 +108,7 @@ object DimensionGenerator : Generator(
     private val BED_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "bedWorks")
     private val RESPAWN_ANCHOR_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "respawnAnchorWorks")
     private val HAS_RAIDS_FIELD = getField(DIMENSION_TYPE_CLASS, "hasRaids")
-    private val MIN_Y_FIELD = getField(DIMENSION_TYPE_CLASS, "minY")
+    private val MIN_Y_FIELD = getField(DIMENSION_TYPE_CLASS, "minimumY")
     private val HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "height")
     private val LOGICAL_HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "logicalHeight")
     private val INFINIBURN_FIELD = getField(DIMENSION_TYPE_CLASS, "infiniburn")
@@ -104,6 +119,8 @@ object DimensionGenerator : Generator(
     private val RESOURCE_KEY_CLASS = getClass("net.minecraft.resources.ResourceKey")
 
     private val RESOURCE_KEY_LOCATION_METHOD = RESOURCE_KEY_CLASS?.getDeclaredMethod("location")
+
+    private val DIMENSION_BIOME_ZOOMER_FIELD = getField(DimensionType::class.java, "biomeAccessType")
 
 
     private fun getDimensions(): MutableSet<Triple<Identifier, Int?, DimensionType>> {
@@ -150,5 +167,12 @@ object DimensionGenerator : Generator(
         }
 
         return types
+    }
+
+
+    override fun test() {
+        check(data["minecraft:overworld"].asJsonObject["has_sky_light"].asBoolean)
+        check(!data["minecraft:the_nether"].asJsonObject["has_sky_light"].asBoolean)
+        check(!data["minecraft:the_end"].asJsonObject["has_sky_light"].asBoolean)
     }
 }

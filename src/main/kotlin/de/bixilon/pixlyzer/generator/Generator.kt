@@ -13,4 +13,6 @@ abstract class Generator(
     val data = JsonObject()
 
     abstract fun generate()
+
+    open fun test() {}
 }

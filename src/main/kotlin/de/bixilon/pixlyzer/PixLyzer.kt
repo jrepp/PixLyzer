@@ -77,9 +77,15 @@ object PixLyzer {
                 println("Skipping ${generator.name}: ${exception.message}")
                 continue
             }
-            if (generator.data.size() == 0 && !generator.allowEmpty) {
-                error("${generator.name} has 0 entries!")
+            if (generator.data.size() == 0) {
+                if (generator.allowEmpty) {
+                    continue
+                } else {
+                    error("${generator.name} has 0 entries!")
+                }
             }
+            generator.test()
+            println("Tests succeeded for ${generator.name}")
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.name}.json")
 

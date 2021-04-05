@@ -9,8 +9,6 @@ import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.EyeOfEnderEntity
 import net.minecraft.entity.decoration.ItemFrameEntity
-import net.minecraft.entity.projectile.ArrowEntity
-import net.minecraft.entity.projectile.SpectralArrowEntity
 import net.minecraft.entity.projectile.thrown.*
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
@@ -42,7 +40,7 @@ object EntitySpawner {
             return entity
         }
 
-        // ToDo: This crashed in 21w13a?
+        // ToDo: This crashes in 21w13a?
         when (entityType) {
             EntityType.EGG -> return OBJENSIS.newInstance(EggEntity::class.java) as Entity
             EntityType.SNOWBALL -> return OBJENSIS.newInstance(SnowballEntity::class.java) as Entity
@@ -50,8 +48,6 @@ object EntitySpawner {
             EntityType.EYE_OF_ENDER -> return OBJENSIS.newInstance(EyeOfEnderEntity::class.java) as Entity
             EntityType.EXPERIENCE_BOTTLE -> return OBJENSIS.newInstance(ExperienceBottleEntity::class.java) as Entity
             EntityType.POTION -> return OBJENSIS.newInstance(PotionEntity::class.java) as Entity
-            EntityType.ARROW -> return OBJENSIS.newInstance(ArrowEntity::class.java) as Entity
-            EntityType.SPECTRAL_ARROW -> return OBJENSIS.newInstance(SpectralArrowEntity::class.java) as Entity
         }
 
         TODO("Entity type: $entityType")

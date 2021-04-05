@@ -139,4 +139,12 @@ object BiomeGenerator : Generator(
 
         return ret
     }
+
+
+    override fun test() {
+        data["minecraft:ocean"].asJsonObject
+        data["minecraft:taiga"].asJsonObject
+
+        check(data["minecraft:swamp"].asJsonObject["foliage_color_override"].asInt == 6975545)
+    }
 }
