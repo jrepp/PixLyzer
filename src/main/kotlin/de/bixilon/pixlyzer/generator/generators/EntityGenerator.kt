@@ -120,9 +120,9 @@ object EntityGenerator : Generator(
                 }
             }
             mergePlayerDate("RemotePlayer")
-            mergePlayerDate("AbstractClientPlayer")
-            mergePlayerDate("Player")
-            playerJson.addProperty("class", "Player")
+            mergePlayerDate("AbstractClientPlayerEntity")
+            mergePlayerDate("PlayerEntity")
+            playerJson.addProperty("class", "PlayerEntity")
         }
     }
 
