@@ -1,16 +1,17 @@
 import os
+import shutil
 import subprocess
 import urllib.request
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
 import ujson
 
 # ToDo: "19w35a", "19w34a", "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
-VERSIONS_DO_GENERATE = ["1.14.4-pre7", "1.14.4-pre6", "1.14.4-pre5", "1.14.4-pre4", "1.14.4-pre3", "1.14.4-pre2", "1.14.4-pre1", "1.14.3", "1.14.3", "1.14.3-pre4",
-                        "1.14.3-pre3", "1.14.3-pre2", "1.14.3-pre1", "1.14.2", "1.14.2 Pre-Release 4", "1.14.2 Pre-Release 3", "1.14.2 Pre-Release 2", "1.14.2 Pre-Release 1", "1.14.1",
-                        "1.14.1 Pre-Release 2", "1.14.1 Pre-Release 1", "1.14", "1.14 Pre-Release 5", "1.14 Pre-Release 4", "1.14 Pre-Release 3", "1.14 Pre-Release 2", "1.14 Pre-Release 1",
-                        "19w14b", "19w14a", "3D Shareware v1.34", "19w13b", "19w13a", "19w12b", "19w12a"]
+
+DOWNLOAD_UNTIL_VERSION = "19w12a"
+SKIP_VERSIONS = []
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
@@ -18,11 +19,16 @@ OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
 JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2//bin/java"
+TINY_REMAPPER_PATH = "/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/tiny-remapper-0.3.2-fat.jar"
 ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar"
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
+YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 
-COMPILE_VERSION = "19w35a"
+TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
+INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
+
+COMPILE_VERSION = "21w13a"
 
 failedVersionIds = []
 partlyFailedVersionIds = []
@@ -30,6 +36,8 @@ partlyFailedVersionIds = []
 print("Starting PixLyzer-yarn generator")
 print("Downloading version manifest")
 VERSION_MANIFEST = ujson.loads(urllib.request.urlopen(VERSION_MANIFEST_URL).read().decode("utf-8"))
+
+YARN_MANIFEST = ujson.loads(urllib.request.urlopen(YARN_MANIFEST_URL).read().decode("utf-8"))
 
 
 def searchVersion(versionId):
@@ -40,8 +48,15 @@ def searchVersion(versionId):
     raise Exception("Unknown version: %s" % versionId)
 
 
+startWithVersion = input("Enter version to start with: ")
+if startWithVersion == "":
+    startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
+    print("No version provided, starting with %s" % startWithVersion)
+searchVersion(startWithVersion)
+
+
 def runAndWait(command):
-    process = subprocess.Popen(command, cwd=r'../', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen(command, cwd=r'../', shell=True)
     exitCode = process.wait()
     if exitCode != 0:
         print(process.stdout.read().decode('utf-8'))
@@ -63,21 +78,82 @@ def getVersionJson(versionEntry):
     return ujson.load(open(path))
 
 
+def checkFile(filename, url, versionId):
+    if not os.path.isfile(filename):
+        print("Downloading %s for  %s" % (filename, versionId))
+        urllib.request.urlretrieve(url, filename + ".tmp")
+        os.rename(filename + ".tmp", filename)
+
+
 def checkServerJar(jarBasePath, version, versionJson):
     jarPath = jarBasePath + ".jar"
 
     if not os.path.isfile(jarPath):
         mojangJarPath = jarBasePath + "_server_mojang.jar"
-        if not os.path.isfile(mojangJarPath):
-            print("Downloading mojang server jar for %s" % (version["id"]))
-            urllib.request.urlretrieve(versionJson["downloads"]["server"]["url"], mojangJarPath + ".tmp")
-            os.rename(mojangJarPath + ".tmp", mojangJarPath)
+        checkFile(mojangJarPath, versionJson["downloads"]["server"]["url"], version["id"])
+
+
+def checkTinyMappings(path, url, version):
+    if os.path.isfile(path):
+        return
+    checkFile(path + ".jar", url, version)
+
+    with zipfile.ZipFile(path + ".jar") as zipFile:
+        with zipFile.open('mappings/mappings.tiny') as mappingsEntry, open(path, 'wb') as outFile:
+            shutil.copyfileobj(mappingsEntry, outFile)
+    os.remove(path + ".jar")
+
+
+def mapJar(inputFile, outputFile, mappings, mapFrom, mapTo):
+    runAndWait(
+        JAVA_PATH + " -jar " + TINY_REMAPPER_PATH +
+        " \"" + inputFile + "\"" +
+        " \"" + outputFile + "\"" +
+        " \"" + mappings + "\"" +
+        " \"" + mapFrom + "\"" +
+        " \"" + mapTo + "\"" +
+        " --renameinvalidlocals --rebuildsourcefilenames --resolvemissing --fixpackageaccess --checkpackageaccess"
+    )
+    print("Done")
 
 
 def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
     yarnJarPath = jarBasePath + "-named.jar"
     if not os.path.isfile(yarnJarPath):
-        raise Exception("Yarn jar does not exist for %s. You must generate it first!" % version["id"])
+        clientJarPath = jarBasePath + "_client.jar"
+
+        intermediaryMappedJarPath = jarBasePath + "_intermediary.jar"
+        if not os.path.isfile(intermediaryMappedJarPath):
+            checkFile(clientJarPath, versionJson["downloads"]["client"]["url"], version["id"])
+            intermediaryMappingsPath = jarBasePath + "_intermediary.tiny"
+            checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + "/intermediary-" + version["id"] + "-v2.jar", version["id"])
+
+            print("Mapping intermediary jar for %s" % (version["id"]))
+            mapJar(
+                inputFile=clientJarPath,
+                outputFile=intermediaryMappedJarPath,
+                mappings=intermediaryMappingsPath,
+                mapFrom="official",
+                mapTo="intermediary",
+            )
+            os.remove(clientJarPath)
+            os.remove(intermediaryMappingsPath)
+
+        yarnMappingsPath = jarBasePath + "_yarn.tiny"
+        buildName = version["id"] + "+build." + str(YARN_MANIFEST[version["id"]][-1])
+        checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
+
+        print("Mapping named jar for %s" % (version["id"]))
+        mapJar(
+            inputFile=intermediaryMappedJarPath,
+            outputFile=yarnJarPath,
+            mappings=yarnMappingsPath,
+            mapFrom="intermediary",
+            mapTo="named",
+        )
+
+        os.remove(intermediaryMappedJarPath)
+        os.remove(yarnMappingsPath)
 
 
 def checkJars(version, versionJson):
@@ -110,9 +186,22 @@ def compilePixLyzer():
 
 compilePixLyzer()
 
+startWorking = False
+
 for version in VERSION_MANIFEST["versions"]:
-    if version["id"] not in VERSIONS_DO_GENERATE:
+    if version["id"] == startWithVersion:
+        startWorking = True
+
+    if not startWorking:
         continue
+
+    if version["id"] in SKIP_VERSIONS:
+        print("Skipping %s" % version["id"])
+        continue
+
+    if version["id"] == DOWNLOAD_UNTIL_VERSION:
+        print("Breaking at %s" % version["id"])
+        break
 
     versionJson = getVersionJson(version)
 

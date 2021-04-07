@@ -27,6 +27,7 @@ I'd be happy. Just make a PR and ensure, it is working for most versions (And pl
     - Models
     - States
     - Explosion resistance
+    - Hardness
     - Sound effects
     - Tint colors (for redstone, etc)
     - Speed and Jump modifiers
