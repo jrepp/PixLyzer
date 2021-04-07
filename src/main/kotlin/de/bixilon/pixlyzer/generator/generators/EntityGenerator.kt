@@ -36,6 +36,7 @@ object EntityGenerator : Generator(
             ENTITY_TYPE_FIRE_IMMUNE_FIELD?.getBoolean(entityType)?.let {
                 entityData.addProperty("is_fire_immune", it)
             }
+
             CAN_SPAWN_FAR_AWAY_FROM_PLAYER_METHOD?.invoke(entityType)?.let {
                 entityData.addProperty("can_spawn_far_from_player", it as Boolean)
             }
@@ -161,6 +162,8 @@ object EntityGenerator : Generator(
     private fun correctClassName(className: String): String {
         return when (className) {
             "AgableMob" -> "AgeableMob"
+            "class_4985" -> "StriderEntity"
+            "class_4836" -> "PiglinEntity"
             else -> className
         }
     }
@@ -196,7 +199,7 @@ object EntityGenerator : Generator(
 
     private val ENTITY_TYPE_FIRE_IMMUNE_FIELD = getField(EntityType::class.java, "fireImmune")
 
-    private val ATTRIBUTE_CLASS = getClass("net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes", "net.minecraft.entity.attribute.EntityAttributes")!!
+    private val ATTRIBUTE_CLASS = getClass("net.minecraft.entity.attribute.Attributes", "net.minecraft.world.entity.ai.attributes.Attributes", "net.minecraft.world.entity.monster.SharedMonsterAttributes", "net.minecraft.entity.attribute.EntityAttributes")!!
 
     private val ATTRIBUTE_MAP: Map<String, EntityAttribute> = getAttributes()
 
@@ -258,7 +261,7 @@ object EntityGenerator : Generator(
                 ret[it.invoke(attribute) as String] = attribute
             } ?: let {
                 val registry = attributeRegistryField!!.get(null) as Registry<*>
-                val method = attributeRegistryField.type.getMethod("getKey", Object::class.java)
+                val method = attributeRegistryField.type.getMethod("getId", Object::class.java)
                 var key = method.invoke(registry, attribute)
                 if (key is Optional<*>) {
                     key = key.get()

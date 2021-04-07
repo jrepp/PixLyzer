@@ -7,9 +7,8 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
 import net.minecraft.client.network.OtherClientPlayerEntity
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
-import net.minecraft.entity.EyeOfEnderEntity
+import net.minecraft.entity.boss.WitherEntity
 import net.minecraft.entity.decoration.ItemFrameEntity
-import net.minecraft.entity.projectile.thrown.*
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
 import net.minecraft.world.border.WorldBorder
@@ -19,6 +18,12 @@ import java.util.*
 
 
 object EntitySpawner {
+    private val EGG_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownEggEntity", "net.minecraft.entity.projectile.thrown.EggEntity")!!
+    private val SNOWBAL_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.SnowballEntity", "net.minecraft.entity.projectile.thrown.SnowballEntity")!!
+    private val ENDER_PEARL_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownEnderpearlEntity", "net.minecraft.entity.projectile.thrown.EnderPearlEntity")!!
+    private val EYE_OF_ENDER_ENTITY_CLASS = getClass("net.minecraft.entity.EnderEyeEntity", "net.minecraft.entity.EyeOfEnderEntity", "net.minecraft.entity.projectile.thrown.EyeOfEnderEntity")!!
+    private val EXPERIENCE_BOTTLE_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownExperienceBottleEntity", "net.minecraft.entity.projectile.thrown.ExperienceBottleEntity")!!
+    private val POTION_ENTITY_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownPotionEntity", "net.minecraft.entity.projectile.thrown.PotionEntity")!!
 
     fun summonEntity(entityType: EntityType<*>): Entity {
         when (entityType) {
@@ -27,6 +32,7 @@ object EntitySpawner {
             EntityType.FISHING_BOBBER -> return OBJENSIS.newInstance(FISHING_HOOK_CLASS) as Entity
             EntityType.ITEM_FRAME -> return OBJENSIS.newInstance(ItemFrameEntity::class.java) as Entity
         }
+
 
         val entity = try {
             ENTITY_CREATE_METHOD?.invoke(FACTORY_FIELD.get(entityType), entityType, CLIENT_LEVEL) as Entity?
@@ -42,12 +48,13 @@ object EntitySpawner {
 
         // ToDo: This crashes in 21w13a?
         when (entityType) {
-            EntityType.EGG -> return OBJENSIS.newInstance(EggEntity::class.java) as Entity
-            EntityType.SNOWBALL -> return OBJENSIS.newInstance(SnowballEntity::class.java) as Entity
-            EntityType.ENDER_PEARL -> return OBJENSIS.newInstance(EnderPearlEntity::class.java) as Entity
-            EntityType.EYE_OF_ENDER -> return OBJENSIS.newInstance(EyeOfEnderEntity::class.java) as Entity
-            EntityType.EXPERIENCE_BOTTLE -> return OBJENSIS.newInstance(ExperienceBottleEntity::class.java) as Entity
-            EntityType.POTION -> return OBJENSIS.newInstance(PotionEntity::class.java) as Entity
+            EntityType.EGG -> return OBJENSIS.newInstance(EGG_ENTITY_CLASS) as Entity
+            EntityType.SNOWBALL -> return OBJENSIS.newInstance(SNOWBAL_ENTITY_CLASS) as Entity
+            EntityType.ENDER_PEARL -> return OBJENSIS.newInstance(ENDER_PEARL_ENTITY_CLASS) as Entity
+            EntityType.EYE_OF_ENDER -> return OBJENSIS.newInstance(EYE_OF_ENDER_ENTITY_CLASS) as Entity
+            EntityType.EXPERIENCE_BOTTLE -> return OBJENSIS.newInstance(EXPERIENCE_BOTTLE_ENTITY_CLASS) as Entity
+            EntityType.POTION -> return OBJENSIS.newInstance(POTION_ENTITY_ENTITY_CLASS) as Entity
+            EntityType.WITHER -> return OBJENSIS.newInstance(WitherEntity::class.java) as Entity
         }
 
         TODO("Entity type: $entityType")
@@ -55,7 +62,7 @@ object EntitySpawner {
 
 
     private val LIGHTNING_BOLT_CLASS = getClass("net.minecraft.entity.LightningEntity")!!
-    private val FISHING_HOOK_CLASS = getClass("net.minecraft.entity.projectile.FishingBobberEntity")!!
+    private val FISHING_HOOK_CLASS = getClass("net.minecraft.entity.FishingBobberEntity", "net.minecraft.entity.projectile.FishingBobberEntity")!!
 
     private val levelClass = getClass("net.minecraft.client.world.ClientWorld")
 

@@ -84,6 +84,7 @@
     "data": {
       "PROJECTILE_FLAGS": "ABSTRACT_ARROW_FLAGS",
       "PIERCE_LEVEL": "ABSTRACT_ARROW_PIERCE_LEVEL",
+      "OPTIONAL_UUID": "ABSTRACT_ARROW_OWNER_UUID",
       "field_7580": "ABSTRACT_ARROW_OWNER_UUID"
     }
   },
@@ -98,7 +99,8 @@
     "data": {
       "LOYALTY": "THROWN_TRIDENT_LOYALTY_LEVEL",
       "ENCHANTED": "THROWN_TRIDENT_FOIL",
-      "ID_FOIL": "THROWN_TRIDENT_FOIL"
+      "ID_FOIL": "THROWN_TRIDENT_FOIL",
+      "field_21514": "THROWN_TRIDENT_FOIL"
     }
   },
   "BoatEntity": {
@@ -317,6 +319,7 @@
       "COLLAR_COLOR": "WOLF_COLLAR_COLOR",
       "DATA_REMAINING_ANGER_TIME": "WOLF_ANGER_TIME",
       "ANGER_TIME": "WOLF_ANGER_TIME",
+      "field_25373": "WOLF_ANGER_TIME",
       "WOLF_HEALTH": "WOLF_HEALTH"
     }
   },
@@ -355,7 +358,8 @@
     "data": {
       "CARRIED_BLOCK": "ENDERMAN_CARRIED_BLOCK",
       "ANGRY": "ENDERMAN_IS_SCREAMING",
-      "PROVOKED": "ENDERMAN_IS_STARRING"
+      "PROVOKED": "ENDERMAN_IS_STARRING",
+      "field_20618": "ENDERMAN_IS_STARRING"
     }
   },
   "SpellcastingIllagerEntity": {
@@ -476,8 +480,10 @@
   },
   "BeeEntity": {
     "data": {
+      "multipleByteTracker": "BEE_FLAGS",
       "STATUS_TRACKER": "BEE_FLAGS",
-      "ANGER": "BEE_REMAINING_ANGER_TIME"
+      "ANGER": "BEE_REMAINING_ANGER_TIME",
+      "anger": "BEE_REMAINING_ANGER_TIME"
     }
   },
   "HoglinEntity": {
@@ -494,9 +500,15 @@
   "PiglinEntity": {
     "data": {
       "BABY": "PIGLIN_IS_BABY",
+      "field_22377": "PIGLIN_IS_BABY",
       "CHARGING": "PIGLIN_IS_CHARGING_CROSSBOW",
+      "field_22378": "PIGLIN_IS_CHARGING_CROSSBOW",
       "DANCING": "PIGLIN_IS_DANCING",
-      "IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION"
+      "dancing": "PIGLIN_IS_DANCING",
+      "field_25164": "PIGLIN_IS_DANCING",
+      "IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION",
+      "field_22419": "PIGLIN_IMMUNE_TO_ZOMBIFICATION",
+      "OLD_IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION"
     }
   },
   "ZoglinEntity": {
@@ -508,7 +520,10 @@
     "data": {
       "BOOST_TIME": "STRIDER_TIME_TO_BOOST",
       "COLD": "STRIDER_IS_SUFFOCATING",
-      "SADDLED": "STRIDER_HAS_SADDLE"
+      "SADDLED": "STRIDER_HAS_SADDLE",
+      "field_23245": "STRIDER_TIME_TO_BOOST",
+      "field_23246": "STRIDER_IS_SUFFOCATING",
+      "field_23247": "STRIDER_HAS_SADDLE"
     }
   },
   "AxolotlEntity": {
@@ -525,6 +540,7 @@
   },
   "SkeletonEntity": {
     "data": {
+      "field_28642": "SKELETON_STRAY_FREEZE_CONVERTING",
       "CONVERTING": "SKELETON_STRAY_FREEZE_CONVERTING"
     }
   }

@@ -13,7 +13,9 @@ object MaterialGenerator : Generator(
     override fun generate() {
         for ((resourceLocation, material) in MATERIALS) {
             val materialData = JsonObject()
-            materialData.addProperty("color", material.color.color)
+            val color = MATERIAL_GET_COLOR_METHOD.invoke(material)
+            val colorColor = color::class.java.getDeclaredField("color").getInt(color)
+            materialData.addProperty("color", colorColor)
             materialData.addProperty("push_reaction", material.pistonBehavior.name.toLowerCase())
             materialData.addProperty("blocks_motion", material.blocksMovement())
             materialData.addProperty("flammable", material.isBurnable)
@@ -26,6 +28,9 @@ object MaterialGenerator : Generator(
             data.add(resourceLocation.toString(), materialData)
         }
     }
+
+    private val MATERIAL_GET_COLOR_METHOD = Material::class.java.getDeclaredMethod("getColor")
+
 
     private fun getMaterials(): HashBiMap<Identifier, Material> {
         val materials: HashBiMap<Identifier, Material> = HashBiMap.create()

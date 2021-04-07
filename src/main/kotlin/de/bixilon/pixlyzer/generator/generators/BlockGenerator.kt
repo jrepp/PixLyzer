@@ -13,7 +13,6 @@ import net.minecraft.block.Blocks
 import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
-import net.minecraft.util.collection.IdList
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
 
@@ -134,8 +133,8 @@ object BlockGenerator : Generator(
             }
 
             val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
-                val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS) as IdList<Any>
-                blockColorProviderList.get(Registry.BLOCK.getRawId(block)) != null
+                val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS)
+                ID_LIST_GET_METHOD.invoke(blockColorProviderList, Registry.BLOCK.getRawId(block)) != null
             }
 
             val states = JsonObject()
@@ -367,6 +366,10 @@ object BlockGenerator : Generator(
         }
     }
 
+    private val ID_LIST_CLASS = getClass("net.minecraft.util.IdList", "net.minecraft.util.collection.IdList")!!
+
+    private val ID_LIST_GET_METHOD = ID_LIST_CLASS.getDeclaredMethod("get", Int::class.java)
+
     private val BLOCK_COLORS_PROVIDERS_ID_LIST = getField(BlockColors::class.java, "providers")
 
     private val TINT_PROPERTIES_METHOD = try {
@@ -446,7 +449,8 @@ object BlockGenerator : Generator(
         LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
     }
 
-    private val BLOCK_STATE_REGISTRY: IdList<BlockState> = Block.STATE_IDS
+    private val BLOCK_STATE_REGISTRY: Iterable<BlockState> = Block::class.java.getDeclaredField("STATE_IDS").get(null) as Iterable<BlockState>
+
 
     private val DEFAULT_BLOCK_COLORS = BlockColors.create()
 

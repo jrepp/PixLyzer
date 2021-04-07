@@ -3,8 +3,11 @@ package de.bixilon.pixlyzer
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generators
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.Util
+import net.minecraft.Bootstrap
 import net.minecraft.MinecraftVersion
+import net.minecraft.SharedConstants
 import net.minecraft.util.registry.Registry
 import java.io.File
 import java.io.FileInputStream
@@ -57,8 +60,13 @@ object PixLyzer {
         }
 
 
+
         println("Loading classes...")
         val classesLoadStartTime = System.currentTimeMillis()
+
+        initializeGameVersionMethod?.invoke(null)
+
+        Bootstrap.initialize()
 
         Util.forceClassInit(Registry::class.java)
 
@@ -157,4 +165,10 @@ object PixLyzer {
         minFileWriter.close()
     }
 
+
+    val initializeGameVersionMethod = try {
+        getClass(SharedConstants::class.java.simpleName)?.getDeclaredMethod("method_36208")
+    } catch (exception: Exception) {
+        null
+    }
 }

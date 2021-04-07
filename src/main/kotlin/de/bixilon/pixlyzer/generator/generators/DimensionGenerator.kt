@@ -116,9 +116,9 @@ object DimensionGenerator : Generator(
     private val AMBIENT_LIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "ambientLight")
 
 
-    private val RESOURCE_KEY_CLASS = getClass("net.minecraft.resources.ResourceKey")
+    private val RESOURCE_KEY_CLASS = getClass("net.minecraft.resources.ResourceKey", "net.minecraft.util.registry.RegistryKey")
 
-    private val RESOURCE_KEY_LOCATION_METHOD = RESOURCE_KEY_CLASS?.getDeclaredMethod("location")
+    private val RESOURCE_KEY_LOCATION_METHOD = getField(RESOURCE_KEY_CLASS, "value", "location")
 
     private val DIMENSION_BIOME_ZOOMER_FIELD = getField(DimensionType::class.java, "biomeAccessType")
 
@@ -126,18 +126,6 @@ object DimensionGenerator : Generator(
     private fun getDimensions(): MutableSet<Triple<Identifier, Int?, DimensionType>> {
         val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
-        val dimensionRegistry = getField(Registry::class.java, "DIMENSION")
-
-        dimensionRegistry?.get(null)?.let {
-            check(it is Registry<*>)
-            val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
-            val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
-            for (entry in it) {
-                check(entry is DimensionType)
-                types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
-
-            }
-        }
 
         if (types.isEmpty()) {
             for (field in DimensionType::class.java.declaredFields) {
@@ -149,23 +137,37 @@ object DimensionGenerator : Generator(
                 }
                 field.isAccessible = true
                 val resourceLocation = when (field.name) {
-                    "OVERWORLD", "OVERLORD" -> Identifier("overworld")
+                    "OVERWORLD", "OVERLORD", "field_25407" -> Identifier("overworld")
                     "OVERWORLD_CAVES" -> Identifier("overworld_caves")
-                    "THE_NETHER" -> Identifier("the_nether")
-                    "THE_END" -> Identifier("the_end")
+                    "THE_NETHER", "_NETHER" -> Identifier("the_nether")
+                    "THE_END", "_END" -> Identifier("the_end")
                     else -> TODO("Can not find dimension ${field.name}")
                 }
                 types.add(Triple(resourceLocation, null, field.get(null) as DimensionType))
             }
         }
         if (types.isEmpty()) {
-            val field = getField(DimensionType::class.java, "BUILTIN") ?: return types
+            val field = getField(DimensionType::class.java, "field_24759", "BUILTIN") ?: return types
 
-            for ((resourceLocation, dimension) in field.get(null) as Map<Any, DimensionType>) {
-                types.add(Triple(RESOURCE_KEY_LOCATION_METHOD!!.invoke(resourceLocation) as Identifier, null, dimension))
+            for ((resourceKey, dimension) in field.get(null) as Map<Any, DimensionType>) {
+                types.add(Triple(RESOURCE_KEY_LOCATION_METHOD!!.get(resourceKey) as Identifier, null, dimension))
             }
         }
 
+        if (types.isEmpty()) {
+            val dimensionRegistry = getField(Registry::class.java, "DIMENSION")
+
+            dimensionRegistry?.get(null)?.let {
+                check(it is Registry<*>)
+                val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
+                val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
+                for (entry in it) {
+                    check(entry is DimensionType)
+                    types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
+
+                }
+            }
+        }
         return types
     }
 

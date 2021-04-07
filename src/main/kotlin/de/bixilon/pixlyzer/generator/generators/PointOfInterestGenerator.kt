@@ -3,11 +3,11 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import de.bixilon.pixlyzer.util.ReflectionUtil
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.util.registry.Registry
-import net.minecraft.world.poi.PointOfInterestType
 import java.lang.reflect.Method
 
 object PointOfInterestGenerator : Generator(
@@ -18,16 +18,16 @@ object PointOfInterestGenerator : Generator(
             throw IllegalArgumentException("Not available in this version yet!")
         }
 
-        for (pointOfInterestType in Registry.POINT_OF_INTEREST_TYPE) {
-            val resourceIdentifier = Registry.POINT_OF_INTEREST_TYPE.getId(pointOfInterestType)
+        for (pointOfInterestType in POINT_OF_INTEREST_REGISTRY) {
+            val resourceIdentifier = POINT_OF_INTEREST_REGISTRY.getId(pointOfInterestType)!!
             val pointOfInterestData = JsonObject()
-            pointOfInterestData.addProperty("id", Registry.POINT_OF_INTEREST_TYPE.getRawId(pointOfInterestType))
-            pointOfInterestData.addProperty("ticket_count", pointOfInterestType.ticketCount)
+            pointOfInterestData.addProperty("id", POINT_OF_INTEREST_REGISTRY.getRawId(pointOfInterestType))
+            // ToDo: pointOfInterestData.addProperty("ticket_count", pointOfInterestType.ticketCount)
             SEARCH_DISTANCE_METHOD?.invoke(pointOfInterestType)?.let {
                 pointOfInterestData.addProperty("search_distance", it as Int)
             }
 
-            (POINT_OF_INTEREST_MATCHING_STATES_FIELD.get(pointOfInterestType) as Set<BlockState>).let {
+            (POINT_OF_INTEREST_MATCHING_STATES_FIELD?.get(pointOfInterestType) as Set<BlockState>?)?.let {
                 val states = JsonArray()
                 for (state in it) {
                     states.add(Block.getRawIdFromState(state))
@@ -39,22 +39,21 @@ object PointOfInterestGenerator : Generator(
         }
     }
 
-    val POINT_OF_INTEREST_REGISTRY = ReflectionUtil.getField(Registry::class.java, "POINT_OF_INTEREST_TYPE")?.get(null) as Registry<Any>?
 
-    private val POINT_OF_INTEREST_MATCHING_STATES_FIELD = PointOfInterestType::class.java.getDeclaredField("blockStates")
+    val POINT_OF_INTEREST_REGISTRY = getField(Registry::class.java, "POINT_OF_INTEREST_TYPE")?.get(null) as Registry<Any>?
 
-    private val SEARCH_DISTANCE_METHOD: Method?
+    val POINT_OF_INTEREST_CLASS = getClass("net.minecraft.world.poi.PointOfInterestType", "net.minecraft.village.PointOfInterestType")
 
-    init {
-        POINT_OF_INTEREST_MATCHING_STATES_FIELD.isAccessible = true
-        SEARCH_DISTANCE_METHOD = try {
-            PointOfInterestType::class.java.getDeclaredMethod("method_21648")
+    private val POINT_OF_INTEREST_MATCHING_STATES_FIELD = getField(POINT_OF_INTEREST_CLASS, "blockStates")
+
+    private val SEARCH_DISTANCE_METHOD: Method? = try {
+        POINT_OF_INTEREST_CLASS?.getDeclaredMethod("method_21648")
+    } catch (exception: Exception) {
+        try {
+            POINT_OF_INTEREST_CLASS?.getDeclaredMethod("getSearchDistance")
         } catch (exception: Exception) {
-            try {
-                PointOfInterestType::class.java.getDeclaredMethod("getSearchDistance")
-            } catch (exception: Exception) {
-                null
-            }
+            null
         }
     }
+
 }

@@ -3,7 +3,9 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.entity.effect.StatusEffectInstance
+import net.minecraft.potion.Potion
 import net.minecraft.util.registry.Registry
 
 object PotionGenerator : Generator(
@@ -16,7 +18,9 @@ object PotionGenerator : Generator(
 
             potionData.addProperty("id", Registry.POTION.getRawId(potion))
 
-            potionData.addProperty("name", potion.finishTranslationKey(""))
+            (POTION_NAME_FIELD.get(potion) as String?)?.let {
+                potionData.addProperty("name", it)
+            }
 
             val effects = JsonArray()
 
@@ -30,6 +34,8 @@ object PotionGenerator : Generator(
             data.add(resourceIdentifier.toString(), potionData)
         }
     }
+
+    val POTION_NAME_FIELD = getField(Potion::class.java, "baseName", "name")!!
 
 
     private fun StatusEffectInstance.serialize(): JsonObject {

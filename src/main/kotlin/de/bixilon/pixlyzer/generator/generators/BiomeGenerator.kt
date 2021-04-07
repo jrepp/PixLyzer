@@ -63,17 +63,31 @@ object BiomeGenerator : Generator(
                 (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
                     biomeData.addProperty("background_music", Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
                 }
-            } ?: let {
+            }
+
+            if (!biomeData.has("foliage_color_override")) {
                 // calculate color overrider
                 try {
-                    biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_OVERRIDE_METHOD!!.invoke(biome) as Int)
+                    biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_AT_METHOD_METHOD!!.invoke(biome, null) as Int)
                 } catch (exception: NullPointerException) {
+                    try {
+                        biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_METHOD!!.invoke(biome) as Int)
+                    } catch (exception: NullPointerException) {
+                    }
                 }
+            }
+            biomeData["foliage_color_override"]?.let {
+                if (it.asInt == 0) {
+                    biomeData.remove("foliage_color_override")
+                }
+            }
+            if (!biomeData.has("grass_color_modifier")) {
                 try {
-                    biomeData.addProperty("grass_color_modifier", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome) as Int)
+                    biomeData.addProperty("grass_color_modifier", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
                 } catch (exception: NullPointerException) {
                 }
-
+            }
+            if (!biomeData.has("sky_color")) {
                 BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
                     biomeData.addProperty("sky_color", it)
                 } ?: let {
@@ -85,8 +99,14 @@ object BiomeGenerator : Generator(
         }
     }
 
-    private val FOLIAGE_COLOR_OVERRIDE_METHOD = try {
+    private val FOLIAGE_COLOR_AT_METHOD_METHOD = try {
         Biome::class.java.getMethod("getFoliageColorAt", BlockPos::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+
+    private val FOLIAGE_COLOR_METHOD = try {
+        Biome::class.java.getMethod("getFoliageColor")
     } catch (exception: Exception) {
         null
     }
@@ -126,7 +146,7 @@ object BiomeGenerator : Generator(
     private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "skyColor")
 
 
-    private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sound.MusicSound"), "sound")
+    private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sound.MusicSound"), "sound", "event")
 
     private fun getBiomes(): Set<Triple<Identifier, Int, Biome>> {
         val biomes = getField(getClass("net.minecraft.util.registry.BuiltinRegistries", "net.minecraft.data.BuiltinRegistries", Registry::class.java.name)!!, "BIOME")!!.get(null) as Registry<Biome>
