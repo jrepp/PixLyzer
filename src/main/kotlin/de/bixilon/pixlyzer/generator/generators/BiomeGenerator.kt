@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import net.minecraft.sound.SoundEvent
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
@@ -91,6 +92,8 @@ object BiomeGenerator : Generator(
                 BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
                     biomeData.addProperty("sky_color", it)
                 } ?: let {
+                    SKY_COLOR_GETTER?.invoke(biome)
+                } ?: let {
                     biomeData.addProperty("sky_color", SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int)
                 }
             }
@@ -108,13 +111,18 @@ object BiomeGenerator : Generator(
     private val FOLIAGE_COLOR_METHOD = try {
         Biome::class.java.getMethod("getFoliageColor")
     } catch (exception: Exception) {
-        null
+        try {
+            Biome::class.java.getMethod("getFoliageColorAt")
+        } catch (exception: Exception) {
+            null
+        }
     }
     private val GRASS_COLOR_OVERRIDE_METHOD = try {
         Biome::class.java.getMethod("getGrassColorAt", BlockPos::class.java)
     } catch (exception: Exception) {
         null
     }
+    private val SKY_COLOR_GETTER = getGetter(Biome::class.java, "getSkyColor")
 
     private val SKY_COLOR_FUNCTION = try {
         Biome::class.java.getDeclaredMethod("getSkyColor", Float::class.java)
@@ -143,7 +151,7 @@ object BiomeGenerator : Generator(
     private val DOWNFALL_FIELD = getField(CLIMATE_SETTINGS_CLASS, "downfall")!!
 
 
-    private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "skyColor")
+    private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "field_21806", "skyColor")
 
 
     private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sound.MusicSound"), "sound", "event")
