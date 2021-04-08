@@ -4,10 +4,9 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
-import net.minecraft.MinecraftVersion
-import net.minecraft.SharedConstants
 import net.minecraft.util.registry.Registry
 import java.io.File
 import java.io.FileInputStream
@@ -36,8 +35,8 @@ object PixLyzer {
     fun main(args: Array<String>) {
         println("Starting PixLyzer")
 
-        if (args.size != 3) {
-            error("Usage: java -cp minecraft,pixlyzer de.bixilon.pixlyzer.PixLyzer <Output directory> <Hash directory> <Assets index>")
+        if (args.size != 4) {
+            error("Usage: java -cp minecraft,pixlyzer de.bixilon.pixlyzer.PixLyzer <Output directory> <Hash directory> <Assets index> <Version id>")
         }
 
         val outputDirectory = File(args[0])
@@ -45,6 +44,7 @@ object PixLyzer {
         val hashDirectory = File(args[1])
         hashDirectory.mkdirs()
         val assetsIndex = File(args[2])
+        val versionId = args[3]
 
 
         try {
@@ -145,8 +145,6 @@ object PixLyzer {
 
             val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
-            val versionId = MinecraftVersion.create().name // ToDo: Should be id, but in 1.14 there is a hash in the id???
-
             assetsIndexJson.addProperty(versionId, hash)
 
             writeJson(assetsIndex.absolutePath, assetsIndexJson)
@@ -166,9 +164,5 @@ object PixLyzer {
     }
 
 
-    val initializeGameVersionMethod = try {
-        getClass(SharedConstants::class.java.simpleName)?.getDeclaredMethod("method_36208")
-    } catch (exception: Exception) {
-        null
-    }
+    private val initializeGameVersionMethod = getGetter(getClass("net.minecraft.SharedConstants"), "method_36208")
 }
