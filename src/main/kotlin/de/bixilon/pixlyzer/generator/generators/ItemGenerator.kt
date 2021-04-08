@@ -171,7 +171,7 @@ object ItemGenerator : Generator(
     private val TOOL_ITEM_GETTER = getGetter(ToolMaterial::class.java, "getMiningSpeed", "getMiningSpeedMultiplier")!!
 
 
-    private val IS_FIRE_RESISTANT_FIELD = getField(Item::class.java, "blocks")
+    private val IS_FIRE_RESISTANT_FIELD = getField(Item::class.java, "fireproof")
 
     private val DIGGER_ITEM_BLOCKS_FIELD = MiningToolItem::class.java.getDeclaredField("effectiveBlocks")
     private val DIGGER_ITEM_SPEED_FIELD = MiningToolItem::class.java.getDeclaredField("miningSpeed")

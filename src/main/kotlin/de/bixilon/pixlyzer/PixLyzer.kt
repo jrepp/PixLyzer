@@ -142,13 +142,13 @@ object PixLyzer {
         } else {
             File(tempFileOutputPath).renameTo(outputFile)
             println("Generated and saved hash file to ${outputFile.absolutePath}")
-
-            val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
-
-            assetsIndexJson.addProperty(versionId, hash)
-
-            writeJson(assetsIndex.absolutePath, assetsIndexJson)
         }
+
+        val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
+
+        assetsIndexJson.addProperty(versionId, hash)
+
+        writeJson(assetsIndex.absolutePath, assetsIndexJson)
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")
     }

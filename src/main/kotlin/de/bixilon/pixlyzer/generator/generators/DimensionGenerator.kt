@@ -126,6 +126,23 @@ object DimensionGenerator : Generator(
     private fun getDimensions(): MutableSet<Triple<Identifier, Int?, DimensionType>> {
         val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
+        if (types.isEmpty()) {
+            val dimensionRegistry = getField(Registry::class.java, "DIMENSION", "DIMENSION_TYPE")
+
+            try {
+                dimensionRegistry?.get(null)?.let {
+                    check(it is Registry<*>)
+                    val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
+                    val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
+                    for (entry in it) {
+                        check(entry is DimensionType)
+                        types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
+
+                    }
+                }
+            } catch (exception: Exception) {
+            }
+        }
 
         if (types.isEmpty()) {
             for (field in DimensionType::class.java.declaredFields) {
@@ -154,20 +171,6 @@ object DimensionGenerator : Generator(
             }
         }
 
-        if (types.isEmpty()) {
-            val dimensionRegistry = getField(Registry::class.java, "DIMENSION")
-
-            dimensionRegistry?.get(null)?.let {
-                check(it is Registry<*>)
-                val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
-                val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
-                for (entry in it) {
-                    check(entry is DimensionType)
-                    types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
-
-                }
-            }
-        }
         return types
     }
 

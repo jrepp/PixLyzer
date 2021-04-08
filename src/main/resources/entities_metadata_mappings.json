@@ -490,7 +490,7 @@
   "HoglinEntity": {
     "data": {
       "IMMUNE_TO_ZOMBIFICATION": "HOGLIN_IMMUNE_TO_ZOMBIFICATION",
-      "BABY": "HOGLIN_IS_BABY"
+      "BABY": "AGEABLE_IS_BABY"
     }
   },
   "AbstractPiglinEntity": {

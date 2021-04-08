@@ -206,8 +206,14 @@ object BlockGenerator : Generator(
                 try {
                     if (hasColorProperties) {
                         val tintColor = DEFAULT_BLOCK_COLORS.getColor(state, null, null)
-                        if (tintColor != -1 && tintColor != 0) {
-                            stateData.addProperty("tint_color", tintColor)
+                        when (blockData["tint"]?.asString) {
+                            "minecraft:foliage_tint", "minecraft:lily_pad_tint", "minecraft:grass_tint" -> {
+                            }
+                            else -> {
+                                if (tintColor != -1 && tintColor != 0) {
+                                    stateData.addProperty("tint_color", tintColor)
+                                }
+                            }
                         }
                     }
                 } catch (exception: Exception) {
@@ -266,9 +272,7 @@ object BlockGenerator : Generator(
                 }
 
                 if (multipart.size() > 0 && !stateData.has("render")) {
-                    val multipartWrapper = JsonArray()
-                    multipartWrapper.add(multipart)
-                    stateData.add("render", multipartWrapper)
+                    stateData.add("render", multipart)
                 }
 
                 if (!block.hasDynamicBounds()) {
@@ -474,26 +478,6 @@ object BlockGenerator : Generator(
         }
 
         output.addProperty(name, input)
-    }
-
-
-    fun getType(input: String): Any {
-        try {
-            return Integer.parseInt(input)
-        } catch (exception: Exception) {
-        }
-
-        try {
-            when (input) {
-                "true" -> return true
-                "false" -> return false
-                else -> {
-                }
-            }
-        } catch (exception: Exception) {
-        }
-
-        return input
     }
 
     private fun addBlockModel(json: JsonElement) {
