@@ -272,7 +272,9 @@ object BlockGenerator : Generator(
                 }
 
                 if (multipart.size() > 0 && !stateData.has("render")) {
-                    stateData.add("render", multipart)
+                    val multipartWrapper = JsonArray()
+                    multipartWrapper.add(multipart)
+                    stateData.add("render", multipartWrapper)
                 }
 
                 if (!block.hasDynamicBounds()) {
