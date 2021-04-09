@@ -14,7 +14,12 @@ object FluidGenerator : Generator(
         for (fluid in Registry.FLUID) {
             val fluidData = JsonObject()
             val resourceIdentifier = Registry.FLUID.getId(fluid)
-            fluidData.addProperty("bucket", Registry.ITEM.getRawId(fluid.bucketItem))
+            Registry.ITEM.getRawId(fluid.bucketItem).let {
+                if (it == 0) {
+                    return@let
+                }
+                fluidData.addProperty("bucket", it)
+            }
 
             fluid.defaultState
 

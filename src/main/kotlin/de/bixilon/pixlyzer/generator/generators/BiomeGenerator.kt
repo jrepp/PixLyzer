@@ -70,10 +70,10 @@ object BiomeGenerator : Generator(
                 // calculate color overrider
                 try {
                     biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_AT_METHOD_METHOD!!.invoke(biome, null) as Int)
-                } catch (exception: NullPointerException) {
+                } catch (exception: Exception) {
                     try {
                         biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_METHOD!!.invoke(biome) as Int)
-                    } catch (exception: NullPointerException) {
+                    } catch (exception: Exception) {
                     }
                 }
             }
@@ -85,7 +85,7 @@ object BiomeGenerator : Generator(
             if (!biomeData.has("grass_color_modifier")) {
                 try {
                     biomeData.addProperty("grass_color_modifier", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
-                } catch (exception: NullPointerException) {
+                } catch (exception: Exception) {
                 }
             }
             if (!biomeData.has("sky_color")) {
