@@ -46,7 +46,7 @@ object EntitySpawner {
             return entity
         }
 
-        // ToDo: This crashes in 21w13a?
+        // ToDo: This crashes in 21w13a, is an issue in tiny remapper, should be fixed by now
         when (entityType) {
             EntityType.EGG -> return OBJENSIS.newInstance(EGG_ENTITY_CLASS) as Entity
             EntityType.SNOWBALL -> return OBJENSIS.newInstance(SNOWBAL_ENTITY_CLASS) as Entity
