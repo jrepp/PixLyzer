@@ -17,6 +17,7 @@ object Generators {
         PotionGenerator,
         MotiveGenerator,
         DimensionGenerator,
+        FluidGenerator,
         BlockGenerator,
         RarityGenerator,
         // ToDo: MobCategoryGenerator,
@@ -31,7 +32,6 @@ object Generators {
         SoundEventGenerator,
         BiomeCategoryGenerator,
         BiomePrecipitationsGenerator,
-        FluidGenerator,
 
         EnchantmentTargetsGenerator,
         CreativeInventoryTabGenerator,

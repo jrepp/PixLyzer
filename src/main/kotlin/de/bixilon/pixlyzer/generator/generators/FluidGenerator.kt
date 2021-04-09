@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import net.minecraft.fluid.EmptyFluid
 import net.minecraft.fluid.LavaFluid
 import net.minecraft.fluid.WaterFluid
 import net.minecraft.util.registry.Registry
@@ -17,12 +18,48 @@ object FluidGenerator : Generator(
 
             fluid.defaultState
 
-            if (fluid is LavaFluid) {
-                fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+            val render = JsonObject()
+
+            when (fluid) {
+                is LavaFluid -> {
+                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+                    when (fluid) {
+                        is LavaFluid.Flowing -> {
+                            render.addProperty("texture", "block/lava_flow")
+                        }
+                        is LavaFluid.Still -> {
+                            render.addProperty("texture", "block/lava_still")
+                        }
+                        else -> {
+                            TODO()
+                        }
+                    }
+                }
+                is WaterFluid -> {
+                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+                    when (fluid) {
+                        is WaterFluid.Flowing -> {
+                            render.addProperty("texture", "block/water_flow")
+                        }
+                        is WaterFluid.Still -> {
+                            render.addProperty("texture", "block/water_still")
+                        }
+                        else -> {
+                            TODO()
+                        }
+                    }
+                }
+                is EmptyFluid -> {
+                }
+                else -> {
+                    TODO("Unknown fluid: $fluid")
+                }
             }
-            if (fluid is WaterFluid) {
-                fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+
+            if (render.size() > 0) {
+                fluidData.add("render", render)
             }
+
             data.add(resourceIdentifier.toString(), fluidData)
         }
     }

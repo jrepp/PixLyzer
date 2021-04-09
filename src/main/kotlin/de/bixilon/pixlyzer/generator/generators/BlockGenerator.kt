@@ -12,6 +12,7 @@ import net.minecraft.block.BlockState
 import net.minecraft.block.Blocks
 import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
+import net.minecraft.fluid.FlowableFluid
 import net.minecraft.fluid.Fluid
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
@@ -66,7 +67,12 @@ object BlockGenerator : Generator(
 
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
-                    blockData.addProperty("fluid", Registry.FLUID.getRawId(it))
+                    if (it is FlowableFluid) {
+                        blockData.addProperty("still_fluid", Registry.FLUID.getRawId(it.still))
+                        blockData.addProperty("flow_fluid", Registry.FLUID.getRawId(it.flowing))
+                    } else {
+                        blockData.addProperty("fluid", Registry.FLUID.getRawId(it))
+                    }
                 }
             }
 
