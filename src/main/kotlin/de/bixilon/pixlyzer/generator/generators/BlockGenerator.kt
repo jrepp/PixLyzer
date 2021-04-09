@@ -67,7 +67,7 @@ object BlockGenerator : Generator(
 
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
-                    if (it::class.java == FLOWABLE_FLUID_CLASS) {
+                    if (FLOWABLE_FLUID_CLASS.isAssignableFrom(it::class.java)) {
                         blockData.addProperty("still_fluid", Registry.FLUID.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid))
                         blockData.addProperty("flow_fluid", Registry.FLUID.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid))
                     } else {
