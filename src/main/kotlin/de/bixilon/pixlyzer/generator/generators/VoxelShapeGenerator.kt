@@ -28,12 +28,12 @@ object VoxelShapeGenerator : Generator(
     }
 
 
-    private val VOXEL_SHAPE_FACES_FIELD = getField(VoxelShape::class.java, "shapeCache")!!
+    private val VOXEL_SHAPE_FACES_FIELD = getField(VoxelShape::class.java, "shapeCache")
 
 
     private fun VoxelShape.serialize(): JsonObject {
         val json = JsonObject()
-        val faces = VOXEL_SHAPE_FACES_FIELD.get(this) as Array<VoxelShape>?
+        val faces = VOXEL_SHAPE_FACES_FIELD?.get(this) as Array<VoxelShape>?
         if (faces != null) {
             check(faces.size == 6)
 

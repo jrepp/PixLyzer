@@ -82,9 +82,9 @@ object BiomeGenerator : Generator(
                     biomeData.remove("foliage_color_override")
                 }
             }
-            if (!biomeData.has("grass_color_modifier")) {
+            if (!biomeData.has("grass_color_override")) {
                 try {
-                    biomeData.addProperty("grass_color_modifier", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
+                    biomeData.addProperty("grass_color_override", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
                 } catch (exception: Exception) {
                 }
             }

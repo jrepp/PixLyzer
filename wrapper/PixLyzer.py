@@ -8,9 +8,9 @@ from pathlib import Path
 
 import ujson
 
-# ToDo: "19w35a", "19w34a", "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
+# ToDo: "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
 
-DOWNLOAD_UNTIL_VERSION = "19w12a"
+DOWNLOAD_UNTIL_VERSION = "18w43b"
 SKIP_VERSIONS = []
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
