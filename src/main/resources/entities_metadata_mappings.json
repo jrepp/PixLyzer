@@ -548,5 +548,20 @@
       "field_28642": "SKELETON_STRAY_FREEZE_CONVERTING",
       "CONVERTING": "SKELETON_STRAY_FREEZE_CONVERTING"
     }
+  },
+  "IllagerEntity": {
+    "data": {
+      "field_7206": "ILLAGER_FLAGS"
+    }
+  },
+  "AbstractSkeletonEntity": {
+    "data": {
+      "field_7222": "SKELETON_SWING_ARMS"
+    }
+  },
+  "GoatEntity": {
+    "data": {
+      "field_33486": "GOAT_IS_SCREAMING"
+    }
   }
 }
