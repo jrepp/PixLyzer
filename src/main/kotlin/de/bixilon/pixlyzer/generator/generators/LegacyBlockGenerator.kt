@@ -44,7 +44,9 @@ object LegacyBlockGenerator : Generator(
                     for ((propertyName, propertyValue) in state.properties) {
                         properties.addProperty(propertyName.name, propertyValue.toString().toLowerCase())
                     }
-                    stateJson.add("properties", properties)
+                    if (properties.size() > 0) {
+                        stateJson.add("properties", properties)
+                    }
 
                     stateJson.addProperty("luminance", state.lightValue)
 
@@ -52,7 +54,7 @@ object LegacyBlockGenerator : Generator(
 
 
                     try {
-                        stateJson.addProperty("render_state", ModelRegistry.getModelByBlockState(state))
+                        stateJson.addProperty("render_state_file_name", ModelRegistry.getModelByBlockState(state))
                     } catch (exception: IllegalStateException) {
                         exception.printStackTrace()
                     }

@@ -94,7 +94,7 @@ object EntityGenerator : Generator(
             entityClassMappings[entityClass] = resourceLocation
 
             if (resourceLocation.size > 1) {
-                entityData.addProperty("alternative_resource_locations", resourceLocation[1].toString())
+                entityData.addProperty("original_resource_locations", resourceLocation[1].toString())
             }
 
             data.add(resourceLocation[0].toString(), entityData)

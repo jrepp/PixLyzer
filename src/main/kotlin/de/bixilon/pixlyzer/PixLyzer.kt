@@ -3,8 +3,6 @@ package de.bixilon.pixlyzer
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generators
-import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
-import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.init.Bootstrap
 import java.io.File
@@ -79,7 +77,7 @@ object PixLyzer {
                 if (generator.allowEmpty) {
                     continue
                 } else {
-                    error("${generator.name} has 0 entries!")
+//                    error("${generator.name} has 0 entries!")
                 }
             }
             generator.test()
@@ -152,7 +150,4 @@ object PixLyzer {
         minFileWriter.write(GSON.toJson(data))
         minFileWriter.close()
     }
-
-
-    private val initializeGameVersionMethod = getGetter(getClass("net.minecraft.SharedConstants"), "createGameVersion", "method_36208")
 }
