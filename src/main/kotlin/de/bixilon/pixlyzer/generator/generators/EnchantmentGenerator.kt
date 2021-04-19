@@ -5,21 +5,20 @@ import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.enchantment.Enchantment
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.util.registry.Registry
+import net.minecraft.inventory.EntityEquipmentSlot
 import java.lang.reflect.Field
 
 object EnchantmentGenerator : Generator(
     "enchantments"
 ) {
     override fun generate() {
-        for (enchantment in Registry.ENCHANTMENT) {
-            val resourceIdentifier = Registry.ENCHANTMENT.getId(enchantment)
+        for (enchantment in Enchantment.REGISTRY) {
+            val resourceIdentifier = Enchantment.REGISTRY.getNameForObject(enchantment)
             val enchantmentData = JsonObject()
 
-            enchantmentData.addProperty("id", Registry.ENCHANTMENT.getRawId(enchantment))
+            enchantmentData.addProperty("id", Enchantment.REGISTRY.getIDForObject(enchantment))
 
-            enchantment.translationKey?.let {
+            enchantment.name.let {
                 enchantmentData.addProperty("translation_key", it)
             }
             enchantmentData.addProperty("rarity", (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal)
@@ -44,7 +43,7 @@ object EnchantmentGenerator : Generator(
         }
     }
 
-    private val ENCHANTMENT_SLOTS_FIELD: Field = Enchantment::class.java.getDeclaredField("slotTypes")
+    private val ENCHANTMENT_SLOTS_FIELD: Field = Enchantment::class.java.getDeclaredField("applicableEquipmentTypes")
     private val ENCHANTMENT_RARITY_FIELD: Field = getField(Enchantment::class.java, "rarity", "weight")!!
 
     private val ENCHANTMENT_MINIMUM_LEVEL_METHOD = try {
@@ -62,8 +61,8 @@ object EnchantmentGenerator : Generator(
         ENCHANTMENT_SLOTS_FIELD.isAccessible = true
     }
 
-    private fun Enchantment.getSlots(): Array<EquipmentSlot?> {
-        return ENCHANTMENT_SLOTS_FIELD.get(this) as Array<EquipmentSlot?>
+    private fun Enchantment.getSlots(): Array<EntityEquipmentSlot?> {
+        return ENCHANTMENT_SLOTS_FIELD.get(this) as Array<EntityEquipmentSlot?>
     }
 
 }

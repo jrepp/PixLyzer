@@ -2,7 +2,7 @@ package de.bixilon.pixlyzer.util
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import net.minecraft.client.MinecraftClient
+import net.minecraft.item.Item
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
@@ -40,7 +40,7 @@ object Util {
 
 
     fun readJsonMinecraftResource(path: String): JsonObject {
-        val inputStream = MinecraftClient::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
+        val inputStream = Item::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
         val reader = InputStreamReader(inputStream)
         val json: JsonObject = JsonParser().parse(reader).asJsonObject
         reader.close()

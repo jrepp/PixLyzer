@@ -17,7 +17,7 @@
         <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <minecraft.version>21w15a</minecraft.version>
+        <minecraft.version>1.12.2</minecraft.version>
     </properties>
 
     <repositories>
@@ -72,15 +72,21 @@
             <artifactId>client</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}-named.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_mcp/${minecraft.version}_client.jar</systemPath>
         </dependency>
-
         <dependency>
             <groupId>net.minecraft</groupId>
             <artifactId>server</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}_server_mojang.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_mcp/${minecraft.version}_server_mojang.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>net.minecraft</groupId>
+            <artifactId>launchwrapper</artifactId>
+            <version>1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_mcp/launchwrapper-1.12.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>org.objenesis</groupId>

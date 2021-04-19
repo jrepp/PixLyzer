@@ -2,62 +2,34 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import net.minecraft.fluid.EmptyFluid
-import net.minecraft.fluid.LavaFluid
-import net.minecraft.fluid.WaterFluid
-import net.minecraft.util.registry.Registry
-
+import net.minecraft.block.Block
+import net.minecraft.block.BlockLiquid
 object FluidGenerator : Generator(
     "fluids"
 ) {
+    val FLUIDS: MutableList<BlockLiquid> = mutableListOf()
     override fun generate() {
-        for (fluid in Registry.FLUID) {
+        for (fluid in FLUIDS) {
             val fluidData = JsonObject()
-            val resourceIdentifier = Registry.FLUID.getId(fluid)
+            val resourceLocation = Block.REGISTRY.getNameForObject(fluid)
 
-            fluidData.addProperty("id", Registry.FLUID.getRawId(fluid))
-
-            Registry.ITEM.getRawId(fluid.bucketItem).let {
-                if (it == 0) {
-                    return@let
-                }
-                fluidData.addProperty("bucket", it)
-            }
 
             fluid.defaultState
 
             val render = JsonObject()
 
-            when (fluid) {
-                is LavaFluid -> {
-                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
-                    when (fluid) {
-                        is LavaFluid.Flowing -> {
-                            render.addProperty("texture", "block/lava_flow")
-                        }
-                        is LavaFluid.Still -> {
-                            render.addProperty("texture", "block/lava_still")
-                        }
-                        else -> {
-                            TODO()
-                        }
-                    }
+            when (resourceLocation.namespace) {
+                "lava" -> {
+                    render.addProperty("texture", "block/lava_still")
                 }
-                is WaterFluid -> {
-                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
-                    when (fluid) {
-                        is WaterFluid.Flowing -> {
-                            render.addProperty("texture", "block/water_flow")
-                        }
-                        is WaterFluid.Still -> {
-                            render.addProperty("texture", "block/water_still")
-                        }
-                        else -> {
-                            TODO()
-                        }
-                    }
+                "flowing_lava" -> {
+                    render.addProperty("texture", "block/lava_flow")
                 }
-                is EmptyFluid -> {
+                "water" -> {
+                    render.addProperty("texture", "block/water_still")
+                }
+                "flowing_water" -> {
+                    render.addProperty("texture", "block/water_flow")
                 }
                 else -> {
                     TODO("Unknown fluid: $fluid")
@@ -68,7 +40,7 @@ object FluidGenerator : Generator(
                 fluidData.add("render", render)
             }
 
-            data.add(resourceIdentifier.toString(), fluidData)
+            data.add(resourceLocation.toString(), fluidData)
         }
     }
 

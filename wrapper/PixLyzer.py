@@ -1,17 +1,9 @@
 import os
-import shutil
 import subprocess
 import urllib.request
-import zipfile
 from datetime import datetime
-from pathlib import Path
 
 import ujson
-
-# ToDo: "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
-
-DOWNLOAD_UNTIL_VERSION = "18w43b"
-SKIP_VERSIONS = []
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
@@ -19,25 +11,14 @@ OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
 JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2/bin/java"
-TINY_REMAPPER_PATH = "/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/tiny-remapper-0.3.1-fat-player.jar"  # Get it from: https://files.player.to/tmp/tiny-remapper-0.3.1-fat-player.jar
-ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar"
+ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/data/1.12.2_mcp/launchwrapper-1.12.jar"
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
-YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 
-TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
-INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
-
-COMPILE_VERSION = "21w13a"
-
-failedVersionIds = []
-partlyFailedVersionIds = []
 
 print("Starting PixLyzer-yarn generator")
 print("Downloading version manifest")
 VERSION_MANIFEST = ujson.loads(urllib.request.urlopen(VERSION_MANIFEST_URL).read().decode("utf-8"))
-
-YARN_MANIFEST = ujson.loads(urllib.request.urlopen(YARN_MANIFEST_URL).read().decode("utf-8"))
 
 
 def searchVersion(versionId):
@@ -46,13 +27,6 @@ def searchVersion(versionId):
         if versionEntry["id"] == versionId:
             return versionEntry
     raise Exception("Unknown version: %s" % versionId)
-
-
-startWithVersion = input("Enter version to start with: ")
-if startWithVersion == "":
-    startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
-    print("No version provided, starting with %s" % startWithVersion)
-searchVersion(startWithVersion)
 
 
 def runAndWait(command):
@@ -64,121 +38,11 @@ def runAndWait(command):
     return exitCode
 
 
-def getVersionJson(versionEntry):
-    # check cache
-    global DATA_FOLDER
-    versionId = versionEntry["id"]
-    path = DATA_FOLDER + versionId + "_yarn/" + versionId + ".json"
-    if not os.path.isfile(path):
-        # download
-        print("Debug: Downloading %s.json" % versionEntry["id"])
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(versionEntry["url"], path)
-
-    return ujson.load(open(path))
-
-
-def checkFile(filename, url, versionId):
-    if not os.path.isfile(filename):
-        print("Downloading %s for  %s" % (filename, versionId))
-        urllib.request.urlretrieve(url, filename + ".tmp")
-        os.rename(filename + ".tmp", filename)
-
-
-def checkServerJar(jarBasePath, version, versionJson):
-    jarPath = jarBasePath + ".jar"
-
-    if not os.path.isfile(jarPath):
-        mojangJarPath = jarBasePath + "_server_mojang.jar"
-        checkFile(mojangJarPath, versionJson["downloads"]["server"]["url"], version["id"])
-
-
-def checkTinyMappings(path, url, version):
-    if os.path.isfile(path):
-        return
-    checkFile(path + ".jar", url, version)
-
-    with zipfile.ZipFile(path + ".jar") as zipFile:
-        with zipFile.open('mappings/mappings.tiny') as mappingsEntry, open(path, 'wb') as outFile:
-            shutil.copyfileobj(mappingsEntry, outFile)
-    os.remove(path + ".jar")
-
-
-def mapJar(inputFile, outputFile, mappings, mapFrom, mapTo):
-    runAndWait(
-        JAVA_PATH + " -jar " + TINY_REMAPPER_PATH +
-        " \"" + inputFile + "\"" +
-        " \"" + outputFile + "\"" +
-        " \"" + mappings + "\"" +
-        " \"" + mapFrom + "\"" +
-        " \"" + mapTo + "\"" +
-        " --renameinvalidlocals --rebuildsourcefilenames --resolvemissing --fixpackageaccess --checkpackageaccess"
-    )
-    print("Done")
-
-
-def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
-    yarnJarPath = jarBasePath + "-named.jar"
-    if not os.path.isfile(yarnJarPath):
-        clientJarPath = jarBasePath + "_client.jar"
-
-        intermediaryMappedJarPath = jarBasePath + "_intermediary.jar"
-        if not os.path.isfile(intermediaryMappedJarPath):
-            checkFile(clientJarPath, versionJson["downloads"]["client"]["url"], version["id"])
-            intermediaryMappingsPath = jarBasePath + "_intermediary.tiny"
-            checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + "/intermediary-" + version["id"] + "-v2.jar", version["id"])
-
-            print("Mapping intermediary jar for %s" % (version["id"]))
-            mapJar(
-                inputFile=clientJarPath,
-                outputFile=intermediaryMappedJarPath,
-                mappings=intermediaryMappingsPath,
-                mapFrom="official",
-                mapTo="intermediary",
-            )
-            os.remove(clientJarPath)
-            os.remove(intermediaryMappingsPath)
-
-        yarnMappingsPath = jarBasePath + "_yarn.tiny"
-        buildName = version["id"] + "+build." + str(YARN_MANIFEST[version["id"]][-1])
-        checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
-
-        print("Mapping named jar for %s" % (version["id"]))
-        mapJar(
-            inputFile=intermediaryMappedJarPath,
-            outputFile=yarnJarPath,
-            mappings=yarnMappingsPath,
-            mapFrom="intermediary",
-            mapTo="named",
-        )
-
-        os.remove(intermediaryMappedJarPath)
-        os.remove(yarnMappingsPath)
-
-
-def checkJars(version, versionJson):
-    global DATA_FOLDER
-    jarBasePath = DATA_FOLDER + version["id"] + "_yarn/" + version["id"]
-    checkDeobfuscatedClientJar(jarBasePath, version, versionJson)
-    checkServerJar(jarBasePath, version, versionJson)
-
-
-def replaceInFile(file, search, replace):
-    with open(file, "rt") as fin:
-        with open(file, "wt") as fout:
-            for line in fin:
-                fout.write(line.replace(search, replace))
 
 
 def compilePixLyzer():
     print("Compiling PixLyzer...")
-    compileVersion = {}
-    # TODO WTF
-    searched = searchVersion(COMPILE_VERSION)
-    for versionEntry in searched:
-        compileVersion[versionEntry] = searched[versionEntry]
 
-    checkJars(compileVersion, getVersionJson(compileVersion))
     if runAndWait('mvn clean verify') != 0:
         raise Exception("Can not compile PixLyzer")
     print("PixLyzer is now compiled")
@@ -189,31 +53,17 @@ compilePixLyzer()
 startWorking = False
 
 for version in VERSION_MANIFEST["versions"]:
-    if version["id"] == startWithVersion:
-        startWorking = True
-
-    if not startWorking:
+    if version["id"] != "1.12.2":
         continue
-
-    if version["id"] in SKIP_VERSIONS:
-        print("Skipping %s" % version["id"])
-        continue
-
-    if version["id"] == DOWNLOAD_UNTIL_VERSION:
-        print("Breaking at %s" % version["id"])
-        break
-
-    versionJson = getVersionJson(version)
-
-    checkJars(version, versionJson)
 
     versionStartTime = datetime.now()
     print("Generating data for %s" % version["id"])
     # execute
-    if runAndWait("%s -Xverify:none -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-named.jar", DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    if runAndWait("%s -Xverify:none -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_mcp/" + version["id"] + "_client.jar", DATA_FOLDER + version["id"] + "_mcp/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, "17w46a")) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 
     print("Done generating %s in %s" % (version["id"], (datetime.now() - versionStartTime)))
+    break
 
 print("Done with downloading and generating all data")

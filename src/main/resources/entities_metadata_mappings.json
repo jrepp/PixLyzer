@@ -6,23 +6,25 @@
       "BREATH": "ENTITY_AIR_SUPPLY",
       "CUSTOM_NAME": "ENTITY_CUSTOM_NAME",
       "NAME_VISIBLE": "ENTITY_CUSTOM_NAME_VISIBLE",
+      "CUSTOM_NAME_VISIBLE": "ENTITY_CUSTOM_NAME_VISIBLE",
       "SILENT": "ENTITY_SILENT",
       "NO_GRAVITY": "ENTITY_NO_GRAVITY",
       "POSE": "ENTITY_POSE",
       "FROZEN_TICKS": "ENTITY_TICKS_FROZEN"
     }
   },
+  "LivingBaseEntity": {
+    "data": {
+      "HAND_STATES": "PLAYER_SKIN_MAIN_HAND",
+      "HEALTH": "LIVING_ENTITY_HEALTH",
+      "POTION_EFFECTS": "LIVING_ENTITY_EFFECT_COLOR",
+      "HIDE_PARTICLES": "LIVING_ENTITY_EFFECT_AMBIENCE",
+      "ARROW_COUNT_IN_ENTITY": "LIVING_ENTITY_ARROW_COUNT"
+    }
+  },
   "LivingEntity": {
     "data": {
-      "LIVING_FLAGS": "LIVING_ENTITY_FLAGS",
-      "HEALTH": "LIVING_ENTITY_HEALTH",
-      "POTION_SWIRLS_COLOR": "LIVING_ENTITY_EFFECT_COLOR",
-      "POTION_SWIRLS_AMBIENT": "LIVING_ENTITY_EFFECT_AMBIENCE",
-      "STUCK_ARROWS": "LIVING_ENTITY_ARROW_COUNT",
-      "STUCK_ARROW_COUNT": "LIVING_ENTITY_ARROW_COUNT",
-      "STINGER_COUNT": "LIVING_ENTITY_ABSORPTION_HEARTS",
-      "field_20348": "LIVING_ENTITY_ABSORPTION_HEARTS",
-      "SLEEPING_POSITION": "LIVING_ENTITY_BED_POSITION"
+      "AI_FLAGS": "LIVING_ENTITY_FLAGS"
     }
   },
   "MobEntity": {
@@ -32,33 +34,43 @@
   },
   "ZombieEntity": {
     "data": {
-      "BABY": "ZOMBIE_IS_BABY",
+      "IS_CHILD": "ZOMBIE_IS_BABY",
       "ZOMBIE_TYPE": "ZOMBIE_SPECIAL_TYPE",
       "field_7427": "ZOMBIE_SPECIAL_TYPE",
-      "field_7431": "ZOMBIE_HANDS_HELD_UP",
-      "CONVERTING_IN_WATER": "ZOMBIE_DROWNING_CONVERSION"
+      "ARMS_RAISED": "ZOMBIE_HANDS_HELD_UP",
+      "CONVERTING_IN_WATER": "ZOMBIE_DROWNING_CONVERSION",
+      "VILLAGER_TYPE": "LEGACY_ZOMBIE_VILLAGER_TYPE"
     }
   },
   "AreaEffectCloudEntity": {
     "data": {
       "RADIUS": "AREA_EFFECT_CLOUD_RADIUS",
+      "IGNORE_RADIUS": "AREA_EFFECT_CLOUD_IGNORE_RADIUS",
       "COLOR": "AREA_EFFECT_CLOUD_COLOR",
       "WAITING": "AREA_EFFECT_CLOUD_WAITING",
-      "PARTICLE_ID": "AREA_EFFECT_CLOUD_PARTICLE"
+      "PARTICLE_ID": "AREA_EFFECT_CLOUD_PARTICLE",
+      "PARTICLE": "LEGACY_AREA_EFFECT_CLOUD_PARTICLE_ID",
+      "PARTICLE_PARAM_1": "LEGACY_AREA_EFFECT_CLOUD_PARTICLE_PARAMETER_1",
+      "PARTICLE_PARAM_2": "LEGACY_AREA_EFFECT_CLOUD_PARTICLE_PARAMETER_2"
     }
   },
   "ArmorStandEntity": {
     "data": {
-      "ARMOR_STAND_FLAGS": "ARMOR_STAND_FLAGS",
-      "TRACKER_HEAD_ROTATION": "ARMOR_STAND_HEAD_ROTATION",
-      "TRACKER_BODY_ROTATION": "ARMOR_STAND_BODY_ROTATION",
-      "TRACKER_LEFT_ARM_ROTATION": "ARMOR_STAND_LEFT_ARM_ROTATION",
-      "TRACKER_RIGHT_ARM_ROTATION": "ARMOR_STAND_RIGHT_ARM_ROTATION",
-      "TRACKER_LEFT_LEG_ROTATION": "ARMOR_STAND_LEFT_LAG_ROTATION",
-      "TRACKER_RIGHT_LEG_ROTATION": "ARMOR_STAND_RIGHT_LAG_ROTATION"
+      "STATUS": "ARMOR_STAND_FLAGS",
+      "HEAD_ROTATION": "ARMOR_STAND_HEAD_ROTATION",
+      "BODY_ROTATION": "ARMOR_STAND_BODY_ROTATION",
+      "LEFT_ARM_ROTATION": "ARMOR_STAND_LEFT_ARM_ROTATION",
+      "RIGHT_ARM_ROTATION": "ARMOR_STAND_RIGHT_ARM_ROTATION",
+      "LEFT_LEG_ROTATION": "ARMOR_STAND_LEFT_LAG_ROTATION",
+      "RIGHT_LEG_ROTATION": "ARMOR_STAND_RIGHT_LAG_ROTATION"
     }
   },
   "ArrowEntity": {
+    "data": {
+      "CRITICAL": "ABSTRACT_ARROW_FLAGS"
+    }
+  },
+  "TippedArrowEntity": {
     "data": {
       "COLOR": "ARROW_EFFECT_COLOR"
     }
@@ -75,7 +87,7 @@
   },
   "FallingBlockEntity": {
     "data": {
-      "BLOCK_POS": "FALLING_BLOCK_SPAWN_POSITION"
+      "ORIGIN": "FALLING_BLOCK_SPAWN_POSITION"
     }
   },
   "PersistentProjectileEntity": {
@@ -92,9 +104,9 @@
       "field_7580": "ABSTRACT_ARROW_OWNER_UUID"
     }
   },
-  "FishingBobberEntity": {
+  "FishHookEntity": {
     "data": {
-      "HOOK_ENTITY_ID": "FISHING_HOOK_HOOKED_ENTITY",
+      "DATA_HOOKED_ENTITY": "FISHING_HOOK_HOOKED_ENTITY",
       "DATA_BITING": "FISHING_HOOK_CATCHABLE",
       "CAUGHT_FISH": "FISHING_HOOK_CATCHABLE"
     }
@@ -109,13 +121,12 @@
   },
   "BoatEntity": {
     "data": {
-      "DAMAGE_WOBBLE_TICKS": "BOAT_HURT",
-      "DAMAGE_WOBBLE_SIDE": "BOAT_HURT_DIRECTION",
-      "DAMAGE_WOBBLE_STRENGTH": "BOAT_DAMAGE_TAKEN",
+      "TIME_SINCE_HIT": "BOAT_HURT",
+      "FORWARD_DIRECTION": "BOAT_HURT_DIRECTION",
+      "DAMAGE_TAKEN": "BOAT_DAMAGE_TAKEN",
       "BOAT_TYPE": "BOAT_MATERIAL",
-      "LEFT_PADDLE_MOVING": "BOAT_PADDLE_LEFT",
-      "RIGHT_PADDLE_MOVING": "BOAT_PADDLE_RIGHT",
-      "BUBBLE_WOBBLE_TICKS": "BOAT_BUBBLE_TIME"
+      "DATA_ID_PADDLE[0]": "BOAT_PADDLE_LEFT",
+      "DATA_ID_PADDLE[1]": "BOAT_PADDLE_RIGHT"
     }
   },
   "EnderCrystalEntity": {
@@ -124,98 +135,71 @@
       "SHOW_BOTTOM": "END_CRYSTAL_SHOW_BOTTOM"
     }
   },
-  "EndCrystalEntity": {
-    "data": {
-      "BEAM_TARGET": "END_CRYSTAL_BEAM_TARGET",
-      "SHOW_BOTTOM": "END_CRYSTAL_SHOW_BOTTOM"
-    }
-  },
   "WitherSkullEntity": {
     "data": {
-      "CHARGED": "WITHER_SKULL_DANGEROUS"
-    }
-  },
-  "FireworkEntity": {
-    "data": {
-      "ITEM": "FIREWORK_ROCKET_ENTITY_ITEM",
-      "SHOOTER_ENTITY_ID": "FIREWORK_ROCKET_ENTITY_ATTACHED_ENTITY",
-      "SHOT_AT_ANGLE": "FIREWORK_ROCKET_ENTITY_SHOT_AT_ANGLE"
+      "INVULNERABLE": "WITHER_SKULL_DANGEROUS"
     }
   },
   "FireworkRocketEntity": {
     "data": {
-      "ITEM": "FIREWORK_ROCKET_ENTITY_ITEM",
-      "SHOOTER_ENTITY_ID": "FIREWORK_ROCKET_ENTITY_ATTACHED_ENTITY",
-      "SHOT_AT_ANGLE": "FIREWORK_ROCKET_ENTITY_SHOT_AT_ANGLE"
+      "FIREWORK_ITEM": "FIREWORK_ROCKET_ENTITY_ITEM",
+      "BOOSTED_ENTITY_ID": "FIREWORK_ROCKET_ENTITY_ATTACHED_ENTITY"
     }
   },
   "ItemFrameEntity": {
     "data": {
-      "ITEM_STACK": "ITEM_FRAME_ITEM",
+      "ITEM": "ITEM_FRAME_ITEM",
       "ROTATION": "ITEM_FRAME_ROTATION"
     }
   },
   "ItemEntity": {
     "data": {
+      "ITEM": "ITEM_ITEM",
       "STACK": "ITEM_ITEM"
     }
   },
   "PlayerEntity": {
     "data": {
-      "ABSORPTION_AMOUNT": "PLAYER_ABSORPTION_HEARTS",
-      "SCORE": "PLAYER_SCORE",
-      "PLAYER_MODEL_PARTS": "PLAYER_SKIN_PARTS_FLAGS",
-      "PLAYER_MODEL_BIT_MASK": "PLAYER_SKIN_PARTS_FLAGS",
-      "MAIN_ARM": "PLAYER_SKIN_MAIN_HAND",
+      "ABSORPTION": "PLAYER_ABSORPTION_HEARTS",
+      "PLAYER_SCORE": "PLAYER_SCORE",
+      "PLAYER_MODEL_FLAG": "PLAYER_SKIN_PARTS_FLAGS",
+      "MAIN_HAND": "PLAYER_SKIN_MAIN_HAND",
       "LEFT_SHOULDER_ENTITY": "PLAYER_LEFT_SHOULDER_DATA",
       "RIGHT_SHOULDER_ENTITY": "PLAYER_RIGHT_SHOULDER_DATA"
     }
   },
   "BatEntity": {
     "data": {
-      "BAT_FLAGS": "BAT_FLAGS"
+      "HANGING": "BAT_FLAGS"
     }
   },
-  "PassiveEntity": {
+  "AgeableEntity": {
     "data": {
-      "CHILD": "AGEABLE_IS_BABY"
+      "BABY": "AGEABLE_IS_BABY"
     }
   },
-  "DolphinEntity": {
+  "AbstractChestHorseEntity": {
     "data": {
-      "TREASURE_POS": "DOLPHIN_TREASURE_POSITION",
-      "HAS_FISH": "DOLPHIN_HAS_FISH",
-      "MOISTNESS": "DOLPHIN_MOISTNESS_LEVEL"
+      "DATA_ID_CHEST": "ABSTRACT_CHESTED_HORSE_HAS_CHEST"
     }
   },
-  "FishEntity": {
+  "AbstractHorseEntity": {
     "data": {
-      "FROM_BUCKET": "ABSTRACT_FISH_FROM_BUCKET"
-    }
-  },
-  "AbstractDonkeyEntity": {
-    "data": {
-      "CHEST": "ABSTRACT_CHESTED_HORSE_HAS_CHEST"
-    }
-  },
-  "HorseBaseEntity": {
-    "data": {
-      "HORSE_FLAGS": "ABSTRACT_HORSE_FLAGS",
-      "OWNER_UUID": "ABSTRACT_HORSE_OWNER_UUID"
+      "STATUS": "ABSTRACT_HORSE_FLAGS",
+      "OWNER_UNIQUE_ID": "ABSTRACT_HORSE_OWNER_UUID"
     }
   },
   "HorseEntity": {
     "data": {
-      "VARIANT": "HORSE_VARIANT"
+      "HORSE_VARIANT": "HORSE_VARIANT",
+      "HORSE_ARMOR": "LEGACY_HORSE_ARMOR"
     }
   },
   "LlamaEntity": {
     "data": {
-      "ATTR_STRENGTH": "LLAMA_STRENGTH",
-      "STRENGTH": "LLAMA_STRENGTH",
-      "CARPET_COLOR": "LLAMA_CARPET_COLOR",
-      "ATTR_VARIANT": "LLAMA_VARIANT",
-      "VARIANT": "LLAMA_VARIANT"
+      "DATA_STRENGTH_ID": "LLAMA_STRENGTH",
+      "DATA_COLOR_ID": "LLAMA_CARPET_COLOR",
+      "DATA_VARIANT_ID": "LLAMA_VARIANT"
     }
   },
   "CatEntity": {
@@ -228,8 +212,8 @@
   },
   "TameableEntity": {
     "data": {
-      "TAMEABLE_FLAGS": "TAMABLE_ENTITY_FLAGS",
-      "OWNER_UUID": "TAMABLE_ENTITY_OWNER_UUID"
+      "TAMED": "TAMABLE_ENTITY_FLAGS",
+      "OWNER_UNIQUE_ID": "TAMABLE_ENTITY_OWNER_UUID"
     }
   },
   "FoxEntity": {
@@ -242,45 +226,28 @@
   },
   "IronGolemEntity": {
     "data": {
-      "IRON_GOLEM_FLAGS": "IRON_GOLEM_FLAGS"
-    }
-  },
-  "MooshroomEntity": {
-    "data": {
-      "TYPE": "MOOSHROOM_VARIANT"
+      "PLAYER_CREATED": "IRON_GOLEM_FLAGS"
     }
   },
   "OcelotEntity": {
     "data": {
-      "TRUSTING": "OCELOT_IS_TRUSTING"
-    }
-  },
-  "PandaEntity": {
-    "data": {
-      "ASK_FOR_BAMBOO_TICKS": "PANDA_UNHAPPY_TIMER",
-      "SNEEZE_PROGRESS": "PANDA_SNEEZE_TIMER",
-      "EATING_TICKS": "PANDA_EAT_TIMER",
-      "MAIN_GENE": "PANDA_MAIN_GENE",
-      "HIDDEN_GENE": "PANDA_HIDDEN_GAME",
-      "PANDA_FLAGS": "PANDA_FLAGS"
+      "OCELOT_VARIANT": "OCELOT_IS_TRUSTING"
     }
   },
   "ParrotEntity": {
     "data": {
-      "ATTR_VARIANT": "PARROT_VARIANT",
       "VARIANT": "PARROT_VARIANT"
     }
   },
   "PigEntity": {
     "data": {
       "SADDLED": "PIG_HAS_SADDLE",
-      "BOOST_TIME": "PIG_BOOST_TIME",
-      "field_6815": "PIG_BOOST_TIME"
+      "BOOST_TIME": "PIG_BOOST_TIME"
     }
   },
   "PolarBearEntity": {
     "data": {
-      "WARNING": "POLAR_BEAR_STANDING"
+      "IS_STANDING": "POLAR_BEAR_STANDING"
     }
   },
   "PufferfishEntity": {
@@ -295,66 +262,48 @@
   },
   "SheepEntity": {
     "data": {
-      "COLOR": "SHEEP_FLAGS"
+      "DYE_COLOR": "SHEEP_FLAGS"
     }
   },
-  "SnowGolemEntity": {
+  "SnowmanEntity": {
     "data": {
-      "SNOW_GOLEM_FLAGS": "SNOW_GOLEM_FLAGS"
-    }
-  },
-  "TropicalFishEntity": {
-    "data": {
-      "VARIANT": "TROPICAL_FISH_VARIANT"
-    }
-  },
-  "TurtleEntity": {
-    "data": {
-      "HOME_POS": "TURTLE_HOME_POSITION",
-      "HAS_EGG": "TURTLE_HAS_EGG",
-      "DIGGING_SAND": "TURTLE_IS_LAYING_EGG",
-      "TRAVEL_POS": "TURTLE_TRAVEL_POSITION",
-      "LAND_BOUND": "TURTLE_IS_GOING_HOME",
-      "ACTIVELY_TRAVELLING": "TURTLE_IS_TRAVELING"
+      "PUMPKIN_EQUIPPED": "SNOW_GOLEM_FLAGS"
     }
   },
   "WolfEntity": {
     "data": {
       "BEGGING": "WOLF_IS_BEGGING",
       "COLLAR_COLOR": "WOLF_COLLAR_COLOR",
-      "DATA_REMAINING_ANGER_TIME": "WOLF_ANGER_TIME",
-      "ANGER_TIME": "WOLF_ANGER_TIME",
-      "field_25373": "WOLF_ANGER_TIME",
-      "WOLF_HEALTH": "WOLF_HEALTH"
+      "DATA_HEALTH_ID": "WOLF_HEALTH"
     }
   },
-  "EnderDragonEntity": {
+  "DragonEntity": {
     "data": {
-      "PHASE_TYPE": "ENDER_DRAGON_PHASE"
+      "PHASE": "ENDER_DRAGON_PHASE"
     }
   },
   "WitherEntity": {
     "data": {
-      "TRACKED_ENTITY_ID_1": "WITHER_BOSS_CENTER_HEAD_TARGET_ENTITY_ID",
-      "TRACKED_ENTITY_ID_2": "WITHER_BOSS_LEFT_HEAD_TARGET_ENTITY_ID",
-      "TRACKED_ENTITY_ID_3": "WITHER_BOSS_RIGHT_HEAD_TARGET_ENTITY_ID",
-      "INVUL_TIMER": "WITHER_BOSS_INVULNERABLE_TIME"
+      "FIRST_HEAD_TARGET": "WITHER_BOSS_CENTER_HEAD_TARGET_ENTITY_ID",
+      "SECOND_HEAD_TARGET": "WITHER_BOSS_LEFT_HEAD_TARGET_ENTITY_ID",
+      "THIRD_HEAD_TARGET": "WITHER_BOSS_RIGHT_HEAD_TARGET_ENTITY_ID",
+      "INVULNERABILITY_TIME": "WITHER_BOSS_INVULNERABLE_TIME"
     }
   },
-  "TntEntity": {
+  "TNTPrimedEntity": {
     "data": {
       "FUSE": "PRIMED_TNT_FUSE_TIME"
     }
   },
   "BlazeEntity": {
     "data": {
-      "BLAZE_FLAGS": "BLAZE_FLAGS"
+      "ON_FIRE": "BLAZE_FLAGS"
     }
   },
   "CreeperEntity": {
     "data": {
-      "FUSE_SPEED": "CREEPER_STATE",
-      "CHARGED": "CREEPER_IS_CHARGED",
+      "STATE": "CREEPER_STATE",
+      "POWERED": "CREEPER_IS_CHARGED",
       "IGNITED": "CREEPER_IS_IGNITED",
       "field_19170": "3d_SHAREWARE_D20_BOOLEAN"
     }
@@ -362,42 +311,34 @@
   "EndermanEntity": {
     "data": {
       "CARRIED_BLOCK": "ENDERMAN_CARRIED_BLOCK",
-      "ANGRY": "ENDERMAN_IS_SCREAMING",
+      "SCREAMING": "ENDERMAN_IS_SCREAMING",
       "PROVOKED": "ENDERMAN_IS_STARRING",
       "field_20618": "ENDERMAN_IS_STARRING"
     }
   },
-  "SpellcastingIllagerEntity": {
+  "SpellcasterIllagerEntity": {
     "data": {
       "SPELL": "SPELLCASTER_ILLAGER_SPELL"
     }
   },
   "GhastEntity": {
     "data": {
-      "SHOOTING": "GHAST_IS_ATTACKING"
+      "ATTACKING": "GHAST_IS_ATTACKING"
     }
   },
   "GuardianEntity": {
     "data": {
       "SPIKES_RETRACTED": "GUARDIAN_IS_MOVING",
-      "BEAM_TARGET_ID": "GUARDIAN_TARGET_ENTITY_ID"
-    }
-  },
-  "PhantomEntity": {
-    "data": {
-      "SIZE": "PHANTOM_SIZE"
-    }
-  },
-  "PillagerEntity": {
-    "data": {
-      "CHARGING": "PILLAGER_IS_CHARGING_CROSSBOW"
+      "MOVING": "GUARDIAN_IS_MOVING",
+      "BEAM_TARGET_ID": "GUARDIAN_TARGET_ENTITY_ID",
+      "TARGET_ENTITY": "GUARDIAN_TARGET_ENTITY_ID"
     }
   },
   "ShulkerEntity": {
     "data": {
       "ATTACHED_FACE": "SHULKER_ATTACH_FACE",
-      "ATTACHED_BLOCK": "SHULKER_ATTACHMENT_POSITION",
-      "PEEK_AMOUNT": "SHULKER_PEEK",
+      "ATTACHED_BLOCK_POS": "SHULKER_ATTACHMENT_POSITION",
+      "PEEK_TICK": "SHULKER_PEEK",
       "COLOR": "SHULKER_COLOR"
     }
   },
@@ -408,7 +349,7 @@
   },
   "SpiderEntity": {
     "data": {
-      "SPIDER_FLAGS": "SPIDER_FLAGS"
+      "CLIMBING": "SPIDER_FLAGS"
     }
   },
   "VexEntity": {
@@ -418,150 +359,55 @@
   },
   "WitchEntity": {
     "data": {
-      "DRINKING": "WITCH_IS_DRINKING_POTION"
+      "IS_DRINKING": "WITCH_IS_DRINKING_POTION"
     }
   },
   "ZombieVillagerEntity": {
     "data": {
       "CONVERTING": "ZOMBIE_VILLAGER_IS_CONVERTING",
-      "VILLAGER_DATA": "ZOMBIE_VILLAGER_DATA"
-    }
-  },
-  "AbstractTraderEntity": {
-    "data": {
-      "HEAD_ROLLING_TIME_LEFT": "ABSTRACT_VILLAGER_UNHAPPY_TIMER"
-    }
-  },
-  "MerchantEntity": {
-    "data": {
-      "HEAD_ROLLING_TIME_LEFT": "ABSTRACT_VILLAGER_UNHAPPY_TIMER"
+      "PROFESSION": "LEGACY_VILLAGE_PROFESSION"
     }
   },
   "VillagerEntity": {
     "data": {
-      "VILLAGER_DATA": "VILLAGER_VILLAGER_DATA"
+      "PROFESSION": "LEGACY_VILLAGE_PROFESSION"
     }
   },
-  "EnderEyeEntity": {
+  "PotionEntity": {
     "data": {
-      "ITEM": "THROWN_EYE_OF_ENDER_ITEM"
+      "ITEM_STACK": "THROWN_POTION_ITEM",
+      "ITEM": "THROWN_POTION_ITEM"
     }
   },
-  "EyeOfEnderEntity": {
+  "MinecartEntity": {
     "data": {
-      "ITEM": "THROWN_EYE_OF_ENDER_ITEM"
+      "ROLLING_AMPLITUDE": "MINECART_HURT",
+      "ROLLING_DIRECTION": "MINECART_HURT_DIRECTION",
+      "DAMAGE": "MINECART_DAMAGE_TAKEN",
+      "DISPLAY_TILE": "MINECART_BLOCK_ID",
+      "DISPLAY_TILE_OFFSET": "MINECART_BLOCK_Y_OFFSET",
+      "SHOW_BLOCK": "MINECART_SHOW_BLOCK"
     }
   },
-  "ThrownPotionEntity": {
-    "data": {
-      "ITEM_STACK": "THROWN_POTION_ITEM"
-    }
-  },
-  "RaiderEntity": {
-    "data": {
-      "CELEBRATING": "RAIDER_IS_CELEBRATING"
-    }
-  },
-  "AbstractMinecartEntity": {
-    "data": {
-      "DAMAGE_WOBBLE_TICKS": "MINECART_HURT",
-      "DAMAGE_WOBBLE_SIDE": "MINECART_HURT_DIRECTION",
-      "DAMAGE_WOBBLE_STRENGTH": "MINECART_DAMAGE_TAKEN",
-      "CUSTOM_BLOCK_ID": "MINECART_BLOCK_ID",
-      "CUSTOM_BLOCK_OFFSET": "MINECART_BLOCK_Y_OFFSET",
-      "CUSTOM_BLOCK_PRESENT": "MINECART_SHOW_BLOCK"
-    }
-  },
-  "CommandBlockMinecartEntity": {
+  "MinecartCommandBlockEntity": {
     "data": {
       "COMMAND": "MINECART_COMMAND_BLOCK_COMMAND",
       "LAST_OUTPUT": "MINECART_COMMAND_BLOCK_LAST_OUTPUT"
     }
   },
-  "FurnaceMinecartEntity": {
+  "MinecartFurnaceEntity": {
     "data": {
-      "LIT": "MINECART_FURNACE_HAS_FUEL"
-    }
-  },
-  "BeeEntity": {
-    "data": {
-      "multipleByteTracker": "BEE_FLAGS",
-      "STATUS_TRACKER": "BEE_FLAGS",
-      "ANGER": "BEE_REMAINING_ANGER_TIME",
-      "anger": "BEE_REMAINING_ANGER_TIME"
-    }
-  },
-  "HoglinEntity": {
-    "data": {
-      "IMMUNE_TO_ZOMBIFICATION": "HOGLIN_IMMUNE_TO_ZOMBIFICATION",
-      "BABY": "AGEABLE_IS_BABY"
-    }
-  },
-  "AbstractPiglinEntity": {
-    "data": {
-      "IMMUNE_TO_ZOMBIFICATION": "ABSTRACT_PIGLIN_IMMUNE_TO_ZOMBIFICATION"
-    }
-  },
-  "PiglinEntity": {
-    "data": {
-      "BABY": "PIGLIN_IS_BABY",
-      "field_22377": "PIGLIN_IS_BABY",
-      "CHARGING": "PIGLIN_IS_CHARGING_CROSSBOW",
-      "field_22378": "PIGLIN_IS_CHARGING_CROSSBOW",
-      "DANCING": "PIGLIN_IS_DANCING",
-      "dancing": "PIGLIN_IS_DANCING",
-      "field_25164": "PIGLIN_IS_DANCING",
-      "IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION",
-      "field_22419": "PIGLIN_IMMUNE_TO_ZOMBIFICATION",
-      "OLD_IMMUNE_TO_ZOMBIFICATION": "PIGLIN_IMMUNE_TO_ZOMBIFICATION"
-    }
-  },
-  "ZoglinEntity": {
-    "data": {
-      "BABY": "ZOGLIN_IS_BABY"
-    }
-  },
-  "StriderEntity": {
-    "data": {
-      "BOOST_TIME": "STRIDER_TIME_TO_BOOST",
-      "COLD": "STRIDER_IS_SUFFOCATING",
-      "SADDLED": "STRIDER_HAS_SADDLE",
-      "field_23245": "STRIDER_TIME_TO_BOOST",
-      "field_23246": "STRIDER_IS_SUFFOCATING",
-      "field_23247": "STRIDER_HAS_SADDLE"
-    }
-  },
-  "AxolotlEntity": {
-    "data": {
-      "VARIANT": "AXOLOTL_VARIANT",
-      "PLAYING_DEAD": "AXOLOTL_PLAYING_DEAD",
-      "FROM_BUCKET": "AXOLOTL_FROM_BUCKET"
-    }
-  },
-  "GlowSquidEntity": {
-    "data": {
-      "DARK_TICKS_REMAINING": "GLOW_SQUID_DARK_TICKS_REMAINING"
-    }
-  },
-  "SkeletonEntity": {
-    "data": {
-      "field_28642": "SKELETON_STRAY_FREEZE_CONVERTING",
-      "CONVERTING": "SKELETON_STRAY_FREEZE_CONVERTING"
-    }
-  },
-  "IllagerEntity": {
-    "data": {
-      "field_7206": "ILLAGER_FLAGS"
+      "POWERED": "MINECART_FURNACE_HAS_FUEL"
     }
   },
   "AbstractSkeletonEntity": {
     "data": {
-      "field_7222": "SKELETON_SWING_ARMS"
+      "SWINGING_ARMS": "SKELETON_SWING_ARMS"
     }
   },
-  "GoatEntity": {
+  "AbstractIllagerEntity": {
     "data": {
-      "field_33486": "GOAT_IS_SCREAMING"
+      "AGGRESSIVE": "ABSTRACT_ILLAGER_FLAGS"
     }
   }
 }

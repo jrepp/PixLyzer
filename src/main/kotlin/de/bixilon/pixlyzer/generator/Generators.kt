@@ -1,43 +1,27 @@
 package de.bixilon.pixlyzer.generator
 
 import de.bixilon.pixlyzer.generator.generators.*
-import de.bixilon.pixlyzer.generator.generators.enums.BiomePrecipitationsGenerator
 import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
-import de.bixilon.pixlyzer.generator.generators.enums.EnchantmentTargetsGenerator
 
 
 object Generators {
     val GENERATORS: List<Generator> = mutableListOf(
+        CreativeInventoryTabGenerator,
         EntityGenerator,
+        MotiveGenerator,
+        VersionGenerator,
+        DimensionGenerator,
         BiomeGenerator,
         MaterialGenerator,
-        ItemGenerator,
-        MobEffectGenerator,
-        EnchantmentGenerator,
-        PotionGenerator,
-        MotiveGenerator,
-        DimensionGenerator,
-        FluidGenerator,
-        BlockGenerator,
-        RarityGenerator,
-        // ToDo: MobCategoryGenerator,
-        ParticleGenerator,
         BlockEntityGenerator,
-        StatisticsGenerator,
-        VersionGenerator,
-        VillagerTypeGenerator,
-        PointOfInterestGenerator,
-        VillagerProfessionGenerator,
-        // ToDo:    MenuTypeGenerator,
+        EnchantmentGenerator,
+        RarityGenerator,
+        LegacyBlockGenerator,
+        BlockGenerator,
+
+        PotionGenerator,
         SoundEventGenerator,
-        BiomeCategoryGenerator,
-        BiomePrecipitationsGenerator,
-
-        EnchantmentTargetsGenerator,
-        CreativeInventoryTabGenerator,
-
-
-        VoxelShapeGenerator,
         ModelsGenerator,
+        FluidGenerator,
     )
 }

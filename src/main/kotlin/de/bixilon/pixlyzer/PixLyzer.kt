@@ -6,8 +6,7 @@ import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
-import net.minecraft.Bootstrap
-import net.minecraft.util.registry.Registry
+import net.minecraft.init.Bootstrap
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -21,6 +20,7 @@ object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
     val ENTITY_META_DATA_MAPPING = Util.readJsonResource("entities_metadata_mappings.json")
+    val IDENTIFIER_FIXES = Util.readJsonResource("identifier_fixes.json")
 
 
     private val GSON = GsonBuilder()
@@ -48,27 +48,17 @@ object PixLyzer {
 
 
         try {
-            Class.forName("net.minecraft.DetectedVersion")
-            throw  IllegalStateException("This branch only works with yarn mappings, not with mojangs!")
-        } catch (exception: ClassNotFoundException) {
-        }
-
-        try {
-            Class.forName("net.minecraft.MinecraftVersion")
+            Class.forName("net.minecraft.init.Bootstrap")
         } catch (exception: ClassNotFoundException) {
             throw IllegalStateException("Can not find minecraft in the classpath. Please add it to the classpath and restart PixLyzer", exception)
         }
 
 
-
         println("Loading classes...")
         val classesLoadStartTime = System.currentTimeMillis()
 
-        initializeGameVersionMethod?.invoke(null)
+        Bootstrap.register()
 
-        Bootstrap.initialize()
-
-        Util.forceClassInit(Registry::class.java)
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 

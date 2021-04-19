@@ -2,25 +2,25 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
-import de.bixilon.pixlyzer.util.ReflectionUtil.getField
-import net.minecraft.entity.decoration.painting.PaintingMotive
-import net.minecraft.util.registry.Registry
+import net.minecraft.entity.item.EntityPainting
 
 object MotiveGenerator : Generator(
     "motives"
 ) {
     override fun generate() {
-        for (motive in MOTIVE_REGISTRY) {
-            val resourceIdentifier = MOTIVE_REGISTRY.getId(motive)
+        for (motive in EntityPainting.EnumArt.values()) {
             val motiveData = JsonObject()
-            motiveData.addProperty("id", MOTIVE_REGISTRY.getRawId(motive))
 
-            motiveData.addProperty("width", motive.width)
-            motiveData.addProperty("height", motive.height)
+            motiveData.addProperty("name", motive.name.toLowerCase())
 
-            data.add(resourceIdentifier.toString(), motiveData)
+
+            motiveData.addProperty("width", motive.sizeX)
+            motiveData.addProperty("height", motive.sizeY)
+
+            motiveData.addProperty("offset_x", motive.offsetX)
+            motiveData.addProperty("offset_y", motive.offsetY)
+
+            data.add(motive.title, motiveData)
         }
     }
-
-    val MOTIVE_REGISTRY = getField(Registry::class.java, "PAINTING_MOTIVE", "MOTIVE")!!.get(null) as Registry<PaintingMotive>
 }
