@@ -6,7 +6,7 @@ import de.bixilon.pixlyzer.util.Util
 object BlockGenerator : Generator(
     "blocks"
 ) {
-    val FLATTENING_DATA_FIXER = Util.readJsonFile("fixer.json.min")
+    val FLATTENING_DATA_FIXER = Util.readJsonResource("block_data_fixer.min.json")
 
     override fun generate() {
 
