@@ -187,13 +187,13 @@ object BlockGenerator : Generator(
     private fun addBlockModel(json: JsonElement) {
         when (json) {
             is JsonObject -> {
-                json.addProperty("model", "block/" + json["model"].asString)
+                json.addProperty("model", "minecraft:block/" + json["model"].asString)
                 ModelsGenerator.MODELS_TO_GENERATE.add(json["model"].asString)
             }
             is JsonArray -> {
                 for (element in json) {
                     check(element is JsonObject)
-                    element.addProperty("model", "block/" + element["model"].asString)
+                    element.addProperty("model", "minecraft:block/" + element["model"].asString)
                     ModelsGenerator.MODELS_TO_GENERATE.add(element["model"].asString)
                 }
             }
