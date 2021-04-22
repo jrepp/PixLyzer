@@ -487,6 +487,7 @@
     "data": {
       "multipleByteTracker": "BEE_FLAGS",
       "STATUS_TRACKER": "BEE_FLAGS",
+      "BEE_FLAGS": "BEE_FLAGS",
       "ANGER": "BEE_REMAINING_ANGER_TIME",
       "anger": "BEE_REMAINING_ANGER_TIME"
     }
@@ -561,7 +562,8 @@
   },
   "GoatEntity": {
     "data": {
-      "field_33486": "GOAT_IS_SCREAMING"
+      "field_33486": "GOAT_IS_SCREAMING",
+      "SCREAMING": "GOAT_IS_SCREAMING"
     }
   }
 }
