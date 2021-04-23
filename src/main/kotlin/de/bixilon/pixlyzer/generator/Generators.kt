@@ -12,7 +12,7 @@ object Generators {
         BiomeGenerator,
         MaterialGenerator,
         ItemGenerator,
-        MobEffectGenerator,
+        StatusEffectGenerator,
         EnchantmentGenerator,
         PotionGenerator,
         MotiveGenerator,

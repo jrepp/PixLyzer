@@ -10,8 +10,8 @@ import net.minecraft.entity.effect.StatusEffectType
 import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
 
-object MobEffectGenerator : Generator(
-    "mob_effects"
+object StatusEffectGenerator : Generator(
+    "status_effects"
 ) {
     override fun generate() {
         for (mobEffect in STATUS_EFFECT_REGISTRY) {
@@ -38,7 +38,7 @@ object MobEffectGenerator : Generator(
             }
 
             if (modifiers.size() > 0) {
-                mobEffectData.add("modifiers", modifiers)
+                mobEffectData.add("attributes", modifiers)
             }
 
             data.add(resourceIdentifier.toString(), mobEffectData)

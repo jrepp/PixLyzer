@@ -42,7 +42,7 @@ object PotionGenerator : Generator(
         val mobEffect = JsonObject()
 
         effectType?.let {
-            mobEffect.addProperty("effect", MobEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString())
+            mobEffect.addProperty("effect", StatusEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString())
         }
 
         mobEffect.addProperty("duration", duration)
