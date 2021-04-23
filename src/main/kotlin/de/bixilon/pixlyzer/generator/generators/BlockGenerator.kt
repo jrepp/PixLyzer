@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks
 import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
+import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
 
@@ -34,6 +35,7 @@ object BlockGenerator : Generator(
             blockSet.add(state)
         }
 
+        val waterCauldronBlock = Registry.BLOCK.get(Identifier("minecraft:water_cauldron")) as Block?
 
         for (block in Registry.BLOCK) {
             val resourceIdentifier = Registry.BLOCK.getId(block)
@@ -160,7 +162,7 @@ object BlockGenerator : Generator(
                 Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE -> {
                     blockData.addProperty("tint", "minecraft:foliage_tint")
                 }
-                Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON -> {
+                Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON, waterCauldronBlock -> {
                     blockData.addProperty("tint", "minecraft:water_tint")
                 }
                 Blocks.SUGAR_CANE -> {
