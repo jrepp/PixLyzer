@@ -72,7 +72,7 @@
             <artifactId>client</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}-named.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}-exhibitionism.jar</systemPath>
         </dependency>
 
         <dependency>

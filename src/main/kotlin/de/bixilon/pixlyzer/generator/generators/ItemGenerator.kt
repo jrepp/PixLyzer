@@ -117,7 +117,7 @@ object ItemGenerator : Generator(
             }
             if (item is HorseArmorItem) {
                 itemData.addProperty("horse_protection", item.bonus)
-                itemData.addProperty("horse_texture", item.entityTexture.path)
+                itemData.addProperty("horse_texture", item.entityTexture.toString())
             }
             if (item is ShovelItem) {
                 val flattenables = JsonArray()
@@ -198,6 +198,4 @@ object ItemGenerator : Generator(
         SHOVEL_ITEM_FLATTENABLES_FIELD.isAccessible = true
         SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.isAccessible = true
     }
-
-
 }

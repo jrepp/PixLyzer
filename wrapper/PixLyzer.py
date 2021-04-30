@@ -21,7 +21,7 @@ DATA_FOLDER = os.path.abspath("data/data/") + "/"
 if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
-JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2/bin/java"
+JAVA_PATH = "java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://files.player.to/tmp/tiny-remapper-0.3.1-fat-player.jar"
 TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-player.jar"
 
@@ -128,42 +128,52 @@ def mapJar(inputFile, outputFile, mappings, mapFrom, mapTo):
 
 
 def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
-    yarnJarPath = jarBasePath + "-named.jar"
-    if not os.path.isfile(yarnJarPath):
-        clientJarPath = jarBasePath + "_client.jar"
+    exhibitionismJarPath = jarBasePath + "-exhibitionism.jar"
+    if not os.path.isfile(exhibitionismJarPath):
+        yarnJarPath = jarBasePath + "-named.jar"
+        if not os.path.isfile(yarnJarPath):
+            clientJarPath = jarBasePath + "_client.jar"
 
-        intermediaryMappedJarPath = jarBasePath + "_intermediary.jar"
-        if not os.path.isfile(intermediaryMappedJarPath):
-            checkFile(clientJarPath, versionJson["downloads"]["client"]["url"], version["id"])
-            intermediaryMappingsPath = jarBasePath + "_intermediary.tiny"
-            checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + "/intermediary-" + version["id"] + "-v2.jar", version["id"])
+            intermediaryMappedJarPath = jarBasePath + "_intermediary.jar"
+            if not os.path.isfile(intermediaryMappedJarPath):
+                checkFile(clientJarPath, versionJson["downloads"]["client"]["url"], version["id"])
+                intermediaryMappingsPath = jarBasePath + "_intermediary.tiny"
+                checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + "/intermediary-" + version["id"] + "-v2.jar", version["id"])
 
-            print("Mapping intermediary jar for %s" % (version["id"]))
+                print("Mapping intermediary jar for %s" % (version["id"]))
+                mapJar(
+                    inputFile=clientJarPath,
+                    outputFile=intermediaryMappedJarPath,
+                    mappings=intermediaryMappingsPath,
+                    mapFrom="official",
+                    mapTo="intermediary",
+                )
+                os.remove(clientJarPath)
+                os.remove(intermediaryMappingsPath)
+
+            yarnMappingsPath = jarBasePath + "_yarn.tiny"
+            buildName = version["id"] + "+build." + str(YARN_MANIFEST[version["id"]][-1])
+            checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
+
+            print("Mapping named jar for %s" % (version["id"]))
             mapJar(
-                inputFile=clientJarPath,
-                outputFile=intermediaryMappedJarPath,
-                mappings=intermediaryMappingsPath,
-                mapFrom="official",
-                mapTo="intermediary",
+                inputFile=intermediaryMappedJarPath,
+                outputFile=yarnJarPath,
+                mappings=yarnMappingsPath,
+                mapFrom="intermediary",
+                mapTo="named",
             )
-            os.remove(clientJarPath)
-            os.remove(intermediaryMappingsPath)
 
-        yarnMappingsPath = jarBasePath + "_yarn.tiny"
-        buildName = version["id"] + "+build." + str(YARN_MANIFEST[version["id"]][-1])
-        checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
+            os.remove(intermediaryMappedJarPath)
+            os.remove(yarnMappingsPath)
 
-        print("Mapping named jar for %s" % (version["id"]))
-        mapJar(
-            inputFile=intermediaryMappedJarPath,
-            outputFile=yarnJarPath,
-            mappings=yarnMappingsPath,
-            mapFrom="intermediary",
-            mapTo="named",
-        )
+        if not os.path.isfile(jarBasePath + "-exhibitionism.jar"):
+            if not os.path.isfile("exhibitionism.jar"):
+                raise Exception("Can not find exhibitionism.jar!")
 
-        os.remove(intermediaryMappedJarPath)
-        os.remove(yarnMappingsPath)
+            runAndWait("java -cp \"./wrapper/exhibitionism.jar\" kr.heartpattern.exhibitionism.AppKt --input %s --output %s --parallel 10000" % (yarnJarPath, exhibitionismJarPath + ".tmp"))
+            os.rename(exhibitionismJarPath + ".tmp", exhibitionismJarPath)
+            os.remove(yarnJarPath)
 
 
 def checkJars(version, versionJson):
@@ -226,7 +236,7 @@ for version in VERSION_MANIFEST["versions"]:
     versionStartTime = datetime.now()
     print("Generating data for %s" % version["id"])
     # execute
-    if runAndWait("%s -Xverify:none -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-named.jar", DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    if runAndWait("%s -Xverify:none -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-exhibitionism.jar", DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 
