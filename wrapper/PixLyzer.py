@@ -18,6 +18,9 @@ ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
+if not os.path.isdir(DATA_FOLDER):
+    os.mkdir(DATA_FOLDER)
+
 JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2/bin/java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://files.player.to/tmp/tiny-remapper-0.3.1-fat-player.jar"
 TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-player.jar"
