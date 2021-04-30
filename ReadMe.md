@@ -81,4 +81,5 @@ I'd be happy. Just make a PR and ensure, it is working for most versions (And pl
 - [yarn](https://github.com/FabricMC/yarn)
 - [objenesis](https://github.com/easymock/objenesis)
 - [Kotlin](https://kotlinlang.org/)
+- [Exhibitionism](https://github.com/HeartPattern/Exhibitionism)
 - [ujson](https://pypi.org/project/ujson/)
