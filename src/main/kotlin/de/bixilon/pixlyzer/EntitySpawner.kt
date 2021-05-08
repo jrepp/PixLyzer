@@ -5,6 +5,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
 import net.minecraft.client.network.OtherClientPlayerEntity
+import net.minecraft.client.world.ClientWorld
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.boss.WitherEntity
@@ -12,6 +13,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
 import net.minecraft.world.border.WorldBorder
+import net.minecraft.world.dimension.DimensionType
 import org.objenesis.Objenesis
 import org.objenesis.ObjenesisStd
 import java.util.*
@@ -82,7 +84,7 @@ object EntitySpawner {
 
     var OBJENSIS: Objenesis = ObjenesisStd()
 
-    private val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as World
+    val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as ClientWorld
 
 
     init {
@@ -90,9 +92,21 @@ object EntitySpawner {
         setFinalField(getField(World::class.java, "border")!!, CLIENT_LEVEL, WorldBorder())
         setFinalField(getField(World::class.java, "properties")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.LevelProperties")))
         setFinalField(getField(levelClass, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
-        getClass("net.minecraft.world.dimension.OverworldDimension")?.let {
-            setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, OBJENSIS.newInstance(it))
+        getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
+            val dimension = OBJENSIS.newInstance(it) as DimensionType
+            getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
+            setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
         }
+        // OBJENSIS.newInstance(ClientChunkManager::class.java).let {
+        //     it.chunks = OBJENSIS.newInstance(ClientChunkManager.ClientChunkMap::class.java)
+        //     it.emptyChunk = EmptyChunk(CLIENT_LEVEL, ChunkPos(0, 0))
+        //     it.chunks.radius = -1
+        //     it.chunks.chunks = AtomicReferenceArray(1)
+        //     it.chunks.diameter = 1
+        //     it.chunks.centerChunkX = 0
+        //     it.chunks.centerChunkZ = 0
+        //     setFinalField(getField(levelClass, "chunkManager")!!, CLIENT_LEVEL, it)
+        // }
     }
 
 }

@@ -3,25 +3,26 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
-import net.minecraft.block.Block
-import net.minecraft.block.BlockState
-import net.minecraft.block.Blocks
-import net.minecraft.block.FluidBlock
+import net.minecraft.block.*
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
 import net.minecraft.util.Identifier
+import net.minecraft.util.math.BlockPos
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
+import java.util.*
 
 object BlockGenerator : Generator(
     "blocks"
 ) {
-    val VOXEL_SHAPES: MutableMap<String, Pair<Int, VoxelShape>> = mutableMapOf()
+    val VOXEL_SHAPES: MutableMap<JsonElement, Int> = mutableMapOf()
 
     override fun generate() {
         val stateMap: MutableMap<Block, MutableSet<BlockState>> = mutableMapOf()
@@ -79,6 +80,10 @@ object BlockGenerator : Generator(
             }
 
 
+            if (block.offsetType != AbstractBlock.OffsetType.NONE) {
+                blockData.addProperty("offset_type", block.offsetType.name.lowercase(Locale.getDefault()))
+            }
+
             val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
 
             val multipartVariants: MutableMap<MutableMap<String, MutableSet<String>>, MutableList<JsonElement>> = mutableMapOf()
@@ -97,7 +102,7 @@ object BlockGenerator : Generator(
                             for (value in propertyValues) {
                                 valueSet.add(value)
                             }
-                            singlePropertyMap[property.toLowerCase()] = valueSet
+                            singlePropertyMap[property.lowercase(Locale.getDefault())] = valueSet
                         }
                         properties.add(singlePropertyMap)
                     }
@@ -116,7 +121,7 @@ object BlockGenerator : Generator(
                     }
                     addBlockModel(condition["apply"])
                     for (propertyMap in properties) {
-                        multipartVariants.getOrPut(propertyMap, { mutableListOf() }).add(condition["apply"])
+                        multipartVariants.getOrPut(propertyMap) { mutableListOf() }.add(condition["apply"])
                     }
                 }
             }
@@ -134,7 +139,7 @@ object BlockGenerator : Generator(
                     val propertiesOut: MutableMap<String, String> = mutableMapOf()
                     for (split in properties.split(",")) {
                         val splitProperty = split.split("=")
-                        propertiesOut[splitProperty[0].toLowerCase()] = splitProperty[1].toLowerCase()
+                        propertiesOut[splitProperty[0].lowercase(Locale.getDefault())] = splitProperty[1].lowercase(Locale.getDefault())
                     }
                     renderVariants[propertiesOut] = variant
                 }
@@ -146,7 +151,6 @@ object BlockGenerator : Generator(
             }
 
             val states = JsonObject()
-
 
             // tints
             when (block) {
@@ -198,15 +202,15 @@ object BlockGenerator : Generator(
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData.addProperty("requires_correct_tool_for_drop", it.getBoolean(state))
                 }
-
-                if (!state.isOpaque) {
-                    stateData.addProperty("is_opaque", state.isOpaque)
-                }
                 try {
                     stateData.addProperty("hardness", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
                 } catch (exception: IllegalArgumentException) {
                 }
 
+
+                if (!state.isOpaque) {
+                    stateData.addProperty("is_opaque", state.isOpaque)
+                }
 
                 stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.material].toString())
 
@@ -230,8 +234,8 @@ object BlockGenerator : Generator(
                 val propertyData = JsonObject()
 
                 for ((property, stateProperty) in state.entries) {
-                    val propertyValue = (PROPERTY_NAME_METHOD.invoke(property) as String).toLowerCase()
-                    val propertyName = stateProperty.toString().toLowerCase()
+                    val propertyValue = (PROPERTY_NAME_METHOD.invoke(property) as String).lowercase(Locale.getDefault())
+                    val propertyName = stateProperty.toString().lowercase(Locale.getDefault())
                     addJsonWithType(propertyName, propertyData, propertyValue)
                 }
 
@@ -287,10 +291,34 @@ object BlockGenerator : Generator(
                     stateData.add("render", multipartWrapper)
                 }
 
+
+                state.initShapeCache()
+
+                val positionOffset = state.getModelOffset(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION)
+
+                fun VoxelShape.fix(): VoxelShape {
+                    return offset(-positionOffset.x, -positionOffset.y, -positionOffset.z)
+                }
+
+                fun VoxelShape.add(name: String): VoxelShape {
+                    if (isEmpty) {
+                        return this
+                    }
+                    stateData.addProperty(name, this.fix().createId())
+                    return this
+                }
+
+                state.getCollisionShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("collision_shape")
+                state.getOutlineShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("outline_shape")
+                // ToDo state.getSidesShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("sides_shape")
+                state.getRaycastShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("raycast_shape")
+
+
                 if (!block.hasDynamicBounds()) {
                     // cache
                     // ToDo: Still need this data on dynamic shapes :(
-                    state.initShapeCache()
+
+                    // val occlusionShape = state.getOcc(EntitySpawner.CLIENT_LEVEL, null )
 
                     val cache = BLOCK_STATE_CACHE_FIELD.get(state)
 
@@ -332,7 +360,7 @@ object BlockGenerator : Generator(
                     (CACHE_OCCLUSION_SHAPES_FIELD.get(cache) as Array<VoxelShape>?)?.let {
                         val occlusionJson = JsonArray()
                         for (voxelShape in it) {
-                            occlusionJson.add(getOrAddVoxelShape(voxelShape))
+                            occlusionJson.add(voxelShape.createId())
                         }
                         val firstFace = occlusionJson[0].asInt
                         var allTheSame = true
@@ -345,16 +373,9 @@ object BlockGenerator : Generator(
                         if (allTheSame) {
                             stateData.addProperty("occlusion_shapes", firstFace)
                         } else {
-                            stateData.add("occlusion_shapes", occlusionJson)
+                            stateData.add("occlusion_shape", occlusionJson)
                         }
 
-                    }
-
-                    (CACHE_COLLISION_SHAPES_FIELD?.get(cache) as VoxelShape?)?.let {
-                        if (it.isEmpty) {
-                            return@let
-                        }
-                        stateData.addProperty("collision_shapes", getOrAddVoxelShape(it))
                     }
                     (IS_FACE_STURDY?.get(cache) as BooleanArray?)?.let {
                         if (allTheSame(it)) {
@@ -382,6 +403,8 @@ object BlockGenerator : Generator(
         }
     }
 
+    private val EMPTY_BLOCK_POSITION = BlockPos(0, 0, 0)
+
     private val ID_LIST_CLASS = getClass("net.minecraft.util.IdList", "net.minecraft.util.collection.IdList")!!
 
     private val ID_LIST_GET_METHOD = ID_LIST_CLASS.getDeclaredMethod("get", Int::class.java)
@@ -399,16 +422,8 @@ object BlockGenerator : Generator(
 
     private val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
 
-    private fun getOrAddVoxelShape(voxelShape: VoxelShape): Int {
-        val string = voxelShape.toString()
-        VOXEL_SHAPES[string]?.let {
-            return it.first
-        }
-
-        val pair = Pair(VOXEL_SHAPES.size, voxelShape)
-
-        VOXEL_SHAPES[string] = pair
-        return pair.first
+    private fun VoxelShape.createId(): Int {
+        return VOXEL_SHAPES.getOrPut(this.serialize()) { VOXEL_SHAPES.size }
     }
 
     private fun allTheSame(array: BooleanArray): Boolean {

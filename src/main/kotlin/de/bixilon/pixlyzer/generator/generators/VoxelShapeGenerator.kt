@@ -1,6 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
@@ -10,78 +11,42 @@ import net.minecraft.util.shape.VoxelShape
 object VoxelShapeGenerator : Generator(
     "shapes"
 ) {
-    private val AABBS: MutableList<Box> = mutableListOf()
+    private val AABBS: MutableMap<Box, Int> = mutableMapOf()
 
     override fun generate() {
         val shapes = JsonArray()
-        for ((_, shape) in BlockGenerator.VOXEL_SHAPES) {
-            shapes.add(shape.second.serialize())
+        val shapeList: MutableList<JsonElement> = mutableListOf()
+
+        for ((voxelShape, id) in BlockGenerator.VOXEL_SHAPES) {
+            shapeList.add(id, voxelShape)
+        }
+        for (voxelShape in shapeList) {
+            shapes.add(voxelShape)
         }
         data.add("shapes", shapes)
 
 
         val aabbs = JsonArray()
-        for (aabb in AABBS) {
+        val aabbList: MutableList<Box> = mutableListOf()
+        for ((aabb, index) in AABBS) {
+            aabbList.add(index, aabb)
+        }
+        for (aabb in aabbList) {
             aabbs.add(aabb.serialize())
         }
         data.add("aabbs", aabbs)
     }
 
 
-    private val VOXEL_SHAPE_FACES_FIELD = getField(VoxelShape::class.java, "shapeCache")
-
-
-    private fun VoxelShape.serialize(): JsonObject {
-        val json = JsonObject()
-        val faces = VOXEL_SHAPE_FACES_FIELD?.get(this) as Array<VoxelShape>?
-        if (faces != null) {
-            check(faces.size == 6)
-
-            val facesArray = JsonArray()
-            for (face in faces) {
-                if (face === this) {
-                    facesArray.add(JsonObject())
-                    continue
-                }
-                facesArray.add(face.serialize())
-            }
-
-            val firstFace = faces[0]
-            var allTheSame = true
-            for (face in faces) {
-                if (face == firstFace) {
-                    allTheSame = false
-                    break
-                }
-            }
-            if (allTheSame) {
-                // remove all faces, except first one
-                for (i in 1 until facesArray.size()) {
-                    facesArray.remove(i)
-                }
-            }
-            var allEmpty = true
-            for (faceJson in facesArray) {
-                if (faceJson.asJsonObject.size() > 0) {
-                    allEmpty = false
-                }
-            }
-            if (allEmpty) {
-                json.add("faces", JsonArray())
-            } else {
-                json.add("faces", facesArray)
-            }
+    fun VoxelShape.serialize(): JsonElement {
+        val json = JsonArray()
+        forEachBox { x1, y1, z1, x2, y2, z2 ->
+            val aabb = Box(x1, y1, z1, x2, y2, z2)
+            val index = AABBS.getOrPut(aabb) { AABBS.size }
+            json.add(index)
         }
-        if (!isEmpty) {
-            val bounds = boundingBox
-            val boundsIndex = if (AABBS.contains(bounds)) {
-                AABBS.indexOf(bounds)
-            } else {
-                val index = AABBS.size
-                AABBS.add(bounds)
-                index
-            }
-            json.addProperty("shape", boundsIndex)
+        if (json.size() == 1) {
+            return json[0]
         }
         return json
     }
