@@ -93,7 +93,7 @@ object EntitySpawner {
         setFinalField(getField(World::class.java, "properties")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.LevelProperties")))
         setFinalField(getField(levelClass, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
         getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
-            val dimension = OBJENSIS.newInstance(it) as DimensionType
+            val dimension = OBJENSIS.newInstance(it)
             getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
             setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
         }

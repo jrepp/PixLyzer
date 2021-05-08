@@ -24,7 +24,7 @@ object PotionGenerator : Generator(
 
             val effects = JsonArray()
 
-            for (effect in potion.effects) {
+            for (effect in potion.getEffects()) {
                 effects.add(effect.serialize())
             }
             if (effects.size() > 0) {
@@ -41,7 +41,7 @@ object PotionGenerator : Generator(
     private fun StatusEffectInstance.serialize(): JsonObject {
         val mobEffect = JsonObject()
 
-        effectType?.let {
+        effectType.let {
             mobEffect.addProperty("effect", StatusEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString())
         }
 

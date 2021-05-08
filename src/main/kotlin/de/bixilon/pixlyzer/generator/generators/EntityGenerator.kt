@@ -6,6 +6,7 @@ import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
@@ -28,7 +29,7 @@ object EntityGenerator : Generator(
             val resourceIdentifier = Registry.ENTITY_TYPE.getId(entityType)
             val entityData = JsonObject()
             entityData.addProperty("id", Registry.ENTITY_TYPE.getRawId(entityType))
-            entityType.translationKey?.let {
+            entityType.translationKey.let {
                 entityData.addProperty("translation_key", it)
             }
             entityData.addProperty("serializable", entityType.isSaveable)
@@ -41,7 +42,7 @@ object EntityGenerator : Generator(
                 entityData.addProperty("can_spawn_far_from_player", it as Boolean)
             }
 
-            entityType.lootTableId?.let {
+            entityType.lootTableId.let {
                 entityData.addProperty("loot_table", it.toString())
             }
 
@@ -216,7 +217,7 @@ object EntityGenerator : Generator(
         BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.isAccessible = true
     }
 
-    private val LIVING_ENTITY_GET_ATTRIBUTES_METHOD = LivingEntity::class.java.getDeclaredMethod("getAttributes")
+    private val LIVING_ENTITY_GET_ATTRIBUTES_METHOD = getGetter(LivingEntity::class.java, "getAttributes", "getAttributeContainer")!!
 
     private val ATTRIBUTE_INSTANCE_CLASS = getClass("net.minecraft.entity.attribute.EntityAttributeInstance")!!
 

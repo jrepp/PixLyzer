@@ -5,7 +5,6 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
-import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
@@ -15,8 +14,11 @@ import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
+import net.minecraft.util.math.Vec3d
 import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
+import net.minecraft.world.BlockView
+import net.minecraft.world.World
 import java.util.*
 
 object BlockGenerator : Generator(
@@ -80,8 +82,9 @@ object BlockGenerator : Generator(
             }
 
 
-            if (block.offsetType != AbstractBlock.OffsetType.NONE) {
-                blockData.addProperty("offset_type", block.offsetType.name.lowercase(Locale.getDefault()))
+            val offsetType = OFFSET_TYPE_NAME_METHOD!!.invoke(block) as String
+            if (offsetType != "NONE") {
+                blockData.addProperty("offset_type", offsetType.lowercase(Locale.getDefault()))
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
@@ -191,7 +194,7 @@ object BlockGenerator : Generator(
                     stateData.addProperty("has_side_transparency", state.hasSidedTransparency())
                 }
                 stateData.addProperty("sound_type_volume", state.soundGroup.volume)
-                stateData.addProperty("sound_type_volume", state.soundGroup.pitch)
+                stateData.addProperty("sound_type_pitch", state.soundGroup.pitch)
                 stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.breakSound))
                 stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.stepSound))
                 stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.placeSound))
@@ -294,7 +297,7 @@ object BlockGenerator : Generator(
 
                 state.initShapeCache()
 
-                val positionOffset = state.getModelOffset(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION)
+                val positionOffset = BLOCK_STATE_GET_OFFSET.invoke(state, EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as Vec3d
 
                 fun VoxelShape.fix(): VoxelShape {
                     return offset(-positionOffset.x, -positionOffset.y, -positionOffset.z)
@@ -311,7 +314,7 @@ object BlockGenerator : Generator(
                 state.getCollisionShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("collision_shape")
                 state.getOutlineShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("outline_shape")
                 // ToDo state.getSidesShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("sides_shape")
-                state.getRaycastShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("raycast_shape")
+                (BLOCK_STATE_GET_RAYCAST_SHAPE?.invoke(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as VoxelShape?).add("raycast_shape")
 
 
                 if (!block.hasDynamicBounds()) {
@@ -405,6 +408,20 @@ object BlockGenerator : Generator(
 
     private val EMPTY_BLOCK_POSITION = BlockPos(0, 0, 0)
 
+    private val BLOCK_STATE_GET_RAYCAST_SHAPE = try {
+        BlockState::class.java.getMethod("getRaycastShape", World::class.java, BlockPos::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+
+    private val BLOCK_STATE_GET_OFFSET = try {
+        BlockState::class.java.getMethod("getModelOffset", BlockView::class.java, BlockPos::class.java)
+    } catch (exception: Exception) {
+        BlockState::class.java.getMethod("getOffsetPos", BlockView::class.java, BlockPos::class.java)
+    }
+
+    private val OFFSET_TYPE_NAME_METHOD = getClass("net.minecraft.block.AbstractBlock\$OffsetType", "net.minecraft.block.Block\$OffsetType")?.getMethod("name")
+
     private val ID_LIST_CLASS = getClass("net.minecraft.util.IdList", "net.minecraft.util.collection.IdList")!!
 
     private val ID_LIST_GET_METHOD = ID_LIST_CLASS.getDeclaredMethod("get", Int::class.java)
@@ -485,7 +502,7 @@ object BlockGenerator : Generator(
         LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
     }
 
-    private val BLOCK_STATE_REGISTRY: Iterable<BlockState> = Block::class.java.getDeclaredField("STATE_IDS").get(null) as Iterable<BlockState>
+    private val BLOCK_STATE_REGISTRY: Iterable<BlockState> = Block::class.java.getDeclaredField("STATE_IDS").get(null)
 
 
     private val DEFAULT_BLOCK_COLORS = BlockColors.create()
