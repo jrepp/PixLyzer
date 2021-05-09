@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import ujson
 import urllib.request
 import zipfile
@@ -10,7 +11,7 @@ from pathlib import Path
 # ToDo: "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
 
 DOWNLOAD_UNTIL_VERSION = "18w43b"
-SKIP_VERSIONS = ["1.14.2 Pre-Release 1", "1.14.3-pre4"]
+SKIP_VERSIONS = ["1.14.2 Pre-Release 1"]
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
@@ -42,7 +43,24 @@ COMPILE_VERSION = "21w18a"
 failedVersionIds = []
 partlyFailedVersionIds = []
 
+DOWNLOAD_AND_MAP_ONLY_MODE = False  # Used for mappings, then building (in ci pipelines)
+ONLY_VERSION_TO_DO = ""
+DONT_COMPILE = False
+
+if "--only-map" in sys.argv:
+    DOWNLOAD_AND_MAP_ONLY_MODE = True
+if "--dont-compile" in sys.argv:
+    DONT_COMPILE = True
+
+for arg in sys.argv:
+    if arg.startswith("--only-version="):
+        ONLY_VERSION_TO_DO = arg[len("--only-version="):]
+
 print("Starting PixLyzer-yarn generator")
+print("Settings: ")
+print("  Only map:      %s" % DOWNLOAD_AND_MAP_ONLY_MODE)
+print("  Only version:  %s" % ONLY_VERSION_TO_DO)
+print("  Don't compile: %s" % DONT_COMPILE)
 print("Downloading version manifest")
 VERSION_MANIFEST = ujson.loads(urllib.request.urlopen(VERSION_MANIFEST_URL).read().decode("utf-8"))
 
@@ -57,10 +75,15 @@ def searchVersion(versionId):
     raise Exception("Unknown version: %s" % versionId)
 
 
-startWithVersion = input("Enter version to start with: ")
-if startWithVersion == "":
-    startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
-    print("No version provided, starting with %s" % startWithVersion)
+startWithVersion = ""
+if ONLY_VERSION_TO_DO == "":
+    startWithVersion = input("Enter version to start with: ")
+    if startWithVersion == "":
+        startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
+        print("No version provided, starting with %s" % startWithVersion)
+else:
+    startWithVersion = ONLY_VERSION_TO_DO
+
 searchVersion(startWithVersion)
 
 
@@ -190,6 +213,9 @@ def replaceInFile(file, search, replace):
 
 
 def compilePixLyzer():
+    global DONT_COMPILE
+    if DONT_COMPILE:
+        return
     print("Compiling PixLyzer...")
     compileVersion = {}
     # TODO WTF
@@ -232,6 +258,9 @@ for version in VERSION_MANIFEST["versions"]:
 
     checkJars(version, versionJson)
 
+    if DOWNLOAD_AND_MAP_ONLY_MODE:
+        break
+
     versionStartTime = datetime.now()
     print("Generating data for %s" % version["id"])
     # execute
@@ -240,5 +269,8 @@ for version in VERSION_MANIFEST["versions"]:
         break
 
     print("Done generating %s in %s" % (version["id"], (datetime.now() - versionStartTime)))
+
+    if ONLY_VERSION_TO_DO != "":
+        break
 
 print("Done with downloading and generating all data")

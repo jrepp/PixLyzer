@@ -144,11 +144,16 @@ object PixLyzer {
             println("Generated and saved hash file to ${outputFile.absolutePath}")
         }
 
-        val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
+        if (File(assetsIndex.absolutePath + ".json").exists()) {
 
-        assetsIndexJson.addProperty(versionId, hash)
+            val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
-        writeJson(assetsIndex.absolutePath, assetsIndexJson)
+            assetsIndexJson.addProperty(versionId, hash)
+
+            writeJson(assetsIndex.absolutePath, assetsIndexJson)
+        } else {
+            println("Can not find hash index file! Not indexing it.")
+        }
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")
     }

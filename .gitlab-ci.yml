@@ -1,0 +1,51 @@
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--errors --fail-at-end --show-version"
+
+image: gitlab-registry.bixilon.de:443/bixilon/java11pythondocker:master
+
+cache:
+  paths:
+    - .m2/repository
+    - wrapper/data/data
+    - wrapper/data/*.jar
+    - target/
+
+stages:
+  - build
+  - 21w18a
+  - 1.16.5
+  - 1.16.2
+  - 1.15.2
+  - 1.14.4
+
+build:
+  stage: build
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=21w18a --dont-compile --only-map"
+    - 'cd ../ && mvn clean $MAVEN_CLI_OPTS verify'
+
+21w18a:
+  stage: 21w18a
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=21w18a --dont-compile"
+
+1.16.5:
+  stage: 1.16.5
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.16.5 --dont-compile"
+
+1.16.2:
+  stage: 1.16.2
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.16.2 --dont-compile"
+
+1.15.2:
+  stage: 1.15.2
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.15.2 --dont-compile"
+
+1.14.4:
+  stage: 1.14.4
+  script:
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.14.4 --dont-compile"
