@@ -10,7 +10,7 @@ from pathlib import Path
 # ToDo: "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
 
 DOWNLOAD_UNTIL_VERSION = "18w43b"
-SKIP_VERSIONS = ["1.14.2 Pre-Release 1"]
+SKIP_VERSIONS = ["1.14.2 Pre-Release 1", "1.14.3-pre4"]
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
@@ -37,7 +37,7 @@ YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
-COMPILE_VERSION = "21w16a"
+COMPILE_VERSION = "21w18a"
 
 failedVersionIds = []
 partlyFailedVersionIds = []
