@@ -22,8 +22,8 @@ if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
 JAVA_PATH = "java"
-TINY_REMAPPER_DOWNLOAD_PATH = "https://files.player.to/tmp/tiny-remapper-0.3.1-fat-player.jar"
-TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-player.jar"
+TINY_REMAPPER_DOWNLOAD_PATH = "https://dl.bixilon.de/pixlyzer/tiny-remapper-0.3.1-fat-16.jar"
+TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-16.jar"
 
 OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.1.jar"
 OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.1/objenesis-3.1.jar"
@@ -38,7 +38,7 @@ YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
-COMPILE_VERSION = "21w18a"
+COMPILE_VERSION = "21w19a"
 
 failedVersionIds = []
 partlyFailedVersionIds = []

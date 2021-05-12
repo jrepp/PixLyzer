@@ -14,7 +14,9 @@ import net.minecraft.entity.EquipmentSlot
 import net.minecraft.fluid.Fluid
 import net.minecraft.item.*
 import net.minecraft.sound.SoundEvent
+import net.minecraft.tag.Tag
 import net.minecraft.util.registry.Registry
+import java.util.*
 
 object ItemGenerator : Generator(
     "items"
@@ -56,7 +58,15 @@ object ItemGenerator : Generator(
             }
             if (item is MiningToolItem) {
                 val blocks = JsonArray()
-                (DIGGER_ITEM_BLOCKS_FIELD.get(item) as Set<Block>?)?.toSortedSet { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                (DIGGER_ITEM_BLOCKS_FIELD.get(item)?.let {
+                    val ret = if (it is Tag<*>) {
+                        null // ToDo
+                        // (it as Tag<Block>).values()
+                    } else {
+                        (it as Set<Block>)
+                    }
+                    ret?.toSortedSet { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }
+                })?.let {
                     for (block in it) {
                         blocks.add(Registry.BLOCK.getRawId(block))
                     }
@@ -68,10 +78,10 @@ object ItemGenerator : Generator(
                 itemData.addProperty("attack_damage", DIGGER_ITEM_ATTACK_DAMAGE.getFloat(item))
             }
             if (item is ArmorItem) {
-                itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.toLowerCase())
+                itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.lowercase(Locale.getDefault()))
                 itemData.addProperty("defense", item.protection)
                 itemData.addProperty("toughness", ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item))
-                itemData.addProperty("armor_material", item.material.name.toLowerCase())
+                itemData.addProperty("armor_material", item.material.name.lowercase(Locale.getDefault()))
                 ARMOR_ITEM_KNOCKBACK_RESISTANCE?.getFloat(item)?.let {
                     itemData.addProperty("knockback_resistance", it)
                 }
@@ -94,7 +104,7 @@ object ItemGenerator : Generator(
                 }
             }
             if (item is DyeItem) {
-                itemData.addProperty("dye_color", item.color.name.toLowerCase())
+                itemData.addProperty("dye_color", item.color.name.lowercase(Locale.getDefault()))
             }
             if (item::class.java == MOB_BUCKED_ITEM_CLASS) {
                 (MOB_BUCKED_ITEM_TYPE_FIELD?.get(item) as EntityType<*>?)?.let {
