@@ -3,10 +3,11 @@
 This tool acts like a minecraft jar mod. It generates all kind of data for versions that are supported by yarn. This is just the repository for the program, if you search for data, check here:
 https://gitlab.bixilon.de/bixilon/pixlyzer-data
 
+If you are looking for a way to take a nicer look at the data, checkout [PixLyzer Vitrine](https://gitlab.bixilon.de/bixilon/pixlyzer-vitrine)
+
 ## Contributing
 
-I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.16.5`, `1.16.2`, `1.15.2`, `1.14.4`). Also tell me, if I should regenerate the assets for older versions. If you are not sure what branch to choose: `yarn`. The `mojang` is old and won't be used anymore.
-
+I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.16.5`, `1.16.2`, `1.15.2`, `1.14.4`, gitlab ci will do so automatically). Also tell me, if I should regenerate the assets for older versions. If you are not sure what branch to choose: `yarn`. The `mojang` is old and won't be used anymore.
 
 ## Generated data
 
