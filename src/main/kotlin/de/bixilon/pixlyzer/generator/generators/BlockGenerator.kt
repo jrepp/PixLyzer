@@ -219,7 +219,7 @@ object BlockGenerator : Generator(
                     stateData.addProperty("is_opaque", state.isOpaque)
                 }
 
-                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.material].toString())
+                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString())
 
 
                 try {
