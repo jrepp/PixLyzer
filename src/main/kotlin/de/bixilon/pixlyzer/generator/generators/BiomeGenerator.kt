@@ -21,8 +21,8 @@ object BiomeGenerator : Generator(
             biomeData.addProperty("id", id)
             biomeData.addProperty("depth", biome.depth)
             biomeData.addProperty("scale", biome.scale)
-            biomeData.addProperty("water_color", biome.waterColor)  // do not cleanuo!
-            biomeData.addProperty("water_fog_color", biome.waterFogColor)
+            biomeData.addProperty("water_color", biome.getWaterColor())  // do not cleanuo!
+            biomeData.addProperty("water_fog_color", biome.getWaterFogColor())
             biomeData.addProperty("category", biome.category.ordinal)
             val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
