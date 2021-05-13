@@ -86,7 +86,7 @@ object BlockGenerator : Generator(
             }
 
 
-            val offsetType = OFFSET_TYPE_NAME_METHOD!!.invoke(block) as String
+            val offsetType = OFFSET_TYPE_NAME_METHOD.invoke(BLOCK_GET_OFFSET_TYPE.invoke(block)) as String
             if (offsetType != "NONE") {
                 blockData.addProperty("offset_type", offsetType.lowercase(Locale.getDefault()))
             }
@@ -424,7 +424,9 @@ object BlockGenerator : Generator(
         BlockState::class.java.getMethod("getOffsetPos", BlockView::class.java, BlockPos::class.java)
     }
 
-    private val OFFSET_TYPE_NAME_METHOD = getClass("net.minecraft.block.AbstractBlock\$OffsetType", "net.minecraft.block.Block\$OffsetType")?.getMethod("name")
+    private val BLOCK_GET_OFFSET_TYPE = getClass("net.minecraft.block.AbstractBlock", "net.minecraft.block.Block")!!.getMethod("getOffsetType")
+    private val OFFSET_TYPE_NAME_METHOD = getClass("net.minecraft.block.AbstractBlock\$OffsetType", "net.minecraft.block.Block\$OffsetType")!!.getMethod("name")
+
 
     private val ID_LIST_CLASS = getClass("net.minecraft.util.IdList", "net.minecraft.util.collection.IdList")!!
 

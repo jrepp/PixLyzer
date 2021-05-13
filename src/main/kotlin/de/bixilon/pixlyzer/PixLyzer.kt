@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
@@ -80,7 +81,7 @@ object PixLyzer {
 
             try {
                 generator.generate()
-            } catch (exception: IllegalArgumentException) {
+            } catch (exception: GeneratorSkipException) {
                 // not implemented
                 println("Skipping ${generator.name}: ${exception.message}")
                 continue

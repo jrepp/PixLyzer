@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
@@ -15,7 +16,7 @@ object PointOfInterestGenerator : Generator(
 ) {
     override fun generate() {
         if (POINT_OF_INTEREST_REGISTRY == null) {
-            throw IllegalArgumentException("Not available in this version yet!")
+            throw GeneratorSkipException("Not available in this version yet!")
         }
 
         for (pointOfInterestType in POINT_OF_INTEREST_REGISTRY) {
