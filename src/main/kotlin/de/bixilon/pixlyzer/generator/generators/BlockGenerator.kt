@@ -89,6 +89,7 @@ object BlockGenerator : Generator(
             val offsetType = OFFSET_TYPE_NAME_METHOD.invoke(BLOCK_GET_OFFSET_TYPE.invoke(block)) as String
             if (offsetType != "NONE") {
                 blockData.addProperty("offset_type", offsetType.lowercase(Locale.getDefault()))
+                blockData.addProperty("max_model_offset", block.maxModelOffset)
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")

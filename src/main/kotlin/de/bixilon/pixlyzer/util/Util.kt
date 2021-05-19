@@ -47,4 +47,11 @@ object Util {
         return json
     }
 
+    inline fun <reified T> Any.nullCast(): T? {
+        if (this is T) {
+            return this
+        }
+        return null
+    }
+
 }

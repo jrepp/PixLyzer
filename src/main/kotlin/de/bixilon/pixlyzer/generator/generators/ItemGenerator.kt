@@ -7,6 +7,7 @@ import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenera
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.Util.nullCast
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.entity.EntityType
@@ -116,10 +117,13 @@ object ItemGenerator : Generator(
             }
             if (item is HoeItem) {
                 val tillables = JsonArray()
-                (HOE_ITEM_TILLABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
-                    for ((_, state) in it) {
-                        tillables.add(Block.getRawIdFromState(state))
+                try {
+                    HOE_ITEM_TILLABLES_FIELD.get(item).nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                        for ((_, state) in it) {
+                            tillables.add(Block.getRawIdFromState(state))
+                        }
                     }
+                } catch (exception: ClassCastException) {
                 }
                 if (tillables.size() > 0) {
                     itemData.add("tillables_block_states", tillables)
