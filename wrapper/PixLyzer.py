@@ -40,12 +40,15 @@ INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
 COMPILE_VERSION = "21w20a"
 
+MAJOR_VERSIONS = [COMPILE_VERSION, "1.16.5", "1.15.2", "1.14.4"]
+
 failedVersionIds = []
 partlyFailedVersionIds = []
 
 DOWNLOAD_AND_MAP_ONLY_MODE = False  # Used for mappings, then building (in ci pipelines)
 ONLY_VERSION_TO_DO = ""
 DONT_COMPILE = False
+ONLY_MAJOR_VERSIONS = False
 
 if "--only-map" in sys.argv:
     DOWNLOAD_AND_MAP_ONLY_MODE = True
@@ -55,6 +58,10 @@ if "--dont-compile" in sys.argv:
 for arg in sys.argv:
     if arg.startswith("--only-version="):
         ONLY_VERSION_TO_DO = arg[len("--only-version="):]
+
+if ONLY_VERSION_TO_DO == "":
+    if "--major-only" in sys.argv:
+        ONLY_MAJOR_VERSIONS = True
 
 print("Starting PixLyzer-yarn generator")
 print("Settings: ")
@@ -75,14 +82,12 @@ def searchVersion(versionId):
     raise Exception("Unknown version: %s" % versionId)
 
 
-startWithVersion = ""
-if ONLY_VERSION_TO_DO == "":
+startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
+if ONLY_VERSION_TO_DO == "" and not ONLY_MAJOR_VERSIONS:
     startWithVersion = input("Enter version to start with: ")
     if startWithVersion == "":
         startWithVersion = VERSION_MANIFEST["versions"][0]["id"]
         print("No version provided, starting with %s" % startWithVersion)
-else:
-    startWithVersion = ONLY_VERSION_TO_DO
 
 searchVersion(startWithVersion)
 
@@ -245,6 +250,10 @@ for version in VERSION_MANIFEST["versions"]:
 
     if not startWorking:
         continue
+
+    if ONLY_MAJOR_VERSIONS:
+        if version["id"] not in MAJOR_VERSIONS:
+            continue
 
     if version["id"] in SKIP_VERSIONS:
         print("Skipping %s" % version["id"])

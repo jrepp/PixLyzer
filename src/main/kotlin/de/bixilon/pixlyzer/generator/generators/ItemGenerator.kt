@@ -89,10 +89,10 @@ object ItemGenerator : Generator(
             }
 
             if (item is AxeItem) {
-                val strippables = JsonArray()
+                val strippables = JsonObject()
                 (AXE_ITEM_STRIPPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
-                    for ((_, block) in it) {
-                        strippables.add(Registry.BLOCK.getRawId(block))
+                    for ((origin, target) in it) {
+                        strippables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Registry.BLOCK.getRawId(target))
                     }
                 }
                 if (strippables.size() > 0) {
@@ -116,11 +116,12 @@ object ItemGenerator : Generator(
                 }
             }
             if (item is HoeItem) {
-                val tillables = JsonArray()
+                val tillables = JsonObject()
                 try {
                     HOE_ITEM_TILLABLES_FIELD.get(item).nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
-                        for ((_, state) in it) {
-                            tillables.add(Block.getRawIdFromState(state))
+                        for ((origin, target) in it) {
+                            tillables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
+                            tillables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
                         }
                     }
                 } catch (exception: ClassCastException) {
@@ -134,10 +135,10 @@ object ItemGenerator : Generator(
                 itemData.addProperty("horse_texture", item.entityTexture.toString())
             }
             if (item is ShovelItem) {
-                val flattenables = JsonArray()
+                val flattenables = JsonObject()
                 (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
-                    for ((_, state) in it) {
-                        flattenables.add(Block.getRawIdFromState(state))
+                    for ((origin, target) in it) {
+                        flattenables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
                     }
                 }
                 if (flattenables.size() > 0) {
