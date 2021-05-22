@@ -67,10 +67,6 @@ object BlockGenerator : Generator(
             if (block.hasDynamicBounds()) {
                 blockData.addProperty("has_dynamic_shape", block.hasDynamicBounds())
             }
-            try {
-                blockData.addProperty("hardness", BLOCK_DESTROY_SPEED_FIELD.getFloat(block))
-            } catch (exception: IllegalArgumentException) {
-            }
 
             blockData.addProperty("class", block::class.java.simpleName)
 
@@ -212,10 +208,7 @@ object BlockGenerator : Generator(
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData.addProperty("requires_correct_tool_for_drop", it.getBoolean(state))
                 }
-                try {
-                    stateData.addProperty("hardness", BLOCK_DESTROY_SPEED_FIELD.getFloat(state))
-                } catch (exception: IllegalArgumentException) {
-                }
+                stateData.addProperty("hardness", BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float)
 
 
                 if (!state.isOpaque) {
@@ -427,6 +420,9 @@ object BlockGenerator : Generator(
         BlockState::class.java.getMethod("getOffsetPos", BlockView::class.java, BlockPos::class.java)
     }
 
+    private val BLOCK_GET_HARDNESS_METHOD = getClass("net.minecraft.block.AbstractBlock")?.getGetter("getHardness")
+    private val BLOCK_SETTINGS_FIELD = getField(getClass("net.minecraft.block.AbstractBlock"), "settings")
+
     private val BLOCK_GET_MAX_OFFSET = getGetter(getClass("net.minecraft.block.AbstractBlock"), "getMaxModelOffset")
     private val BLOCK_GET_OFFSET_TYPE = getClass("net.minecraft.block.AbstractBlock", "net.minecraft.block.Block")!!.getMethod("getOffsetType")
     private val OFFSET_TYPE_NAME_METHOD = getClass("net.minecraft.block.AbstractBlock\$OffsetType", "net.minecraft.block.Block\$OffsetType")!!.getMethod("name")
@@ -464,7 +460,7 @@ object BlockGenerator : Generator(
     }
 
     private val BLOCK_STATE_BASE_CLASS = getClass("net.minecraft.block.AbstractBlock\$AbstractBlockState", "net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase", "net.minecraft.world.level.block.state.BlockState", "net.minecraft.block.BlockState")!!
-    private val BLOCK_DESTROY_SPEED_FIELD = getField(getClass("net.minecraft.block.AbstractBlock\$Settings"), "hardness") ?: getField(BLOCK_STATE_BASE_CLASS, "destroySpeed") ?: getField(Block::class.java, "hardness")!!
+    private val BLOCK_STATE_GET_HARDNESS_METHOD = getClass("net.minecraft.block.AbstractBlock\$AbstractBlockState", "net.minecraft.block.BlockState")!!.getMethod("getHardness", BlockView::class.java, BlockPos::class.java)
     private val BLOCK_STATE_OWNER_FIELD = getField(getClass("net.minecraft.state.AbstractPropertyContainer"), "owner") ?: getField(getClass("net.minecraft.state.State"), "owner") ?: getField(getClass("net.minecraft.state.AbstractState"), "owner") ?: getField(getClass("net.minecraft.world.level.block.state.AbstractStateHolder"), "owner")!!
     private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("shapeCache")
 
@@ -502,7 +498,6 @@ object BlockGenerator : Generator(
 
 
     init {
-        BLOCK_DESTROY_SPEED_FIELD.isAccessible = true
         BLOCK_STATE_CACHE_FIELD.isAccessible = true
 
         CACHE_SOLID_RENDER_FIELD.isAccessible = true

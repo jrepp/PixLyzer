@@ -21,7 +21,7 @@ object DimensionGenerator : Generator(
                 dimensionData.addProperty("id", id)
             }
 
-            dimensionData.addProperty("file_suffix", dimension.suffix)
+            dimensionData.addProperty("file_suffix", dimension.getSuffix())
             (FIXED_TIME_FIELD?.get(dimension) as OptionalLong?)?.let {
                 if (it.isPresent) {
                     dimensionData.addProperty("fixed_time", it.asLong)

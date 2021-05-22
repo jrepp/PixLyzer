@@ -33,6 +33,11 @@ object ReflectionUtil {
         return null
     }
 
+    @JvmName(name = "getGetter2")
+    fun Class<*>.getGetter(vararg methodNames: String): Method? {
+        return getGetter(this, *methodNames)
+    }
+
     fun getGetter(clazz: Class<*>?, vararg methodNames: String): Method? {
         if (clazz == null) {
             return null
