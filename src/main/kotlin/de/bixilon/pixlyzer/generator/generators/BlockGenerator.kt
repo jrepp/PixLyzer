@@ -206,7 +206,7 @@ object BlockGenerator : Generator(
 
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
-                    stateData.addProperty("requires_correct_tool_for_drop", it.getBoolean(state))
+                    stateData.addProperty("requires_tool", it.getBoolean(state))
                 }
                 stateData.addProperty("hardness", BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float)
 
@@ -464,7 +464,7 @@ object BlockGenerator : Generator(
     private val BLOCK_STATE_OWNER_FIELD = getField(getClass("net.minecraft.state.AbstractPropertyContainer"), "owner") ?: getField(getClass("net.minecraft.state.State"), "owner") ?: getField(getClass("net.minecraft.state.AbstractState"), "owner") ?: getField(getClass("net.minecraft.world.level.block.state.AbstractStateHolder"), "owner")!!
     private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("shapeCache")
 
-    private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(BlockState::class.java, "requiresCorrectToolForDrops")
+    private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(getClass("net.minecraft.block.AbstractBlock\$AbstractBlockState", "net.minecraft.block.BlockState"), "toolRequired")
 
     private lateinit var BLOCK_STATE_CACHE_CLASS: Class<*>
 

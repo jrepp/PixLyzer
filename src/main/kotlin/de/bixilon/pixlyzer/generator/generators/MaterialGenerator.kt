@@ -3,9 +3,11 @@ package de.bixilon.pixlyzer.generator.generators
 import com.google.common.collect.HashBiMap
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import net.minecraft.block.Material
 import net.minecraft.util.Identifier
 import java.lang.reflect.Modifier
+import java.util.*
 
 object MaterialGenerator : Generator(
     "materials"
@@ -16,10 +18,13 @@ object MaterialGenerator : Generator(
             val color = MATERIAL_GET_COLOR_METHOD.invoke(material)
             val colorColor = color::class.java.getDeclaredField("color").getInt(color)
             materialData.addProperty("color", colorColor)
-            materialData.addProperty("push_reaction", material.pistonBehavior.name.toLowerCase())
+            materialData.addProperty("push_reaction", material.pistonBehavior.name.lowercase(Locale.getDefault()))
             materialData.addProperty("blocks_motion", material.blocksMovement())
             materialData.addProperty("flammable", material.isBurnable)
             materialData.addProperty("liquid", material.isLiquid)
+            IS_SOFT_MATERIAL_FIELD?.let {
+                materialData.addProperty("is_soft", it.getBoolean(material))
+            }
             materialData.addProperty("solid_blocking", material.blocksLight())
             materialData.addProperty("replaceable", material.isReplaceable)
             materialData.addProperty("solid", material.isSolid)
@@ -31,6 +36,7 @@ object MaterialGenerator : Generator(
 
     private val MATERIAL_GET_COLOR_METHOD = Material::class.java.getDeclaredMethod("getColor")
 
+    private val IS_SOFT_MATERIAL_FIELD = getField(Material::class.java, "breakByHand")
 
     private fun getMaterials(): HashBiMap<Identifier, Material> {
         val materials: HashBiMap<Identifier, Material> = HashBiMap.create()
@@ -43,7 +49,7 @@ object MaterialGenerator : Generator(
             }
 
             field.isAccessible = true
-            materials[Identifier(field.name.toLowerCase())] = field.get(null) as Material
+            materials[Identifier(field.name.lowercase(Locale.getDefault()))] = field.get(null) as Material
         }
 
         return materials
