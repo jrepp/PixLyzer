@@ -1,5 +1,6 @@
 package de.bixilon.pixlyzer.util
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import net.minecraft.client.MinecraftClient
@@ -52,6 +53,15 @@ object Util {
             return this
         }
         return null
+    }
+
+    fun Set<Int>.toJsonArray(): JsonArray {
+        val sorted = this.toSortedSet()
+        val array = JsonArray()
+        for (value in sorted) {
+            array.add(value)
+        }
+        return array
     }
 
 }

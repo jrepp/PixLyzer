@@ -8,8 +8,10 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util.nullCast
+import de.bixilon.pixlyzer.util.Util.toJsonArray
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
+import net.minecraft.block.Material
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.EquipmentSlot
 import net.minecraft.fluid.Fluid
@@ -17,6 +19,7 @@ import net.minecraft.item.*
 import net.minecraft.sound.SoundEvent
 import net.minecraft.tag.Tag
 import net.minecraft.util.registry.Registry
+import java.lang.reflect.InvocationTargetException
 import java.util.*
 
 object ItemGenerator : Generator(
@@ -51,7 +54,7 @@ object ItemGenerator : Generator(
             }
             if (item is ToolItem) {
                 itemData.addProperty("uses", item.material.durability)
-                itemData.addProperty("speed", TOOL_ITEM_GETTER.invoke(item.material) as Float)
+                itemData.addProperty("speed", TOOL_ITEM_MINING_SPEED_GETTER.invoke(item.material) as Float)
                 itemData.addProperty("attack_damage_bonus", item.material.attackDamage)
                 itemData.addProperty("level", item.material.miningLevel)
                 itemData.addProperty("enchantment_value", item.material.enchantability)
@@ -97,6 +100,17 @@ object ItemGenerator : Generator(
                 }
                 if (strippables.size() > 0) {
                     itemData.add("strippables_blocks", strippables)
+                }
+
+                AXE_EFFECTIVE_MATERIALS?.get(item)?.nullCast<Collection<Material>>()?.let {
+                    val effectiveMaterials = JsonArray()
+
+                    for (material in it) {
+                        effectiveMaterials.add(MaterialGenerator.MATERIALS.inverse()[material].toString())
+                    }
+                    if (effectiveMaterials.size() > 0) {
+                        itemData.add("effective_materials", effectiveMaterials)
+                    }
                 }
             }
             if (item is BucketItem) {
@@ -145,6 +159,42 @@ object ItemGenerator : Generator(
                     itemData.add("flattenables_block_states", flattenables)
                 }
             }
+            let {
+                if (item is PickaxeItem) {
+                    val diggableStates: MutableSet<Int> = mutableSetOf()
+                    val diggableBlocks: MutableSet<Int> = mutableSetOf()
+                    for (block in Registry.BLOCK) {
+                        val states: MutableSet<Int> = mutableSetOf()
+                        for (state in block.stateManager.states) {
+                            try {
+                                if (PICKAXE_EFFECTIVE_ON_METHOD.invoke(item, state) as Boolean) {
+                                    states += Block.getRawIdFromState(state)
+                                }
+                            } catch (exception: InvocationTargetException) {
+                                return@let
+                            }
+                        }
+                        if (states.size == block.stateManager.states.size) {
+                            // all states are diggable
+                            diggableBlocks += Registry.BLOCK.getRawId(block)
+                        } else {
+                            diggableStates.addAll(states)
+                        }
+                    }
+                    if (diggableStates.isNotEmpty()) {
+                        itemData.add("diggable_states", diggableStates.toJsonArray())
+                    }
+                    if (diggableBlocks.isNotEmpty()) {
+                        itemData["diggable_blocks"]?.asJsonArray?.let {
+                            // merge and remove duplicates
+                            for (id in it) {
+                                diggableBlocks.add(id.asInt)
+                            }
+                        }
+                        itemData.add("diggable_blocks", diggableBlocks.toJsonArray())
+                    }
+                }
+            }
             if (item is SpawnEggItem) {
                 itemData.addProperty("spawn_egg_color_1", item.getColor(0))
                 itemData.addProperty("spawn_egg_color_2", item.getColor(1))
@@ -181,9 +231,17 @@ object ItemGenerator : Generator(
         return data
     }
 
+    private val PICKAXE_EFFECTIVE_ON_METHOD = try {
+        PickaxeItem::class.java.getMethod("isEffectiveOn", BlockState::class.java)
+    } catch (exception: NoSuchMethodException) {
+        PickaxeItem::class.java.getMethod("isSuitableFor", BlockState::class.java)
+    }
+
+    private val AXE_EFFECTIVE_MATERIALS = getField(AxeItem::class.java, "field_23139")
+
     private val MOB_BUCKED_ITEM_CLASS = getClass("net.minecraft.world.item.MobBucketItem", "net.minecraft.world.item.BucketItem")
 
-    private val TOOL_ITEM_GETTER = getGetter(ToolMaterial::class.java, "getMiningSpeed", "getMiningSpeedMultiplier")!!
+    private val TOOL_ITEM_MINING_SPEED_GETTER = getGetter(ToolMaterial::class.java, "getMiningSpeed", "getMiningSpeedMultiplier")!!
 
 
     private val IS_FIRE_RESISTANT_FIELD = getField(Item::class.java, "fireproof")
