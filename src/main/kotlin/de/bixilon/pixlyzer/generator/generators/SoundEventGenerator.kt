@@ -9,12 +9,12 @@ object SoundEventGenerator : Generator(
 ) {
     override fun generate() {
         for (soundEvent in Registry.SOUND_EVENT) {
-            val resourceIdentifier = Registry.SOUND_EVENT.getId(soundEvent)
+            val resourceLocation = Registry.SOUND_EVENT.getId(soundEvent)
             val soundEventData = JsonObject()
             soundEventData.addProperty("id", Registry.SOUND_EVENT.getRawId(soundEvent))
 
 
-            data.add(resourceIdentifier.toString(), soundEventData)
+            data.add(resourceLocation.toString(), soundEventData)
         }
     }
 }

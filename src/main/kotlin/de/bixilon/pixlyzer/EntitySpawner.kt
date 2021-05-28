@@ -4,12 +4,14 @@ import com.mojang.authlib.GameProfile
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
+import net.minecraft.client.network.ClientPlayNetworkHandler
 import net.minecraft.client.network.OtherClientPlayerEntity
 import net.minecraft.client.world.ClientWorld
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.boss.WitherEntity
 import net.minecraft.entity.decoration.ItemFrameEntity
+import net.minecraft.recipe.RecipeManager
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
 import net.minecraft.world.border.WorldBorder
@@ -97,16 +99,9 @@ object EntitySpawner {
             getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
             setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
         }
-        // OBJENSIS.newInstance(ClientChunkManager::class.java).let {
-        //     it.chunks = OBJENSIS.newInstance(ClientChunkManager.ClientChunkMap::class.java)
-        //     it.emptyChunk = EmptyChunk(CLIENT_LEVEL, ChunkPos(0, 0))
-        //     it.chunks.radius = -1
-        //     it.chunks.chunks = AtomicReferenceArray(1)
-        //     it.chunks.diameter = 1
-        //     it.chunks.centerChunkX = 0
-        //     it.chunks.centerChunkZ = 0
-        //     setFinalField(getField(levelClass, "chunkManager")!!, CLIENT_LEVEL, it)
-        // }
+        val netHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
+        netHandler.recipeManager = RecipeManager()
+        CLIENT_LEVEL.netHandler = netHandler
     }
 
 }

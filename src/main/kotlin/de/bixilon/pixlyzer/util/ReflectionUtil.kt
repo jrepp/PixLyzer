@@ -61,4 +61,13 @@ object ReflectionUtil {
 
         field.set(instance, value)
     }
+
+    fun <T> Any.invoke(name: String, types: Array<Class<*>> = arrayOf(), parameters: Array<Any> = arrayOf()): T? {
+        val method = try {
+            this::class.java.getMethod(name, *types)
+        } catch (exception: NoSuchMethodException) {
+            return null
+        }
+        return method.invoke(this, *parameters) as T
+    }
 }

@@ -10,19 +10,19 @@ object ParticleGenerator : Generator(
 ) {
     override fun generate() {
         for (particleType in Registry.PARTICLE_TYPE) {
-            val resourceIdentifier = Registry.PARTICLE_TYPE.getId(particleType)
+            val resourceLocation = Registry.PARTICLE_TYPE.getId(particleType)
             val particleData = JsonObject()
             particleData.addProperty("id", Registry.PARTICLE_TYPE.getRawId(particleType))
 
             // load render model
-            particleData.add("render", Util.readJsonMinecraftResource("assets/${resourceIdentifier!!.namespace}/particles/${resourceIdentifier.path}.json"))
+            particleData.add("render", Util.readJsonMinecraftResource("assets/${resourceLocation!!.namespace}/particles/${resourceLocation.path}.json"))
 
             if (particleType.shouldAlwaysSpawn()) {
                 particleData.addProperty("override_limiter", particleType.shouldAlwaysSpawn())
             }
             // ToDo type and meta data
 
-            data.add(resourceIdentifier.toString(), particleData)
+            data.add(resourceLocation.toString(), particleData)
         }
     }
 }

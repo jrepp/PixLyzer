@@ -26,7 +26,7 @@ object EntityGenerator : Generator(
 
     override fun generate() {
         for (entityType in Registry.ENTITY_TYPE) {
-            val resourceIdentifier = Registry.ENTITY_TYPE.getId(entityType)
+            val resourceLocation = Registry.ENTITY_TYPE.getId(entityType)
             val entityData = JsonObject()
             entityData.addProperty("id", Registry.ENTITY_TYPE.getRawId(entityType))
             entityType.translationKey.let {
@@ -89,9 +89,9 @@ object EntityGenerator : Generator(
             val entityClass = entity::class.java
 
             entityData.addProperty("class", entityClass.simpleName)
-            entityClassMappings[entityClass] = resourceIdentifier
+            entityClassMappings[entityClass] = resourceLocation
 
-            data.add(resourceIdentifier.toString(), entityData)
+            data.add(resourceLocation.toString(), entityData)
         }
 
         // resolve parents and meta data

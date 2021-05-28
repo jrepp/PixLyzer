@@ -13,7 +13,7 @@ object PotionGenerator : Generator(
 ) {
     override fun generate() {
         for (potion in Registry.POTION) {
-            val resourceIdentifier = Registry.POTION.getId(potion)
+            val resourceLocation = Registry.POTION.getId(potion)
             val potionData = JsonObject()
 
             potionData.addProperty("id", Registry.POTION.getRawId(potion))
@@ -31,7 +31,7 @@ object PotionGenerator : Generator(
                 potionData.add("effects", effects)
             }
 
-            data.add(resourceIdentifier.toString(), potionData)
+            data.add(resourceLocation.toString(), potionData)
         }
     }
 

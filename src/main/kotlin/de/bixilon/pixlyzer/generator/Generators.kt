@@ -8,6 +8,7 @@ import de.bixilon.pixlyzer.generator.generators.enums.EnchantmentTargetsGenerato
 
 object Generators {
     val GENERATORS: List<Generator> = mutableListOf(
+        ContainerTypeGenerator,
         EntityGenerator,
         BiomeGenerator,
         MaterialGenerator,
@@ -28,7 +29,6 @@ object Generators {
         VillagerTypeGenerator,
         PointOfInterestGenerator,
         VillagerProfessionGenerator,
-        // ToDo:    MenuTypeGenerator,
         SoundEventGenerator,
         BiomeCategoryGenerator,
         BiomePrecipitationsGenerator,

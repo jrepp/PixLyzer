@@ -27,7 +27,7 @@ object ItemGenerator : Generator(
 ) {
     override fun generate() {
         for (item in Registry.ITEM) {
-            val resourceIdentifier = Registry.ITEM.getId(item)
+            val resourceLocation = Registry.ITEM.getId(item)
             val itemData = JsonObject()
             itemData.addProperty("id", Registry.ITEM.getRawId(item))
             item.group?.let {
@@ -215,9 +215,7 @@ object ItemGenerator : Generator(
             itemData.addProperty("class", item::class.java.simpleName)
 
 
-            // ToDo Item models
-
-            data.add(resourceIdentifier.toString(), itemData)
+            data.add(resourceLocation.toString(), itemData)
         }
     }
 

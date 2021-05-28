@@ -20,7 +20,7 @@ object PointOfInterestGenerator : Generator(
         }
 
         for (pointOfInterestType in POINT_OF_INTEREST_REGISTRY) {
-            val resourceIdentifier = POINT_OF_INTEREST_REGISTRY.getId(pointOfInterestType)!!
+            val resourceLocation = POINT_OF_INTEREST_REGISTRY.getId(pointOfInterestType)!!
             val pointOfInterestData = JsonObject()
             pointOfInterestData.addProperty("id", POINT_OF_INTEREST_REGISTRY.getRawId(pointOfInterestType))
             // ToDo: pointOfInterestData.addProperty("ticket_count", pointOfInterestType.ticketCount)
@@ -36,7 +36,7 @@ object PointOfInterestGenerator : Generator(
                 pointOfInterestData.add("matching_states", states)
             }
 
-            data.add(resourceIdentifier.toString(), pointOfInterestData)
+            data.add(resourceLocation.toString(), pointOfInterestData)
         }
     }
 

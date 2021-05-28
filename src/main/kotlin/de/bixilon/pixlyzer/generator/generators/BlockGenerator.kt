@@ -45,7 +45,7 @@ object BlockGenerator : Generator(
         val waterCauldronBlock = Registry.BLOCK.get(Identifier("minecraft:water_cauldron")) as Block?
 
         for (block in Registry.BLOCK) {
-            val resourceIdentifier = Registry.BLOCK.getId(block)
+            val resourceLocation = Registry.BLOCK.getId(block)
             val blockData = JsonObject()
             blockData.addProperty("id", Registry.BLOCK.getRawId(block))
             blockData.addProperty("explosion_resistance", block.blastResistance)
@@ -90,7 +90,7 @@ object BlockGenerator : Generator(
                 }
             }
 
-            val render = Util.readJsonMinecraftResource("assets/${resourceIdentifier.namespace}/blockstates/${resourceIdentifier.path}.json")
+            val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
 
             val multipartVariants: MutableMap<MutableMap<String, MutableSet<String>>, MutableList<JsonElement>> = mutableMapOf()
 
@@ -402,7 +402,7 @@ object BlockGenerator : Generator(
 
 
 
-            data.add(resourceIdentifier.toString(), blockData)
+            data.add(resourceLocation.toString(), blockData)
         }
     }
 

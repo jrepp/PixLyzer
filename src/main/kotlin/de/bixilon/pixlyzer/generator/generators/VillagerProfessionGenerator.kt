@@ -16,7 +16,7 @@ object VillagerProfessionGenerator : Generator(
 ) {
     override fun generate() {
         for (villagerProfession in Registry.VILLAGER_PROFESSION) {
-            val resourceIdentifier = Registry.VILLAGER_PROFESSION.getId(villagerProfession)
+            val resourceLocation = Registry.VILLAGER_PROFESSION.getId(villagerProfession)
             val villagerProfessionData = JsonObject()
             villagerProfessionData.addProperty("id", Registry.VILLAGER_PROFESSION.getRawId(villagerProfession))
 
@@ -50,7 +50,7 @@ object VillagerProfessionGenerator : Generator(
                 villagerProfessionData.addProperty("work_sound", Registry.SOUND_EVENT.getRawId(it))
             }
 
-            data.add(resourceIdentifier.toString(), villagerProfessionData)
+            data.add(resourceLocation.toString(), villagerProfessionData)
         }
     }
 

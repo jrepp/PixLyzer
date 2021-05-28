@@ -9,11 +9,11 @@ object VillagerTypeGenerator : Generator(
 ) {
     override fun generate() {
         for (villagerType in Registry.VILLAGER_TYPE) {
-            val resourceIdentifier = Registry.VILLAGER_TYPE.getId(villagerType)
+            val resourceLocation = Registry.VILLAGER_TYPE.getId(villagerType)
             val villagerTypeData = JsonObject()
             villagerTypeData.addProperty("id", Registry.VILLAGER_TYPE.getRawId(villagerType))
 
-            data.add(resourceIdentifier.toString(), villagerTypeData)
+            data.add(resourceLocation.toString(), villagerTypeData)
         }
     }
 }

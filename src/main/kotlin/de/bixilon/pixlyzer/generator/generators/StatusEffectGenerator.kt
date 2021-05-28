@@ -15,7 +15,7 @@ object StatusEffectGenerator : Generator(
 ) {
     override fun generate() {
         for (mobEffect in STATUS_EFFECT_REGISTRY) {
-            val resourceIdentifier = STATUS_EFFECT_REGISTRY.getId(mobEffect)
+            val resourceLocation = STATUS_EFFECT_REGISTRY.getId(mobEffect)
             val mobEffectData = JsonObject()
             mobEffectData.addProperty("id", STATUS_EFFECT_REGISTRY.getRawId(mobEffect))
 
@@ -41,7 +41,7 @@ object StatusEffectGenerator : Generator(
                 mobEffectData.add("attributes", modifiers)
             }
 
-            data.add(resourceIdentifier.toString(), mobEffectData)
+            data.add(resourceLocation.toString(), mobEffectData)
         }
     }
 

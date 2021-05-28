@@ -11,14 +11,14 @@ object MotiveGenerator : Generator(
 ) {
     override fun generate() {
         for (motive in MOTIVE_REGISTRY) {
-            val resourceIdentifier = MOTIVE_REGISTRY.getId(motive)
+            val resourceLocation = MOTIVE_REGISTRY.getId(motive)
             val motiveData = JsonObject()
             motiveData.addProperty("id", MOTIVE_REGISTRY.getRawId(motive))
 
             motiveData.addProperty("width", motive.width)
             motiveData.addProperty("height", motive.height)
 
-            data.add(resourceIdentifier.toString(), motiveData)
+            data.add(resourceLocation.toString(), motiveData)
         }
     }
 

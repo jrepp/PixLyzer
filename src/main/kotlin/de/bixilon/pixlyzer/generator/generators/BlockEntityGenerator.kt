@@ -13,7 +13,7 @@ object BlockEntityGenerator : Generator(
     "block_entities"
 ) {
     override fun generate() {
-        for ((blockEntityType, id, resourceIdentifier) in getBlockEntities()) {
+        for ((blockEntityType, id, resourceLocation) in getBlockEntities()) {
             val blockEntityData = JsonObject()
             blockEntityData.addProperty("id", id)
 
@@ -29,7 +29,7 @@ object BlockEntityGenerator : Generator(
                 }
             }
 
-            data.add(resourceIdentifier.toString(), blockEntityData)
+            data.add(resourceLocation.toString(), blockEntityData)
         }
     }
 

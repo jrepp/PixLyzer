@@ -12,7 +12,7 @@ object StatisticsGenerator : Generator(
 ) {
     override fun generate() {
         for (statistic in Registry.STAT_TYPE) {
-            val resourceIdentifier = Registry.STAT_TYPE.getId(statistic)
+            val resourceLocation = Registry.STAT_TYPE.getId(statistic)
             val statisticData = JsonObject()
             statisticData.addProperty("id", Registry.STAT_TYPE.getRawId(statistic))
 
@@ -47,7 +47,7 @@ object StatisticsGenerator : Generator(
                 statisticData.add("sub_statistics", subStatistics)
             }
 
-            data.add(resourceIdentifier.toString(), statisticData)
+            data.add(resourceLocation.toString(), statisticData)
         }
     }
 }

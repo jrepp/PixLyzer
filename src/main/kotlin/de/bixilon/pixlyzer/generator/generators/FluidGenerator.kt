@@ -13,7 +13,7 @@ object FluidGenerator : Generator(
     override fun generate() {
         for (fluid in Registry.FLUID) {
             val fluidData = JsonObject()
-            val resourceIdentifier = Registry.FLUID.getId(fluid)
+            val resourceLocation = Registry.FLUID.getId(fluid)
 
             fluidData.addProperty("id", Registry.FLUID.getRawId(fluid))
 
@@ -68,7 +68,7 @@ object FluidGenerator : Generator(
                 fluidData.add("render", render)
             }
 
-            data.add(resourceIdentifier.toString(), fluidData)
+            data.add(resourceLocation.toString(), fluidData)
         }
     }
 

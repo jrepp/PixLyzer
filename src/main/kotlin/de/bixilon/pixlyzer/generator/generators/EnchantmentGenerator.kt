@@ -14,7 +14,7 @@ object EnchantmentGenerator : Generator(
 ) {
     override fun generate() {
         for (enchantment in Registry.ENCHANTMENT) {
-            val resourceIdentifier = Registry.ENCHANTMENT.getId(enchantment)
+            val resourceLocation = Registry.ENCHANTMENT.getId(enchantment)
             val enchantmentData = JsonObject()
 
             enchantmentData.addProperty("id", Registry.ENCHANTMENT.getRawId(enchantment))
@@ -40,7 +40,7 @@ object EnchantmentGenerator : Generator(
             enchantmentData.addProperty("minimum_level", ENCHANTMENT_MINIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
             enchantmentData.addProperty("maximum_level", ENCHANTMENT_MAXIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
 
-            data.add(resourceIdentifier.toString(), enchantmentData)
+            data.add(resourceLocation.toString(), enchantmentData)
         }
     }
 
