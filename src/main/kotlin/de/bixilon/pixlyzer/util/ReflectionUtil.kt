@@ -70,4 +70,8 @@ object ReflectionUtil {
         }
         return method.invoke(this, *parameters) as T
     }
+
+    fun <T> Any.variable(names: String): T? {
+        return getField(this::class.java, names)?.get(this) as T?
+    }
 }

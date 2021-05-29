@@ -9,6 +9,7 @@ import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -88,6 +89,10 @@ object BlockGenerator : Generator(
                 BLOCK_GET_MAX_OFFSET?.invoke(block)?.let {
                     blockData.addProperty("max_model_offset", it as Float)
                 }
+            }
+
+            if (block::class.simpleName == "CampfireBlock") {
+                blockData.addProperty("lava_particles", block.variable<Boolean>("emitsParticles"))
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
