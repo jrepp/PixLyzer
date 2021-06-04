@@ -222,6 +222,7 @@
     "data": {
       "CAT_TYPE": "CAT_VARIANT",
       "SLEEPING_WITH_OWNER": "CAT_IS_LYING",
+      "IN_SLEEPING_POSE": "CAT_IS_LYING",
       "HEAD_DOWN": "CAT_IS_RELAXED",
       "COLLAR_COLOR": "CAT_GET_COLLAR_COLOR"
     }
