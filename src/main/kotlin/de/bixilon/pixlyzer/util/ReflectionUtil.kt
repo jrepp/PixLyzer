@@ -23,7 +23,7 @@ object ReflectionUtil {
         }
         for (name in names) {
             try {
-                val field = clazz.getDeclaredField(name)
+                val field = clazz.getField(name)
                 field.isAccessible = true
                 return field
             } catch (exception: NoSuchFieldException) {

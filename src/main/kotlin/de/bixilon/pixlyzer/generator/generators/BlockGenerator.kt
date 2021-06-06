@@ -54,14 +54,14 @@ object BlockGenerator : Generator(
             if (block.slipperiness != 0.6f) {
                 blockData.addProperty("friction", block.slipperiness)
             }
-            BLOCK_SPEED_FACTOR_FIELD?.getFloat(block)?.let {
+            VELOCITY_MULTIPLIER_FIELD?.getFloat(block)?.let {
                 if (it != 1.0f) {
-                    blockData.addProperty("speed_factor", it)
+                    blockData.addProperty("velocity_multiplier", it)
                 }
             }
-            BLOCK_JUMP_FACTOR_FIELD?.getFloat(block)?.let {
+            JUMP_VELOCITY_MULTIPLIER_FIELD?.getFloat(block)?.let {
                 if (it != 1.0f) {
-                    blockData.addProperty("jump_factor", it)
+                    blockData.addProperty("jump_velocity_multiplier", it)
                 }
             }
             blockData.addProperty("default_state", Block.getRawIdFromState(block.defaultState))
@@ -498,8 +498,8 @@ object BlockGenerator : Generator(
     private val IS_COLLISION_SHAPE_FULL_BLOCK = getField(BLOCK_STATE_CACHE_CLASS, "exceedsCube", "shapeIsFullCube", "field_17651")
 
 
-    private val BLOCK_SPEED_FACTOR_FIELD = getField(Block::class.java, "speedFactor")
-    private val BLOCK_JUMP_FACTOR_FIELD = getField(Block::class.java, "jumpFactor")
+    private val VELOCITY_MULTIPLIER_FIELD = getField(Block::class.java, "velocityMultiplier")
+    private val JUMP_VELOCITY_MULTIPLIER_FIELD = getField(Block::class.java, "jumpVelocityMultiplier")
 
 
     init {
