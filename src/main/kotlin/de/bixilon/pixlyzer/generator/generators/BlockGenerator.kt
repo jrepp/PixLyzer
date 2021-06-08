@@ -17,6 +17,7 @@ import net.minecraft.block.Blocks
 import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
+import net.minecraft.particle.ParticleEffect
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Vec3d
@@ -93,6 +94,9 @@ object BlockGenerator : Generator(
 
             if (block::class.simpleName == "CampfireBlock") {
                 blockData.addProperty("lava_particles", block.variable<Boolean>("emitsParticles"))
+            }
+            if (block::class.simpleName == "TorchBlock") {
+                blockData.addProperty("flame_particle", Registry.PARTICLE_TYPE.getRawId(block.variable<ParticleEffect>("particle")!!.type))
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
