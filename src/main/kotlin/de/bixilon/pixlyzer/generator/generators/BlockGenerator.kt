@@ -97,7 +97,9 @@ object BlockGenerator : Generator(
                 blockData.addProperty("lava_particles", block.variable<Boolean>("emitsParticles"))
             }
             if (block::class.simpleName == "TorchBlock") {
-                blockData.addProperty("flame_particle", Registry.PARTICLE_TYPE.getRawId(block.variable<ParticleEffect>("particle")!!.type))
+                block.variable<ParticleEffect>("particle")?.type?.let {
+                    blockData.addProperty("flame_particle", Registry.PARTICLE_TYPE.getRawId(it))
+                }
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
@@ -225,7 +227,7 @@ object BlockGenerator : Generator(
                     stateData.addProperty("is_opaque", state.isOpaque)
                 }
 
-                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString())
+                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.material].toString())
 
 
                 try {
