@@ -7,6 +7,7 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
@@ -88,7 +89,7 @@ object EntityGenerator : Generator(
 
             val entityClass = entity::class.java
 
-            entityData.addProperty("class", entityClass.simpleName)
+            entityData.addProperty("class", entityClass.realName)
             entityClassMappings[entityClass] = resourceLocation
 
             data.add(resourceLocation.toString(), entityData)

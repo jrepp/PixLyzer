@@ -64,4 +64,6 @@ object Util {
         return array
     }
 
+    val Class<*>.realName: String
+        get() = this.name.removePrefix(this.packageName).removePrefix(".")
 }

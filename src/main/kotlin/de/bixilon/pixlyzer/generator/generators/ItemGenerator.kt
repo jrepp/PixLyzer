@@ -8,6 +8,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util.nullCast
+import de.bixilon.pixlyzer.util.Util.realName
 import de.bixilon.pixlyzer.util.Util.toJsonArray
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -212,7 +213,7 @@ object ItemGenerator : Generator(
             }
 
 
-            itemData.addProperty("class", item::class.java.simpleName)
+            itemData.addProperty("class", item::class.java.realName)
 
 
             data.add(resourceLocation.toString(), itemData)

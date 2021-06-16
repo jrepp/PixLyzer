@@ -11,6 +11,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
+import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.block.Blocks
@@ -70,7 +71,7 @@ object BlockGenerator : Generator(
                 blockData.addProperty("has_dynamic_shape", block.hasDynamicBounds())
             }
 
-            blockData.addProperty("class", block::class.java.simpleName)
+            blockData.addProperty("class", block::class.java.realName)
 
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {

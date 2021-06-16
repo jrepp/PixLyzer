@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.fluid.EmptyFluid
 import net.minecraft.fluid.LavaFluid
 import net.minecraft.fluid.WaterFluid
@@ -63,6 +64,8 @@ object FluidGenerator : Generator(
                     TODO("Unknown fluid: $fluid")
                 }
             }
+
+            fluidData.addProperty("class", fluid::class.java.realName)
 
             if (render.size() > 0) {
                 fluidData.add("render", render)
