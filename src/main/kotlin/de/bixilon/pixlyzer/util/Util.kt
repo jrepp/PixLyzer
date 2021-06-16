@@ -66,4 +66,16 @@ object Util {
 
     val Class<*>.realName: String
         get() = this.name.removePrefix(this.packageName).removePrefix(".")
+
+    fun Class<*>.of(name: String): Boolean {
+        var `class` = this
+        while (`class` != Object::class.java) {
+            if (`class`.realName == name) {
+                return true
+            }
+
+            `class` = `class`.superclass
+        }
+        return false
+    }
 }

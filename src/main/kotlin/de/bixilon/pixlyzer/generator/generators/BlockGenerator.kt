@@ -11,6 +11,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
+import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -93,10 +94,10 @@ object BlockGenerator : Generator(
                 }
             }
 
-            if (block::class.simpleName == "CampfireBlock") {
+            if (block::class.java.of("CampfireBlock")) {
                 blockData.addProperty("lava_particles", block.variable<Boolean>("emitsParticles"))
             }
-            if (block::class.simpleName == "TorchBlock") {
+            if (block::class.java.of("TorchBlock")) {
                 block.variable<ParticleEffect>("particle")?.type?.let {
                     blockData.addProperty("flame_particle", Registry.PARTICLE_TYPE.getRawId(it))
                 }
