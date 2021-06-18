@@ -32,31 +32,9 @@ object FluidGenerator : Generator(
             when (fluid) {
                 is LavaFluid -> {
                     fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
-                    when (fluid) {
-                        is LavaFluid.Flowing -> {
-                            render.addProperty("texture", "block/lava_flow")
-                        }
-                        is LavaFluid.Still -> {
-                            render.addProperty("texture", "block/lava_still")
-                        }
-                        else -> {
-                            TODO()
-                        }
-                    }
                 }
                 is WaterFluid -> {
                     fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
-                    when (fluid) {
-                        is WaterFluid.Flowing -> {
-                            render.addProperty("texture", "block/water_flow")
-                        }
-                        is WaterFluid.Still -> {
-                            render.addProperty("texture", "block/water_still")
-                        }
-                        else -> {
-                            TODO()
-                        }
-                    }
                 }
                 is EmptyFluid -> {
                 }
