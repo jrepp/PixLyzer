@@ -9,6 +9,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.realName
+import de.bixilon.pixlyzer.util.Util.sort
 import de.bixilon.pixlyzer.util.Util.toJsonArray
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -110,7 +111,7 @@ object ItemGenerator : Generator(
                         effectiveMaterials.add(MaterialGenerator.MATERIALS.inverse()[material].toString())
                     }
                     if (effectiveMaterials.size() > 0) {
-                        itemData.add("effective_materials", effectiveMaterials)
+                        itemData.add("effective_materials", effectiveMaterials.sort())
                     }
                 }
             }

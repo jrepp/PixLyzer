@@ -1,6 +1,7 @@
 package de.bixilon.pixlyzer.util
 
 import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import net.minecraft.client.MinecraftClient
@@ -77,5 +78,21 @@ object Util {
             `class` = `class`.superclass
         }
         return false
+    }
+
+    fun JsonArray.sort(): JsonArray {
+        val elements: MutableList<JsonElement> = mutableListOf()
+
+        for (element in this) {
+            elements.add(element)
+        }
+
+        val output = JsonArray()
+        for (element in elements.toSortedSet { first: JsonElement, second: JsonElement ->
+            first.hashCode() - second.hashCode()
+        }) {
+            output.add(element)
+        }
+        return output
     }
 }
