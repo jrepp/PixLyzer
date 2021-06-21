@@ -7,7 +7,7 @@ If you are looking for a way to take a nicer look at the data, checkout [PixLyze
 
 ## Contributing
 
-I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.16.5`, `1.16.2`, `1.15.2`, `1.14.4`, gitlab ci will do so automatically). Also tell me, if I should regenerate the assets for older versions. If you are not sure what branch to choose: `yarn`. The `mojang` is old and won't be used anymore.
+I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.17`, `1.16.5`, `1.15.2`, `1.14.4`, gitlab ci will do so automatically). Also tell me, if I should regenerate the assets for older versions. If you are not sure what branch to choose: `yarn`. The `mojang` is old and won't be used anymore.
 
 ## Generated data
 
