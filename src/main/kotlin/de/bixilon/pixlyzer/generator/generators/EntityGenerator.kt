@@ -43,7 +43,7 @@ object EntityGenerator : Generator(
                 entityData.addProperty("can_spawn_far_from_player", it as Boolean)
             }
 
-            entityType.lootTableId.let {
+            entityType.getLootTableId().let {
                 entityData.addProperty("loot_table", it.toString())
             }
 
