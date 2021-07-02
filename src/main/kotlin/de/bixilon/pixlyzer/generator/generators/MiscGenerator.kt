@@ -12,13 +12,21 @@ object MiscGenerator : Generator(
 ) {
     override fun generate() {
         "fire_burn_chances".add {
+            val map: MutableMap<Int, Int> = mutableMapOf()
             for ((block, chance) in Blocks.FIRE.nullCast<FireBlock>()!!.burnChances) {
-                it.addProperty(Registry.BLOCK.getRawId(block).toString(), chance)
+                map[Registry.BLOCK.getRawId(block)] = chance
+            }
+            for ((blockId, chance) in map.toSortedMap()) {
+                it.addProperty(blockId.toString(), chance)
             }
         }
         "fire_spread_chances".add {
+            val map: MutableMap<Int, Int> = mutableMapOf()
             for ((block, chance) in Blocks.FIRE.nullCast<FireBlock>()!!.spreadChances) {
-                it.addProperty(Registry.BLOCK.getRawId(block).toString(), chance)
+                map[Registry.BLOCK.getRawId(block)] = chance
+            }
+            for ((blockId, chance) in map.toSortedMap()) {
+                it.addProperty(blockId.toString(), chance)
             }
         }
     }
