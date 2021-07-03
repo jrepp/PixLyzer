@@ -387,7 +387,7 @@ object BlockGenerator : Generator(
                             }
                         }
                         if (allTheSame) {
-                            stateData.addProperty("occlusion_shapes", firstFace)
+                            stateData.addProperty("occlusion_shape", firstFace)
                         } else {
                             stateData.add("occlusion_shape", occlusionJson)
                         }
