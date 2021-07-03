@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer
 
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
+import com.squareup.moshi.JsonWriter
 import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
@@ -9,6 +9,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
 import net.minecraft.util.registry.Registry
+import okio.Buffer
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -74,7 +75,7 @@ object PixLyzer {
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 
 
-        val all = JsonObject()
+        val all: MutableMap<String, Any> = mutableMapOf()
         for (generator in Generators.GENERATORS) {
             val startTime = System.currentTimeMillis()
             println("Starting ${generator.name}...")
@@ -86,7 +87,7 @@ object PixLyzer {
                 println("Skipping ${generator.name}: ${exception.message}")
                 continue
             }
-            if (generator.data.size() == 0) {
+            if (generator.entries == 0) {
                 if (generator.allowEmpty) {
                     continue
                 } else {
@@ -98,8 +99,8 @@ object PixLyzer {
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.name}.json")
 
-            writeJson("${outputDirectory.absolutePath}/${generator.name}", generator.data)
-            all.add(generator.name, generator.data)
+            writData("${outputDirectory.absolutePath}/${generator.name}", generator.data)
+            all[generator.name] = generator.data
 
 
             println("Done generating ${generator.name} in ${System.currentTimeMillis() - startTime}ms, generated ${generator.entries} entries.")
@@ -107,7 +108,7 @@ object PixLyzer {
 
         println("Writing all to file...")
 
-        writeJson("${outputDirectory.absolutePath}/all", all)
+        writData("${outputDirectory.absolutePath}/all", all)
 
         val encodedOutput = GSON.toJson(all).byteInputStream()
 
@@ -149,9 +150,9 @@ object PixLyzer {
 
             val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
 
-            assetsIndexJson.addProperty(versionId, hash)
+            assetsIndexJson[versionId] = hash
 
-            writeJson(assetsIndex.absolutePath, assetsIndexJson)
+            writData(assetsIndex.absolutePath, assetsIndexJson)
         } else {
             println("Can not find hash index file! Not indexing it.")
         }
@@ -159,14 +160,23 @@ object PixLyzer {
         println("Done in ${System.currentTimeMillis() - startTime}ms")
     }
 
-    private fun writeJson(path: String, data: JsonObject) {
-        val fileWriter = FileWriter("$path.json")
-        fileWriter.write(PRETTY_GSON.toJson(data))
-        fileWriter.close()
-
-        val minFileWriter = FileWriter("$path.min.json")
-        minFileWriter.write(GSON.toJson(data))
-        minFileWriter.close()
+    private fun writData(path: String, data: Any) {
+        Buffer().let {
+            val jsonWriter: JsonWriter = JsonWriter.of(it)
+            jsonWriter.indent = "  "
+            Util.MOSHI.adapter(Any::class.java).toJson(jsonWriter, data)
+            val fileWriter = FileWriter("$path.json")
+            fileWriter.write(it.readUtf8())
+            fileWriter.close()
+        }
+        Buffer().let {
+            val jsonWriter: JsonWriter = JsonWriter.of(it)
+            Util.MOSHI.adapter(Any::class.java).toJson(jsonWriter, data)
+            val fileWriter = FileWriter("$path.min.json")
+            fileWriter.write(it.readUtf8())
+            fileWriter.close()
+        }
+        // ToDo: NBT
     }
 
 

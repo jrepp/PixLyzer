@@ -1,10 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.util.math.Box
 import net.minecraft.util.shape.VoxelShape
 
@@ -14,8 +12,8 @@ object VoxelShapeGenerator : Generator(
     private val AABBS: MutableMap<Box, Int> = mutableMapOf()
 
     override fun generate() {
-        val shapes = JsonArray()
-        val shapeList: MutableList<JsonElement> = mutableListOf()
+        val shapes = mutableListOf<Any>()
+        val shapeList: MutableList<Any> = mutableListOf()
 
         for ((voxelShape, id) in BlockGenerator.VOXEL_SHAPES) {
             shapeList.add(id, voxelShape)
@@ -23,35 +21,35 @@ object VoxelShapeGenerator : Generator(
         for (voxelShape in shapeList) {
             shapes.add(voxelShape)
         }
-        data.add("shapes", shapes)
+        data["shapes"] = shapes
 
 
-        val aabbs = JsonArray()
+        val aabbs = mutableListOf<Any>()
         val aabbList: MutableList<Box> = mutableListOf()
         for ((aabb, index) in AABBS) {
             aabbList.add(index, aabb)
         }
         for (aabb in aabbList) {
-            aabbs.add(aabb.serialize())
+            aabbs += aabb.serialize()
         }
-        data.add("aabbs", aabbs)
+        data["aabbs"] = aabbs
     }
 
 
-    fun VoxelShape.serialize(): JsonElement {
-        val json = JsonArray()
+    fun VoxelShape.serialize(): Any {
+        val json = mutableListOf<Any>()
         forEachBox { x1, y1, z1, x2, y2, z2 ->
             val aabb = Box(x1, y1, z1, x2, y2, z2)
             val index = AABBS.getOrPut(aabb) { AABBS.size }
             json.add(index)
         }
-        if (json.size() == 1) {
+        if (json.size == 1) {
             return json[0]
         }
         return json
     }
 
-    private fun Box.serialize(): JsonObject {
+    private fun Box.serialize(): MutableMap<Any, Any> {
         val minX = AABB_MIN_X_FIELD.getDouble(this)
         val minY = AABB_MIN_Y_FIELD.getDouble(this)
         val minZ = AABB_MIN_Z_FIELD.getDouble(this)
@@ -59,27 +57,27 @@ object VoxelShapeGenerator : Generator(
         val maxX = AABB_MAX_X_FIELD.getDouble(this)
         val maxY = AABB_MAX_Y_FIELD.getDouble(this)
         val maxZ = AABB_MAX_Z_FIELD.getDouble(this)
-        val json = JsonObject()
+        val json = compound()
 
-        val from = JsonArray()
+        val from = mutableListOf<Any>()
         from.add(minX)
         from.add(minY)
         from.add(minZ)
         if (minX == minY && minY == minZ) {
-            json.addProperty("from", minX)
+            json["from"] = minX
         } else {
-            json.add("from", from)
+            json["from"] = from
         }
 
-        val to = JsonArray()
+        val to = mutableListOf<Any>()
         to.add(maxX)
         to.add(maxY)
         to.add(maxZ)
 
         if (maxX == maxY && maxY == maxZ) {
-            json.addProperty("to", maxX)
+            json["to"] = maxX
         } else {
-            json.add("to", to)
+            json["to"] = to
         }
 
         return json

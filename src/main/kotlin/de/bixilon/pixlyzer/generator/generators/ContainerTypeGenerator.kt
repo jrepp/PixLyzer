@@ -1,9 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.entity.player.PlayerInventory
@@ -15,15 +15,15 @@ object ContainerTypeGenerator : Generator(
     override fun generate() {
         for (containerType in CONTAINER_TYPE_REGISTRY) {
             val resourceLocation = CONTAINER_TYPE_REGISTRY.getId(containerType)!!
-            val containerTypeData = JsonObject()
-            containerTypeData.addProperty("id", CONTAINER_TYPE_REGISTRY.getRawId(containerType))
+            val containerTypeData = compound()
+            containerTypeData["id"] = CONTAINER_TYPE_REGISTRY.getRawId(containerType)
 
             // val container = containerType.factory.create(0, PLAYER_INVENTORY)
 
-            // containerTypeData.addProperty("slots", container.slots.size): ToDo: Remove player inventory
+            // containerTypeData["slots"] =  container.slots.size: ToDo: Remove player inventory
 
 
-            data.add(resourceLocation.toString(), containerTypeData)
+            data[resourceLocation.toString()] = containerTypeData
         }
     }
 

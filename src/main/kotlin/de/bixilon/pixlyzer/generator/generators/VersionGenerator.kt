@@ -9,13 +9,13 @@ object VersionGenerator : Generator(
     override fun generate() {
         val version = MinecraftVersion.create()
 
-        data.addProperty("id", version.id)
-        data.addProperty("name", version.name)
-        data.addProperty("stable", version.isStable)
-        data.addProperty("world_version", version.worldVersion)
-        data.addProperty("protocol_version", version.protocolVersion)
-        data.addProperty("pack_version", version.packVersion)
-        data.addProperty("build_time", version.buildTime.toString())
-        data.addProperty("release_target", version.releaseTarget)
+        data["id"] = version.id
+        data["name"] = version.name
+        data["stable"] = version.isStable
+        data["world_version"] = version.worldVersion
+        data["protocol_version"] = version.protocolVersion
+        data["pack_version"] = version.packVersion
+        data["build_time"] = version.buildTime.toString()
+        data["release_target"] = version.releaseTarget
     }
 }

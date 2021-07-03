@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators.enums
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.enchantment.EnchantmentTarget
 
 object EnchantmentTargetsGenerator : Generator(
@@ -9,11 +9,11 @@ object EnchantmentTargetsGenerator : Generator(
 ) {
     override fun generate() {
         for (target in EnchantmentTarget.values()) {
-            val enchantmentTargetData = JsonObject()
+            val enchantmentTargetData = compound()
 
-            enchantmentTargetData.addProperty("name", target.name)
+            enchantmentTargetData["name"] = target.name
 
-            data.add(target.ordinal.toString(), enchantmentTargetData)
+            data[target.ordinal.toString()] = enchantmentTargetData
 
         }
     }

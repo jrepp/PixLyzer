@@ -1,16 +1,14 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.listCast
 import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.realName
-import de.bixilon.pixlyzer.util.Util.sort
-import de.bixilon.pixlyzer.util.Util.toJsonArray
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.block.Material
@@ -30,40 +28,40 @@ object ItemGenerator : Generator(
     override fun generate() {
         for (item in Registry.ITEM) {
             val resourceLocation = Registry.ITEM.getId(item)
-            val itemData = JsonObject()
-            itemData.addProperty("id", Registry.ITEM.getRawId(item))
+            val itemData = compound()
+            itemData["id"] = Registry.ITEM.getRawId(item)
             item.group?.let {
-                itemData.addProperty("category", CreativeInventoryTabGenerator.CATEGORY_ID_FIELD.getInt(it))
+                itemData["category"] = CreativeInventoryTabGenerator.CATEGORY_ID_FIELD.getInt(it)
             }
-            itemData.addProperty("rarity", item.getRarity(ItemStack.EMPTY).ordinal)
-            itemData.addProperty("max_stack_size", item.maxCount)
-            itemData.addProperty("max_damage", item.maxDamage)
+            itemData["rarity"] = item.getRarity(ItemStack.EMPTY).ordinal
+            itemData["max_stack_size"] = item.maxCount
+            itemData["max_damage"] = item.maxDamage
             IS_FIRE_RESISTANT_FIELD?.let {
-                itemData.addProperty("is_fire_resistant", it.getBoolean(item))
+                itemData["is_fire_resistant"] = it.getBoolean(item)
             }
-            itemData.addProperty("is_complex", item.isNetworkSynced)
+            itemData["is_complex"] = item.isNetworkSynced
             item.translationKey?.let {
-                itemData.addProperty("translation_key", it)
+                itemData["translation_key"] = it
             }
             item.foodComponent?.let {
-                itemData.add("food_properties", it.serialize())
+                itemData["food_properties"] = it.serialize()
             }
-            // itemData.addProperty("default_destroy_speed", item.getDestroySpeed(ItemStack.EMPTY, Registry.BLOCK.get(Registry.BLOCK.defaultKey).defaultBlockState()))
+            // itemData["default_destroy_speed"] =  item.getDestroySpeed(ItemStack.EMPTY, Registry.BLOCK.get(Registry.BLOCK.defaultKey.defaultBlockState()))
 
 
             if (item is BlockItem) {
-                itemData.addProperty("block", Registry.BLOCK.getRawId(item.block))
+                itemData["block"] = Registry.BLOCK.getRawId(item.block)
             }
             if (item is ToolItem) {
-                itemData.addProperty("uses", item.material.durability)
-                itemData.addProperty("speed", TOOL_ITEM_MINING_SPEED_GETTER.invoke(item.material) as Float)
-                itemData.addProperty("attack_damage_bonus", item.material.attackDamage)
-                itemData.addProperty("level", item.material.miningLevel)
-                itemData.addProperty("enchantment_value", item.material.enchantability)
-                // ToDo itemData.addProperty("repair_ingredient", item.tier.repairIngredient.serialize())
+                itemData["uses"] = item.material.durability
+                itemData["speed"] = TOOL_ITEM_MINING_SPEED_GETTER.invoke(item.material) as Float
+                itemData["attack_damage_bonus"] = item.material.attackDamage
+                itemData["level"] = item.material.miningLevel
+                itemData["enchantment_value"] = item.material.enchantability
+                // ToDo itemData["repair_ingredient"] =  item.tier.repairIngredient.serialize()
             }
             if (item is MiningToolItem) {
-                val blocks = JsonArray()
+                val blocks = mutableListOf<Int>()
                 (DIGGER_ITEM_BLOCKS_FIELD.get(item)?.let {
                     val ret = if (it is Tag<*>) {
                         null // ToDo
@@ -77,88 +75,88 @@ object ItemGenerator : Generator(
                         blocks.add(Registry.BLOCK.getRawId(block))
                     }
                 }
-                if (blocks.size() > 0) {
-                    itemData.add("diggable_blocks", blocks)
+                if (blocks.size > 0) {
+                    itemData["diggable_blocks"] = blocks
                 }
-                itemData.addProperty("speed", DIGGER_ITEM_SPEED_FIELD.getFloat(item))
-                itemData.addProperty("attack_damage", DIGGER_ITEM_ATTACK_DAMAGE.getFloat(item))
+                itemData["speed"] = DIGGER_ITEM_SPEED_FIELD.getFloat(item)
+                itemData["attack_damage"] = DIGGER_ITEM_ATTACK_DAMAGE.getFloat(item)
             }
             if (item is ArmorItem) {
-                itemData.addProperty("equipment_slot", (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.lowercase(Locale.getDefault()))
-                itemData.addProperty("defense", item.protection)
-                itemData.addProperty("toughness", ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item))
-                itemData.addProperty("armor_material", item.material.name.lowercase(Locale.getDefault()))
+                itemData["equipment_slot"] = (ARMOR_ITEM_EQUIPMENT_SLOT_FIELD.get(item) as EquipmentSlot).name.lowercase(Locale.getDefault())
+                itemData["defense"] = item.protection
+                itemData["toughness"] = ARMOR_ITEM_TOUGHNESS_FIELD.getFloat(item)
+                itemData["armor_material"] = item.material.name.lowercase(Locale.getDefault())
                 ARMOR_ITEM_KNOCKBACK_RESISTANCE?.getFloat(item)?.let {
-                    itemData.addProperty("knockback_resistance", it)
+                    itemData["knockback_resistance"] = it
                 }
             }
 
             if (item is AxeItem) {
-                val strippables = JsonObject()
+                val strippables = compound()
                 (AXE_ITEM_STRIPPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
                     for ((origin, target) in it) {
-                        strippables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Registry.BLOCK.getRawId(target))
+                        strippables[Registry.BLOCK.getRawId(origin)] = Registry.BLOCK.getRawId(target)
                     }
                 }
-                if (strippables.size() > 0) {
-                    itemData.add("strippables_blocks", strippables)
+                if (strippables.isNotEmpty()) {
+                    itemData["strippables_blocks"] = strippables
                 }
 
                 AXE_EFFECTIVE_MATERIALS?.get(item)?.nullCast<Collection<Material>>()?.let {
-                    val effectiveMaterials = JsonArray()
+                    val effectiveMaterials = mutableListOf<String>()
 
                     for (material in it) {
                         effectiveMaterials.add(MaterialGenerator.MATERIALS.inverse()[material].toString())
                     }
-                    if (effectiveMaterials.size() > 0) {
-                        itemData.add("effective_materials", effectiveMaterials.sort())
+                    if (effectiveMaterials.size > 0) {
+                        itemData["effective_materials"] = effectiveMaterials.toSortedSet()
                     }
                 }
             }
             if (item is BucketItem) {
                 (BUCKED_ITEM_CONTENT_FIELD.get(item) as Fluid?)?.let {
-                    itemData.addProperty("bucked_fluid_type", Registry.FLUID.getRawId(it))
+                    itemData["bucked_fluid_type"] = Registry.FLUID.getRawId(it)
                 }
             }
             if (item is DyeItem) {
-                itemData.addProperty("dye_color", item.color.name.lowercase(Locale.getDefault()))
+                itemData["dye_color"] = item.color.name.lowercase(Locale.getDefault())
             }
             if (item::class.java == MOB_BUCKED_ITEM_CLASS) {
                 (MOB_BUCKED_ITEM_TYPE_FIELD?.get(item) as EntityType<*>?)?.let {
-                    itemData.addProperty("bucket_fish_type", Registry.ENTITY_TYPE.getRawId(it))
+                    itemData["bucket_fish_type"] = Registry.ENTITY_TYPE.getRawId(it)
                 }
                 (MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD?.get(item) as SoundEvent?)?.let {
-                    itemData.addProperty("bucket_empty_sound", Registry.SOUND_EVENT.getRawId(it))
+                    itemData["bucket_empty_sound"] = Registry.SOUND_EVENT.getRawId(it)
                 }
             }
             if (item is HoeItem) {
-                val tillables = JsonObject()
+                val tillables = compound()
                 try {
                     HOE_ITEM_TILLABLES_FIELD.get(item).nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
                         for ((origin, target) in it) {
-                            tillables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
-                            tillables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
+                            tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
+                            tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
                         }
                     }
                 } catch (exception: ClassCastException) {
                 }
-                if (tillables.size() > 0) {
-                    itemData.add("tillables_block_states", tillables)
+                if (tillables.isNotEmpty()) {
+                    itemData["tillables_block_states"] = tillables
                 }
             }
             if (item is HorseArmorItem) {
-                itemData.addProperty("horse_protection", item.bonus)
-                itemData.addProperty("horse_texture", item.entityTexture.toString())
+                itemData["horse_protection"] = item.bonus
+                itemData["horse_texture"] = item.entityTexture.toString()
             }
             if (item is ShovelItem) {
-                val flattenables = JsonObject()
+                val flattenables = compound()
                 (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
                     for ((origin, target) in it) {
-                        flattenables.addProperty(Registry.BLOCK.getRawId(origin).toString(), Block.getRawIdFromState(target))
+                        flattenables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
                     }
                 }
-                if (flattenables.size() > 0) {
-                    itemData.add("flattenables_block_states", flattenables)
+                if (flattenables.isNotEmpty()) {
+                    itemData["flattenables_block_states"] = flattenables
                 }
             }
             let {
@@ -184,50 +182,50 @@ object ItemGenerator : Generator(
                         }
                     }
                     if (diggableStates.isNotEmpty()) {
-                        itemData.add("diggable_states", diggableStates.toJsonArray())
+                        itemData["diggable_states"] = diggableStates.toSortedSet()
                     }
                     if (diggableBlocks.isNotEmpty()) {
-                        itemData["diggable_blocks"]?.asJsonArray?.let {
+                        itemData["diggable_blocks"]?.listCast<Int>()?.let {
                             // merge and remove duplicates
                             for (id in it) {
-                                diggableBlocks.add(id.asInt)
+                                diggableBlocks.add(id)
                             }
                         }
-                        itemData.add("diggable_blocks", diggableBlocks.toJsonArray())
+                        itemData["diggable_blocks"] = diggableBlocks.toSortedSet()
                     }
                 }
             }
             if (item is SpawnEggItem) {
-                itemData.addProperty("spawn_egg_color_1", item.getColor(0))
-                itemData.addProperty("spawn_egg_color_2", item.getColor(1))
+                itemData["spawn_egg_color_1"] = item.getColor(0)
+                itemData["spawn_egg_color_2"] = item.getColor(1)
                 (SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
-                    itemData.addProperty("spawn_egg_entity_type", Registry.ENTITY_TYPE.getRawId(it))
+                    itemData["spawn_egg_entity_type"] = Registry.ENTITY_TYPE.getRawId(it)
                 }
             }
             if (item is SwordItem) {
-                itemData.addProperty("attack_damage", item.attackDamage)
+                itemData["attack_damage"] = item.attackDamage
             }
 
             if (item is MusicDiscItem) {
-                itemData.addProperty("analog_output", item.comparatorOutput)
-                itemData.addProperty("sound", Registry.SOUND_EVENT.getRawId(item.sound))
+                itemData["analog_output"] = item.comparatorOutput
+                itemData["sound"] = Registry.SOUND_EVENT.getRawId(item.sound)
             }
 
 
-            itemData.addProperty("class", item::class.java.realName)
+            itemData["class"] = item::class.java.realName
 
 
-            data.add(resourceLocation.toString(), itemData)
+            data[resourceLocation.toString()] = itemData
         }
     }
 
-    private fun FoodComponent.serialize(): JsonObject {
-        val data = JsonObject()
-        data.addProperty("nutrition", hunger)
-        data.addProperty("saturation_modifier", saturationModifier)
-        data.addProperty("is_meat", isMeat)
-        data.addProperty("can_always_eat", isAlwaysEdible)
-        data.addProperty("fast_food", isSnack)
+    private fun FoodComponent.serialize(): MutableMap<Any, Any> {
+        val data = compound()
+        data["nutrition"] = hunger
+        data["saturation_modifier"] = saturationModifier
+        data["is_meat"] = isMeat
+        data["can_always_eat"] = isAlwaysEdible
+        data["fast_food"] = isSnack
         return data
     }
 

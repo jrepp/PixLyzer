@@ -1,15 +1,21 @@
 package de.bixilon.pixlyzer.util
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import com.squareup.moshi.JsonAdapter
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.Types
 import net.minecraft.client.MinecraftClient
+import java.io.BufferedReader
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
 
+
 object Util {
+    val MOSHI = Moshi.Builder()
+        .build()
+
+    val MAP_ADAPTER: JsonAdapter<MutableMap<String, Any>> = MOSHI.adapter(Types.newParameterizedType(MutableMap::class.java, String::class.java, Any::class.java))
+
     fun <T> forceClassInit(clazz: Class<T>) {
         try {
             Class.forName(clazz.name, true, clazz.classLoader)
@@ -18,18 +24,12 @@ object Util {
         }
     }
 
-    fun readJsonResource(path: String): JsonObject {
-        val reader = InputStreamReader(Util::class.java.getResourceAsStream("/$path"))
-        val json: JsonObject = JsonParser().parse(reader).asJsonObject
-        reader.close()
-        return json
+    fun readJsonResource(path: String): MutableMap<String, Any> {
+        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(Util::class.java.getResourceAsStream("/$path")!!))))!!
     }
 
-    fun readJsonFile(path: String): JsonObject {
-        val reader = InputStreamReader(FileInputStream(path))
-        val json: JsonObject = JsonParser().parse(reader).asJsonObject
-        reader.close()
-        return json
+    fun readJsonFile(path: String): MutableMap<String, Any> {
+        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(FileInputStream(path)))))!!
     }
 
     fun byteArrayToHexString(byteArray: ByteArray): String {
@@ -40,13 +40,22 @@ object Util {
         return result.toString()
     }
 
-
-    fun readJsonMinecraftResource(path: String): JsonObject {
-        val inputStream = MinecraftClient::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
-        val reader = InputStreamReader(inputStream)
-        val json: JsonObject = JsonParser().parse(reader).asJsonObject
+    private fun readReader(reader: BufferedReader): String {
+        val stringBuilder = StringBuilder()
+        var line: String?
+        while (reader.readLine().also { line = it } != null) {
+            stringBuilder.append(line)
+            stringBuilder.append('\n')
+        }
+        stringBuilder.deleteCharAt(stringBuilder.length - 1)
         reader.close()
-        return json
+        return stringBuilder.toString()
+    }
+
+
+    fun readJsonMinecraftResource(path: String): MutableMap<String, Any> {
+        val inputStream = MinecraftClient::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
+        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(inputStream))))!!
     }
 
     inline fun <reified T> Any.nullCast(): T? {
@@ -54,15 +63,6 @@ object Util {
             return this
         }
         return null
-    }
-
-    fun Set<Int>.toJsonArray(): JsonArray {
-        val sorted = this.toSortedSet()
-        val array = JsonArray()
-        for (value in sorted) {
-            array.add(value)
-        }
-        return array
     }
 
     val Class<*>.realName: String
@@ -80,19 +80,24 @@ object Util {
         return false
     }
 
-    fun JsonArray.sort(): JsonArray {
-        val elements: MutableList<JsonElement> = mutableListOf()
 
-        for (element in this) {
-            elements.add(element)
-        }
+    fun compound(vararg pairs: Pair<Any, Any>): MutableMap<Any, Any> {
+        return mutableMapOf(*pairs)
+    }
 
-        val output = JsonArray()
-        for (element in elements.toSortedSet { first: JsonElement, second: JsonElement ->
-            first.hashCode() - second.hashCode()
-        }) {
-            output.add(element)
+    fun Any.mapCast(): MutableMap<Any, Any>? {
+        try {
+            return this as MutableMap<Any, Any>
+        } catch (ignored: ClassCastException) {
         }
-        return output
+        return null
+    }
+
+    fun <T> Any.listCast(): MutableList<T>? {
+        try {
+            return this as MutableList<T>
+        } catch (ignored: ClassCastException) {
+        }
+        return null
     }
 }

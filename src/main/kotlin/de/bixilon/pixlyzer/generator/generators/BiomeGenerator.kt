@@ -1,10 +1,11 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.Util.mapCast
+import de.bixilon.pixlyzer.util.Util.nullCast
 import net.minecraft.sound.SoundEvent
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
@@ -17,88 +18,91 @@ object BiomeGenerator : Generator(
 ) {
     override fun generate() {
         for ((resourceLocation, id, biome) in getBiomes()) {
-            val biomeData = JsonObject()
-            biomeData.addProperty("id", id)
-            biomeData.addProperty("depth", biome.depth)
-            biomeData.addProperty("scale", biome.scale)
-            biomeData.addProperty("water_color", biome.getWaterColor())  // do not cleanuo!
-            biomeData.addProperty("water_fog_color", biome.getWaterFogColor())
-            biomeData.addProperty("category", biome.category.ordinal)
+            val biomeData: MutableMap<Any, Any> = mutableMapOf(
+                "id" to id,
+                "depth" to biome.depth,
+                "scale" to biome.scale,
+                "water_color" to biome.getWaterColor(), // do not cleanuo!
+                "water_fog_color" to biome.getWaterFogColor(), // do not cleanuo!
+                "category" to biome.category.ordinal,
+            )
             val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
-            biomeData.addProperty("precipitation", (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal)
-            biomeData.addProperty("temperature", TEMPERATURE_FIELD.getFloat(climateParameters))
-            (TEMPERATURE_MODIFIER_FIELD?.get(climateParameters) as Enum<*>?)?.let {
-                biomeData.addProperty("temperature_modifier", it.name)
+            (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal?.let {
+                biomeData["precipitation"] = it
             }
-            biomeData.addProperty("downfall", DOWNFALL_FIELD.getFloat(climateParameters))
+            biomeData["temperature"] = TEMPERATURE_FIELD.getFloat(climateParameters)
+            (TEMPERATURE_MODIFIER_FIELD?.get(climateParameters) as Enum<*>?)?.let {
+                biomeData["temperature_modifier"] = it.name
+            }
+            biomeData["downfall"] = DOWNFALL_FIELD.getFloat(climateParameters)
 
 
             getField(Biome::class.java, "effects")?.get(biome)?.let {
                 FOG_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
-                    biomeData.addProperty("fog_color", it)
+                    biomeData["fog_color"] = it
                 }
                 WATER_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
-                    biomeData.addProperty("water_color", it)
+                    biomeData["water_color"] = it
                 }
                 WATER_FOG_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
-                    biomeData.addProperty("water_fog_color", it)
+                    biomeData["water_fog_color"] = it
                 }
                 SKY_COLOR_SPECIAL_EFFECTS_FIELD?.getInt(it)?.let {
-                    biomeData.addProperty("sky_color", it)
+                    biomeData["sky_color"] = it
                 }
                 (FOLIAGE_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Int>?)?.ifPresent {
-                    biomeData.addProperty("foliage_color_override", it)
+                    biomeData["foliage_color_override"] = it
                 }
                 (GRASS_COLOR_OVERRIDE_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Int>?)?.ifPresent {
-                    biomeData.addProperty("grass_color_override", it)
+                    biomeData["grass_color_override"] = it
                 }
                 (GRASS_COLOR_MODIFIER_SPECIAL_EFFECTS_FIELD?.get(it) as Enum<*>?)?.name?.let {
-                    biomeData.addProperty("grass_color_modifier", it)
+                    biomeData["grass_color_modifier"] = it
                 }
 
                 (AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<SoundEvent>?)?.ifPresent {
-                    biomeData.addProperty("ambient_sound_event_loop", Registry.SOUND_EVENT.getRawId(it))
+                    biomeData["ambient_sound_event_loop"] = Registry.SOUND_EVENT.getRawId(it)
                 }
 
                 (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
-                    biomeData.addProperty("background_music", Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent))
+                    biomeData["background_music"] = Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent)
                 }
             }
 
-            if (!biomeData.has("foliage_color_override")) {
+            if (biomeData["foliage_color_override"] == null) {
                 // calculate color overrider
                 try {
-                    biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_AT_METHOD_METHOD!!.invoke(biome, null) as Int)
+                    biomeData["foliage_color_override"] = FOLIAGE_COLOR_AT_METHOD_METHOD!!.invoke(biome, null) as Int
                 } catch (exception: Exception) {
                     try {
-                        biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_METHOD!!.invoke(biome) as Int)
+                        biomeData["foliage_color_override"] = FOLIAGE_COLOR_METHOD!!.invoke(biome) as Int
                     } catch (exception: Exception) {
                     }
                 }
             }
-            biomeData["foliage_color_override"]?.let {
-                if (it.asInt == 0) {
+            biomeData["foliage_color_override"]?.nullCast<Int>()?.let {
+                if (it == 0) {
                     biomeData.remove("foliage_color_override")
                 }
             }
-            if (!biomeData.has("grass_color_override")) {
+            if (biomeData["grass_color_override"] == null) {
                 try {
-                    biomeData.addProperty("grass_color_override", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
+                    biomeData["grass_color_override"] = GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int
                 } catch (exception: Exception) {
                 }
             }
-            if (!biomeData.has("sky_color")) {
+            if (biomeData["sky_color"] == null) {
                 BIOME_SKY_COLOR_FIELD?.getInt(biome)?.let {
-                    biomeData.addProperty("sky_color", it)
+                    biomeData["sky_color"] = it
                 } ?: let {
                     SKY_COLOR_GETTER?.invoke(biome)
                 } ?: let {
-                    biomeData.addProperty("sky_color", SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int)
+                    biomeData["sky_color"] = SKY_COLOR_FUNCTION!!.invoke(biome, 0.0f) as Int
                 }
             }
 
-            data.add(resourceLocation.toString(), biomeData)
+            data[resourceLocation.toString()] = biomeData
         }
     }
 
@@ -170,9 +174,9 @@ object BiomeGenerator : Generator(
 
 
     override fun test() {
-        data["minecraft:ocean"].asJsonObject
-        data["minecraft:taiga"].asJsonObject
+        data["minecraft:ocean"]!!
+        data["minecraft:taiga"]!!
 
-        check(data["minecraft:swamp"].asJsonObject["foliage_color_override"].asInt == 6975545)
+        check(data["minecraft:swamp"]!!.mapCast()!!["foliage_color_override"] == 6975545)
     }
 }

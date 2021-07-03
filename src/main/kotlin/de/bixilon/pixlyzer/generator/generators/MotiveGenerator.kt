@@ -1,8 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.decoration.painting.PaintingMotive
 import net.minecraft.util.registry.Registry
 
@@ -12,13 +12,13 @@ object MotiveGenerator : Generator(
     override fun generate() {
         for (motive in MOTIVE_REGISTRY) {
             val resourceLocation = MOTIVE_REGISTRY.getId(motive)
-            val motiveData = JsonObject()
-            motiveData.addProperty("id", MOTIVE_REGISTRY.getRawId(motive))
+            val motiveData = compound()
+            motiveData["id"] = MOTIVE_REGISTRY.getRawId(motive)
 
-            motiveData.addProperty("width", motive.width)
-            motiveData.addProperty("height", motive.height)
+            motiveData["width"] = motive.width
+            motiveData["height"] = motive.height
 
-            data.add(resourceLocation.toString(), motiveData)
+            data[resourceLocation.toString()] = motiveData
         }
     }
 

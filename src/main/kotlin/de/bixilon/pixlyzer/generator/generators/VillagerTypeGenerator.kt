@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.util.registry.Registry
 
 object VillagerTypeGenerator : Generator(
@@ -10,10 +10,10 @@ object VillagerTypeGenerator : Generator(
     override fun generate() {
         for (villagerType in Registry.VILLAGER_TYPE) {
             val resourceLocation = Registry.VILLAGER_TYPE.getId(villagerType)
-            val villagerTypeData = JsonObject()
-            villagerTypeData.addProperty("id", Registry.VILLAGER_TYPE.getRawId(villagerType))
+            val villagerTypeData = compound()
+            villagerTypeData["id"] = Registry.VILLAGER_TYPE.getRawId(villagerType)
 
-            data.add(resourceLocation.toString(), villagerTypeData)
+            data[resourceLocation.toString()] = villagerTypeData
         }
     }
 }

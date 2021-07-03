@@ -1,6 +1,5 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.Util.nullCast
 import net.minecraft.block.Blocks
@@ -12,33 +11,30 @@ object MiscGenerator : Generator(
 ) {
     override fun generate() {
         "fire_burn_chances".add {
-            val map: MutableMap<Int, Int> = mutableMapOf()
             for ((block, chance) in Blocks.FIRE.nullCast<FireBlock>()!!.burnChances) {
-                map[Registry.BLOCK.getRawId(block)] = chance
-            }
-            for ((blockId, chance) in map.toSortedMap()) {
-                it.addProperty(blockId.toString(), chance)
+                it[Registry.BLOCK.getRawId(block)] = chance
             }
         }
         "fire_spread_chances".add {
-            val map: MutableMap<Int, Int> = mutableMapOf()
             for ((block, chance) in Blocks.FIRE.nullCast<FireBlock>()!!.spreadChances) {
-                map[Registry.BLOCK.getRawId(block)] = chance
-            }
-            for ((blockId, chance) in map.toSortedMap()) {
-                it.addProperty(blockId.toString(), chance)
+                it[Registry.BLOCK.getRawId(block)] = chance
             }
         }
     }
 
 
-    fun String.add(generator: (json: JsonObject) -> Unit) {
-        val json = JsonObject()
+    fun String.add(generator: (json: MutableMap<Any, Any>) -> Unit) {
+        val json: MutableMap<Any, Any> = mutableMapOf()
         try {
             generator(json)
         } catch (exception: Throwable) {
             throw Exception("Misc generator failed in $this", exception)
         }
-        data.add(this, json)
+        data[this] = json.toSortedMap { a, b ->
+            if (a is Int && b is Int) {
+                return@toSortedMap a - b
+            }
+            return@toSortedMap 0
+        }
     }
 }

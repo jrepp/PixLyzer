@@ -1,6 +1,5 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.world.biome.Biome
 
@@ -9,10 +8,9 @@ object BiomeCategoryGenerator : Generator(
 ) {
     override fun generate() {
         for (biomeCategory in Biome.Category.values()) {
-            val biomeCategoryData = JsonObject()
-            biomeCategoryData.addProperty("name", biomeCategory.name)
-
-            data.add(biomeCategory.ordinal.toString(), biomeCategoryData)
+            data[biomeCategory.ordinal] = mutableMapOf(
+                "name" to biomeCategory.name
+            )
         }
     }
 

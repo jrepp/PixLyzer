@@ -1,9 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import com.google.common.collect.HashBiMap
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Material
 import net.minecraft.util.Identifier
 import java.lang.reflect.Modifier
@@ -14,23 +14,23 @@ object MaterialGenerator : Generator(
 ) {
     override fun generate() {
         for ((resourceLocation, material) in MATERIALS) {
-            val materialData = JsonObject()
+            val materialData = compound()
             val color = MATERIAL_GET_COLOR_METHOD.invoke(material)
             val colorColor = color::class.java.getDeclaredField("color").getInt(color)
-            materialData.addProperty("color", colorColor)
-            materialData.addProperty("push_reaction", material.pistonBehavior.name.lowercase(Locale.getDefault()))
-            materialData.addProperty("blocks_motion", material.blocksMovement())
-            materialData.addProperty("flammable", material.isBurnable)
-            materialData.addProperty("liquid", material.isLiquid)
+            materialData["color"] = colorColor
+            materialData["push_reaction"] = material.pistonBehavior.name.lowercase(Locale.getDefault())
+            materialData["blocks_motion"] = material.blocksMovement()
+            materialData["flammable"] = material.isBurnable
+            materialData["liquid"] = material.isLiquid
             IS_SOFT_MATERIAL_FIELD?.let {
-                materialData.addProperty("is_soft", it.getBoolean(material))
+                materialData["is_soft"] = it.getBoolean(material)
             }
-            materialData.addProperty("solid_blocking", material.blocksLight())
-            materialData.addProperty("replaceable", material.isReplaceable)
-            materialData.addProperty("solid", material.isSolid)
+            materialData["solid_blocking"] = material.blocksLight()
+            materialData["replaceable"] = material.isReplaceable
+            materialData["solid"] = material.isSolid
 
 
-            data.add(resourceLocation.toString(), materialData)
+            data[resourceLocation.toString()] = materialData
         }
     }
 

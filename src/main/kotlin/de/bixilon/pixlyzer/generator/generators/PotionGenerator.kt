@@ -1,9 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.effect.StatusEffectInstance
 import net.minecraft.potion.Potion
 import net.minecraft.util.registry.Registry
@@ -14,43 +13,43 @@ object PotionGenerator : Generator(
     override fun generate() {
         for (potion in Registry.POTION) {
             val resourceLocation = Registry.POTION.getId(potion)
-            val potionData = JsonObject()
+            val potionData = compound()
 
-            potionData.addProperty("id", Registry.POTION.getRawId(potion))
+            potionData["id"] = Registry.POTION.getRawId(potion)
 
             (POTION_NAME_FIELD.get(potion) as String?)?.let {
-                potionData.addProperty("name", it)
+                potionData["name"] = it
             }
 
-            val effects = JsonArray()
+            val effects = mutableListOf<Any>()
 
             for (effect in potion.getEffects()) {
-                effects.add(effect.serialize())
+                effects += effect.serialize()
             }
-            if (effects.size() > 0) {
-                potionData.add("effects", effects)
+            if (effects.size > 0) {
+                potionData["effects"] = effects
             }
 
-            data.add(resourceLocation.toString(), potionData)
+            data[resourceLocation.toString()] = potionData
         }
     }
 
     val POTION_NAME_FIELD = getField(Potion::class.java, "baseName", "name")!!
 
 
-    private fun StatusEffectInstance.serialize(): JsonObject {
-        val mobEffect = JsonObject()
+    private fun StatusEffectInstance.serialize(): MutableMap<Any, Any> {
+        val mobEffect = compound()
 
         effectType.let {
-            mobEffect.addProperty("effect", StatusEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString())
+            mobEffect["effect"] = StatusEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString()
         }
 
-        mobEffect.addProperty("duration", duration)
-        mobEffect.addProperty("amplifier", amplifier)
-        mobEffect.addProperty("ambient", isAmbient)
-        mobEffect.addProperty("no_counter", isPermanent)
-        mobEffect.addProperty("visible", shouldShowParticles())
-        mobEffect.addProperty("showIcon", shouldShowIcon())
+        mobEffect["duration"] = duration
+        mobEffect["amplifier"] = amplifier
+        mobEffect["ambient"] = isAmbient
+        mobEffect["no_counter"] = isPermanent
+        mobEffect["visible"] = shouldShowParticles()
+        mobEffect["showIcon"] = shouldShowIcon()
 
 
 

@@ -1,8 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.stat.Stat
 import net.minecraft.stat.StatFormatter
 import net.minecraft.util.registry.Registry
@@ -13,12 +12,12 @@ object StatisticsGenerator : Generator(
     override fun generate() {
         for (statistic in Registry.STAT_TYPE) {
             val resourceLocation = Registry.STAT_TYPE.getId(statistic)
-            val statisticData = JsonObject()
-            statisticData.addProperty("id", Registry.STAT_TYPE.getRawId(statistic))
+            val statisticData = compound()
+            statisticData["id"] = Registry.STAT_TYPE.getRawId(statistic)
 
-            statisticData.addProperty("translation_id", statistic.translationKey)
+            statisticData["translation_id"] = statistic.translationKey
 
-            statisticData.addProperty("unit", when (statistic.registry) {
+            statisticData["unit"] = when (statistic.registry) {
                 Registry.BLOCK -> "block"
                 Registry.ITEM -> "item"
                 Registry.ENTITY_TYPE -> "entity_type"
@@ -29,7 +28,7 @@ object StatisticsGenerator : Generator(
                 StatFormatter.DISTANCE -> "distance"
                 StatFormatter.TIME -> "time"
                 else -> TODO("Can not find unit ${statistic.registry}")
-            })
+            }
 
             val sortedStatistics: MutableSet<String> = mutableSetOf()
             for (subStatistic in statistic) {
@@ -39,15 +38,12 @@ object StatisticsGenerator : Generator(
                 }
                 sortedStatistics.add(key)
             }
-            val subStatistics = JsonArray()
-            for (subStatistic in sortedStatistics.toSortedSet()) {
-                subStatistics.add(subStatistic)
-            }
-            if (subStatistics.size() > 0) {
-                statisticData.add("sub_statistics", subStatistics)
+
+            if (sortedStatistics.size > 0) {
+                statisticData["sub_statistics"] = sortedStatistics.toSortedSet()
             }
 
-            data.add(resourceLocation.toString(), statisticData)
+            data[resourceLocation.toString()] = statisticData
         }
     }
 }

@@ -1,9 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.EquipmentSlot
 import net.minecraft.util.registry.Registry
@@ -15,32 +14,32 @@ object EnchantmentGenerator : Generator(
     override fun generate() {
         for (enchantment in Registry.ENCHANTMENT) {
             val resourceLocation = Registry.ENCHANTMENT.getId(enchantment)
-            val enchantmentData = JsonObject()
+            val enchantmentData = compound()
 
-            enchantmentData.addProperty("id", Registry.ENCHANTMENT.getRawId(enchantment))
+            enchantmentData["id"] = Registry.ENCHANTMENT.getRawId(enchantment)
 
             enchantment.translationKey?.let {
-                enchantmentData.addProperty("translation_key", it)
+                enchantmentData["translation_key"] = it
             }
-            enchantmentData.addProperty("rarity", (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal)
+            enchantmentData["rarity"] = (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal
 
             enchantment.type?.let {
-                enchantmentData.addProperty("category", it.name.toLowerCase())
+                enchantmentData["category"] = it.name.toLowerCase()
             }
-            val equipmentSlots = JsonArray()
+            val equipmentSlots = mutableListOf<Any>()
 
             for (slot in enchantment.getSlots()) {
                 slot?.let {
                     equipmentSlots.add(slot.name.toLowerCase())
                 }
             }
-            if (equipmentSlots.size() > 0) {
-                enchantmentData.add("slots", equipmentSlots)
+            if (equipmentSlots.size > 0) {
+                enchantmentData["slots"] = equipmentSlots
             }
-            enchantmentData.addProperty("minimum_level", ENCHANTMENT_MINIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
-            enchantmentData.addProperty("maximum_level", ENCHANTMENT_MAXIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
+            enchantmentData["minimum_level"] = ENCHANTMENT_MINIMUM_LEVEL_METHOD.invoke(enchantment) as Int
+            enchantmentData["maximum_level"] = ENCHANTMENT_MAXIMUM_LEVEL_METHOD.invoke(enchantment) as Int
 
-            data.add(resourceLocation.toString(), enchantmentData)
+            data[resourceLocation.toString()] = enchantmentData
         }
     }
 

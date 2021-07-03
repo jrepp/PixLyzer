@@ -1,10 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import com.google.common.collect.ImmutableSet
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.sound.SoundEvent
@@ -17,40 +16,40 @@ object VillagerProfessionGenerator : Generator(
     override fun generate() {
         for (villagerProfession in Registry.VILLAGER_PROFESSION) {
             val resourceLocation = Registry.VILLAGER_PROFESSION.getId(villagerProfession)
-            val villagerProfessionData = JsonObject()
-            villagerProfessionData.addProperty("id", Registry.VILLAGER_PROFESSION.getRawId(villagerProfession))
+            val villagerProfessionData = compound()
+            villagerProfessionData["id"] = Registry.VILLAGER_PROFESSION.getRawId(villagerProfession)
 
             PointOfInterestGenerator.POINT_OF_INTEREST_REGISTRY?.let {
-                villagerProfessionData.addProperty("work_station", it.getRawId(WORK_STATION_VILLAGER_PROFESSION_TYPE_FIELD!!.get(villagerProfession)))
+                villagerProfessionData["work_station"] = it.getRawId(WORK_STATION_VILLAGER_PROFESSION_TYPE_FIELD!!.get(villagerProfession))
             }
 
             (GATHERABLE_ITEMS_FIELD?.get(villagerProfession) as ImmutableSet<Item>?)?.let {
-                val requestedItems = JsonArray()
+                val requestedItems = mutableListOf<Int>()
                 for (item in it) {
                     requestedItems.add(Registry.ITEM.getRawId(item))
                 }
 
-                if (requestedItems.size() > 0) {
-                    villagerProfessionData.add("requested_items", requestedItems)
+                if (requestedItems.size > 0) {
+                    villagerProfessionData["requested_items"] = requestedItems.toSortedSet()
                 }
             }
 
             (SECONDARY_JOB_SITES_FIELD?.get(villagerProfession) as ImmutableSet<Block>?)?.let {
-                val blocks = JsonArray()
+                val blocks = mutableListOf<Int>()
                 for (block in it) {
                     blocks.add(Registry.BLOCK.getRawId(block))
                 }
 
-                if (blocks.size() > 0) {
-                    villagerProfessionData.add("blocks", blocks)
+                if (blocks.size > 0) {
+                    villagerProfessionData["blocks"] = blocks.toSortedSet()
                 }
             }
 
             (WORK_SOUND_PROFESSION?.get(villagerProfession) as SoundEvent?)?.let {
-                villagerProfessionData.addProperty("work_sound", Registry.SOUND_EVENT.getRawId(it))
+                villagerProfessionData["work_sound"] = Registry.SOUND_EVENT.getRawId(it)
             }
 
-            data.add(resourceLocation.toString(), villagerProfessionData)
+            data[resourceLocation.toString()] = villagerProfessionData
         }
     }
 

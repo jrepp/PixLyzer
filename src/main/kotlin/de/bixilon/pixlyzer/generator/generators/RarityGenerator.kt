@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.util.Rarity
 
 object RarityGenerator : Generator(
@@ -9,11 +9,11 @@ object RarityGenerator : Generator(
 ) {
     override fun generate() {
         for (rarity in Rarity.values()) {
-            val rarityData = JsonObject()
-            rarityData.addProperty("name", rarity.name.toLowerCase())
-            rarityData.addProperty("color", rarity.formatting.name.toLowerCase())
+            val rarityData = compound()
+            rarityData["name"] = rarity.name.toLowerCase()
+            rarityData["color"] = rarity.formatting.name.toLowerCase()
 
-            data.add(rarity.ordinal.toString(), rarityData)
+            data[rarity.ordinal] = rarityData
         }
     }
 }

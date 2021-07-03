@@ -1,9 +1,10 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.mapCast
 import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
 import net.minecraft.world.dimension.DimensionType
@@ -15,74 +16,74 @@ object DimensionGenerator : Generator(
 ) {
     override fun generate() {
         for ((resourceLocation, id, dimension) in getDimensions()) {
-            val dimensionData = JsonObject()
+            val dimensionData = compound()
 
             id?.let {
-                dimensionData.addProperty("id", id)
+                dimensionData["id"] = id
             }
 
-            dimensionData.addProperty("file_suffix", dimension.getSuffix())
+            dimensionData["file_suffix"] = dimension.getSuffix()
             (FIXED_TIME_FIELD?.get(dimension) as OptionalLong?)?.let {
                 if (it.isPresent) {
-                    dimensionData.addProperty("fixed_time", it.asLong)
+                    dimensionData["fixed_time"] = it.asLong
                 }
             }
             HAS_SKYLIGHT_FIELD.let {
-                dimensionData.addProperty("has_sky_light", it.getBoolean(dimension))
+                dimensionData["has_sky_light"] = it.getBoolean(dimension)
             }
             HAS_CEILING_FIELD?.let {
-                dimensionData.addProperty("has_ceiling", it.getBoolean(dimension))
+                dimensionData["has_ceiling"] = it.getBoolean(dimension)
             }
             ULTRA_WARM_FIELD?.let {
-                dimensionData.addProperty("ultra_warm", it.getBoolean(dimension))
+                dimensionData["ultra_warm"] = it.getBoolean(dimension)
             }
             NATURAL_FIELD?.let {
-                dimensionData.addProperty("natural", it.getBoolean(dimension))
+                dimensionData["natural"] = it.getBoolean(dimension)
             }
             COORDINATE_SCALE_FIELD?.let {
-                dimensionData.addProperty("coordinate_scale", it.getDouble(dimension))
+                dimensionData["coordinate_scale"] = it.getDouble(dimension)
             }
             CREATE_DRAGON_FIGHT_FIELD?.let {
-                dimensionData.addProperty("create_dragon_fight", it.getBoolean(dimension))
+                dimensionData["create_dragon_fight"] = it.getBoolean(dimension)
             }
             PIGLIN_SAFE_FIELD?.let {
-                dimensionData.addProperty("piglin_safe", it.getBoolean(dimension))
+                dimensionData["piglin_safe"] = it.getBoolean(dimension)
             }
             BED_WORKS_FIELD?.let {
-                dimensionData.addProperty("bed_works", it.getBoolean(dimension))
+                dimensionData["bed_works"] = it.getBoolean(dimension)
             }
             RESPAWN_ANCHOR_WORKS_FIELD?.let {
-                dimensionData.addProperty("respawn_anchor_works", it.getBoolean(dimension))
+                dimensionData["respawn_anchor_works"] = it.getBoolean(dimension)
             }
             HAS_RAIDS_FIELD?.let {
-                dimensionData.addProperty("has_raids", it.getBoolean(dimension))
+                dimensionData["has_raids"] = it.getBoolean(dimension)
             }
             MIN_Y_FIELD?.let {
-                dimensionData.addProperty("minimum_y", it.getInt(dimension))
+                dimensionData["minimum_y"] = it.getInt(dimension)
             }
             HEIGHT_FIELD?.let {
-                dimensionData.addProperty("height", it.getInt(dimension))
+                dimensionData["height"] = it.getInt(dimension)
             }
             LOGICAL_HEIGHT_FIELD?.let {
-                dimensionData.addProperty("logical_height", it.getInt(dimension))
+                dimensionData["logical_height"] = it.getInt(dimension)
             }
             INFINIBURN_FIELD?.let {
-                dimensionData.addProperty("infiniburn", (it.get(dimension) as Identifier).toString())
+                dimensionData["infiniburn"] = (it.get(dimension) as Identifier).toString()
             }
             EFFECTS_LOCATION_FIELD?.let {
-                dimensionData.addProperty("effects_location", (it.get(dimension) as Identifier).toString())
+                dimensionData["effects_location"] = (it.get(dimension) as Identifier).toString()
             }
             AMBIENT_LIGHT_FIELD?.let {
-                dimensionData.addProperty("ambient_light", it.getFloat(dimension))
+                dimensionData["ambient_light"] = it.getFloat(dimension)
             }
 
             DIMENSION_BIOME_ZOOMER_FIELD?.get(dimension)?.let {
                 when (it::class.java.simpleName) {
                     "VoronoiBiomeAccessType" -> {
-                        dimensionData.addProperty("supports_3d_biomes", true)
+                        dimensionData["supports_3d_biomes"] = true
                     }
                     "HorizontalVoronoiBiomeAccessType" -> {
-                        dimensionData.addProperty("supports_3d_biomes", false)
+                        dimensionData["supports_3d_biomes"] = false
                     }
                     else -> {
                         TODO("Can not check if dimension $resourceLocation supports 3d biomes!")
@@ -91,7 +92,7 @@ object DimensionGenerator : Generator(
             }
 
 
-            data.add(resourceLocation.toString(), dimensionData)
+            data[resourceLocation.toString()] = dimensionData
         }
     }
 
@@ -176,8 +177,8 @@ object DimensionGenerator : Generator(
 
 
     override fun test() {
-        check(data["minecraft:overworld"].asJsonObject["has_sky_light"].asBoolean)
-        check(!data["minecraft:the_nether"].asJsonObject["has_sky_light"].asBoolean)
-        check(!data["minecraft:the_end"].asJsonObject["has_sky_light"].asBoolean)
+        check(data["minecraft:overworld"]!!.mapCast()!!["has_sky_light"] == true)
+        check(data["minecraft:the_nether"]!!.mapCast()!!["has_sky_light"] == false)
+        check(data["minecraft:the_end"]!!.mapCast()!!["has_sky_light"] == false)
     }
 }

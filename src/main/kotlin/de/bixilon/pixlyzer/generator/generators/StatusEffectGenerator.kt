@@ -1,8 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.attribute.EntityAttribute
 import net.minecraft.entity.attribute.EntityAttributeModifier
 import net.minecraft.entity.effect.StatusEffect
@@ -16,32 +16,32 @@ object StatusEffectGenerator : Generator(
     override fun generate() {
         for (mobEffect in STATUS_EFFECT_REGISTRY) {
             val resourceLocation = STATUS_EFFECT_REGISTRY.getId(mobEffect)
-            val mobEffectData = JsonObject()
-            mobEffectData.addProperty("id", STATUS_EFFECT_REGISTRY.getRawId(mobEffect))
+            val mobEffectData = compound()
+            mobEffectData["id"] = STATUS_EFFECT_REGISTRY.getRawId(mobEffect)
 
-            mobEffectData.addProperty("category", mobEffect.type.name.toLowerCase()) // ToDo: add category color
-            mobEffectData.addProperty("color", mobEffect.color)
+            mobEffectData["category"] = mobEffect.type.name.toLowerCase() // ToDo: add category color
+            mobEffectData["color"] = mobEffect.color
 
             mobEffect.translationKey?.let {
-                mobEffectData.addProperty("translation_key", it)
+                mobEffectData["translation_key"] = it
             }
-            val modifiers = JsonObject()
+            val modifiers = compound()
 
             for ((attribute, modifier) in mobEffect.getModifiers()) {
-                val modifierData = JsonObject()
-                modifierData.addProperty("name", modifier.name.toLowerCase())
-                modifierData.addProperty("uuid", modifier.id.toString())
-                modifierData.addProperty("amount", AMOUNT_ENTITY_ATTRIBUTE_MODIFIER_FIELD.getDouble(modifier))
-                modifierData.addProperty("operation", modifier.operation.name.toLowerCase())
+                val modifierData = compound()
+                modifierData["name"] = modifier.name.toLowerCase()
+                modifierData["uuid"] = modifier.id.toString()
+                modifierData["amount"] = AMOUNT_ENTITY_ATTRIBUTE_MODIFIER_FIELD.getDouble(modifier)
+                modifierData["operation"] = modifier.operation.name.toLowerCase()
 
-                modifiers.add(EntityGenerator.getKeyFromMobEffect(attribute), modifierData)
+                modifiers[EntityGenerator.getKeyFromMobEffect(attribute)] = modifierData
             }
 
-            if (modifiers.size() > 0) {
-                mobEffectData.add("attributes", modifiers)
+            if (modifiers.isNotEmpty()) {
+                mobEffectData["attributes"] = modifiers
             }
 
-            data.add(resourceLocation.toString(), mobEffectData)
+            data[resourceLocation.toString()] = mobEffectData
         }
     }
 

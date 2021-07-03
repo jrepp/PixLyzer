@@ -1,8 +1,5 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
@@ -11,6 +8,10 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.listCast
+import de.bixilon.pixlyzer.util.Util.mapCast
+import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
@@ -32,7 +33,7 @@ import java.util.*
 object BlockGenerator : Generator(
     "blocks"
 ) {
-    val VOXEL_SHAPES: MutableMap<JsonElement, Int> = mutableMapOf()
+    val VOXEL_SHAPES: MutableMap<Any, Int> = mutableMapOf()
 
     override fun generate() {
         val stateMap: MutableMap<Block, MutableSet<BlockState>> = mutableMapOf()
@@ -50,37 +51,37 @@ object BlockGenerator : Generator(
 
         for (block in Registry.BLOCK) {
             val resourceLocation = Registry.BLOCK.getId(block)
-            val blockData = JsonObject()
-            blockData.addProperty("id", Registry.BLOCK.getRawId(block))
-            blockData.addProperty("explosion_resistance", block.blastResistance)
-            blockData.addProperty("item", Registry.ITEM.getRawId(block.asItem()))
+            val blockData = compound()
+            blockData["id"] = Registry.BLOCK.getRawId(block)
+            blockData["explosion_resistance"] = block.blastResistance
+            blockData["item"] = Registry.ITEM.getRawId(block.asItem())
             if (block.slipperiness != 0.6f) {
-                blockData.addProperty("friction", block.slipperiness)
+                blockData["friction"] = block.slipperiness
             }
             VELOCITY_MULTIPLIER_FIELD?.getFloat(block)?.let {
                 if (it != 1.0f) {
-                    blockData.addProperty("velocity_multiplier", it)
+                    blockData["velocity_multiplier"] = it
                 }
             }
             JUMP_VELOCITY_MULTIPLIER_FIELD?.getFloat(block)?.let {
                 if (it != 1.0f) {
-                    blockData.addProperty("jump_velocity_multiplier", it)
+                    blockData["jump_velocity_multiplier"] = it
                 }
             }
-            blockData.addProperty("default_state", Block.getRawIdFromState(block.defaultState))
+            blockData["default_state"] = Block.getRawIdFromState(block.defaultState)
             if (block.hasDynamicBounds()) {
-                blockData.addProperty("has_dynamic_shape", block.hasDynamicBounds())
+                blockData["has_dynamic_shape"] = block.hasDynamicBounds()
             }
 
-            blockData.addProperty("class", block::class.java.realName)
+            blockData["class"] = block::class.java.realName
 
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
                     if (FLOWABLE_FLUID_CLASS.isAssignableFrom(it::class.java)) {
-                        blockData.addProperty("still_fluid", Registry.FLUID.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid))
-                        blockData.addProperty("flow_fluid", Registry.FLUID.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid))
+                        blockData["still_fluid"] = Registry.FLUID.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid)
+                        blockData["flow_fluid"] = Registry.FLUID.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid)
                     } else {
-                        blockData.addProperty("fluid", Registry.FLUID.getRawId(it))
+                        blockData["fluid"] = Registry.FLUID.getRawId(it)
                     }
                 }
             }
@@ -88,36 +89,39 @@ object BlockGenerator : Generator(
 
             val offsetType = OFFSET_TYPE_NAME_METHOD.invoke(BLOCK_GET_OFFSET_TYPE.invoke(block)) as String
             if (offsetType != "NONE") {
-                blockData.addProperty("offset_type", offsetType.lowercase(Locale.getDefault()))
+                blockData["offset_type"] = offsetType.lowercase(Locale.getDefault())
                 BLOCK_GET_MAX_OFFSET?.invoke(block)?.let {
-                    blockData.addProperty("max_model_offset", it as Float)
+                    blockData["max_model_offset"] = it as Float
                 }
             }
 
             if (block::class.java.of("CampfireBlock")) {
-                blockData.addProperty("lava_particles", block.variable<Boolean>("emitsParticles"))
+                block.variable<Boolean>("emitsParticles")?.let {
+                    blockData["lava_particles"] = it
+                }
             }
             if (block::class.java.of("TorchBlock")) {
                 block.variable<ParticleEffect>("particle")?.type?.let {
-                    blockData.addProperty("flame_particle", Registry.PARTICLE_TYPE.getRawId(it))
+                    blockData["flame_particle"] = Registry.PARTICLE_TYPE.getRawId(it)
                 }
             }
 
             val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
 
-            val multipartVariants: MutableMap<MutableMap<String, MutableSet<String>>, MutableList<JsonElement>> = mutableMapOf()
+            val multipartVariants: MutableMap<MutableMap<String, MutableSet<String>>, MutableList<Any>> = mutableMapOf()
 
 
-            render["multipart"]?.asJsonArray?.let {
+            render["multipart"]?.listCast<Any>()?.let {
                 for (condition in it) {
-                    check(condition is JsonObject)
+                    check(condition is Map<*, *>)
                     val properties: MutableSet<MutableMap<String, MutableSet<String>>> = mutableSetOf()
 
-                    fun addPropertyMap(json: JsonObject) {
+                    fun addPropertyMap(json: Any) {
                         val singlePropertyMap: MutableMap<String, MutableSet<String>> = mutableMapOf()
-                        for ((property, propertyValue) in json.entrySet()) {
+                        for ((property, propertyValue) in json.mapCast()!!) {
+                            check(property is String)
                             val valueSet: MutableSet<String> = mutableSetOf()
-                            val propertyValues = propertyValue.asString.split("|")
+                            val propertyValues = propertyValue.toString().split("|")
                             for (value in propertyValues) {
                                 valueSet.add(value)
                             }
@@ -126,10 +130,10 @@ object BlockGenerator : Generator(
                         properties.add(singlePropertyMap)
                     }
 
-                    condition["when"]?.asJsonObject?.let letWhen@{
-                        it["OR"]?.asJsonArray?.let {
+                    condition["when"]?.mapCast()?.let letWhen@{
+                        it["OR"]?.listCast<Any>()?.let {
                             for (or in it) {
-                                addPropertyMap(or.asJsonObject)
+                                addPropertyMap(or)
                             }
                             return@letWhen
                         }
@@ -138,25 +142,26 @@ object BlockGenerator : Generator(
                     if (properties.isEmpty()) {
                         properties.add(mutableMapOf())
                     }
-                    addBlockModel(condition["apply"])
+                    addBlockModel(condition["apply"]!!)
                     for (propertyMap in properties) {
-                        multipartVariants.getOrPut(propertyMap) { mutableListOf() }.add(condition["apply"])
+                        multipartVariants.getOrPut(propertyMap) { mutableListOf() }.add(condition["apply"]!!)
                     }
                 }
             }
 
-            val renderVariants: MutableMap<MutableMap<String, String>, JsonElement> = mutableMapOf()
-            render["variants"]?.asJsonObject?.entrySet()?.let {
-                for ((properties, variant) in it) {
+            val renderVariants: MutableMap<MutableMap<String, String>, Any> = mutableMapOf()
+            render["variants"]?.mapCast()?.let {
+                for ((property, variant) in it) {
+                    check(property is String)
 
                     addBlockModel(variant)
-                    if (properties.isBlank()) {
+                    if (property.isBlank()) {
                         renderVariants[mutableMapOf()] = variant
                         continue
                     }
 
                     val propertiesOut: MutableMap<String, String> = mutableMapOf()
-                    for (split in properties.split(",")) {
+                    for (split in property.split(",")) {
                         val splitProperty = split.split("=")
                         propertiesOut[splitProperty[0].lowercase(Locale.getDefault())] = splitProperty[1].lowercase(Locale.getDefault())
                     }
@@ -169,77 +174,77 @@ object BlockGenerator : Generator(
                 ID_LIST_GET_METHOD.invoke(blockColorProviderList, Registry.BLOCK.getRawId(block)) != null
             }
 
-            val states = JsonObject()
+            val states = compound()
 
             // tints
             when (block) {
                 Blocks.LARGE_FERN, Blocks.TALL_GRASS -> {
-                    blockData.addProperty("tint", "minecraft:shearing_double_plant_tint")
+                    blockData["tint"] = "minecraft:shearing_double_plant_tint"
                 }
                 Blocks.GRASS_BLOCK, Blocks.FERN, Blocks.GRASS, Blocks.POTTED_FERN -> {
-                    blockData.addProperty("tint", "minecraft:grass_tint")
+                    blockData["tint"] = "minecraft:grass_tint"
                 }
                 Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM -> {
-                    blockData.addProperty("tint_color", DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null))
+                    blockData["tint_color"] = DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null)
                 }
                 Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE -> {
-                    blockData.addProperty("tint", "minecraft:foliage_tint")
+                    blockData["tint"] = "minecraft:foliage_tint"
                 }
                 Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON, waterCauldronBlock -> {
-                    blockData.addProperty("tint", "minecraft:water_tint")
+                    blockData["tint"] = "minecraft:water_tint"
                 }
                 Blocks.SUGAR_CANE -> {
-                    blockData.addProperty("tint", "minecraft:sugar_cane_tint")
+                    blockData["tint"] = "minecraft:sugar_cane_tint"
                 }
                 Blocks.LILY_PAD -> {
-                    blockData.addProperty("tint", "minecraft:lily_pad_tint")
+                    blockData["tint"] = "minecraft:lily_pad_tint"
                 }
             }
 
 
             for (state in stateMap[block]!!) {
-                val stateData = JsonObject()
+                val stateData = compound()
 
                 if (state.luminance != 0) {
-                    stateData.addProperty("luminance", state.luminance)
+                    stateData["luminance"] = state.luminance
                 }
                 if (state.hasRandomTicks()) {
-                    stateData.addProperty("is_randomly_ticking", state.hasRandomTicks())
+                    stateData["is_randomly_ticking"] = state.hasRandomTicks()
                 }
                 if (state.hasSidedTransparency()) {
-                    stateData.addProperty("has_side_transparency", state.hasSidedTransparency())
+                    stateData["has_side_transparency"] = state.hasSidedTransparency()
                 }
-                stateData.addProperty("sound_type_volume", state.soundGroup.volume)
-                stateData.addProperty("sound_type_pitch", state.soundGroup.pitch)
-                stateData.addProperty("break_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.breakSound))
-                stateData.addProperty("step_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.stepSound))
-                stateData.addProperty("place_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.placeSound))
-                stateData.addProperty("hit_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.hitSound))
-                stateData.addProperty("fall_sound_type", Registry.SOUND_EVENT.getRawId(state.soundGroup.fallSound))
+                stateData["sound_type_volume"] = state.soundGroup.volume
+                stateData["sound_type_pitch"] = state.soundGroup.pitch
+                stateData["break_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.breakSound)
+                stateData["step_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.stepSound)
+                stateData["place_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.placeSound)
+                stateData["hit_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.hitSound)
+                stateData["fall_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.fallSound)
 
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
-                    stateData.addProperty("requires_tool", it.getBoolean(state))
+                    stateData["requires_tool"] = it.getBoolean(state)
                 }
-                stateData.addProperty("hardness", BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float)
+                stateData["hardness"] = BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float
 
 
                 if (!state.isOpaque) {
-                    stateData.addProperty("is_opaque", state.isOpaque)
+                    stateData["is_opaque"] = state.isOpaque
                 }
 
-                stateData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString())
+                stateData["material"] = MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString()
 
 
                 try {
                     if (hasColorProperties) {
                         val tintColor = DEFAULT_BLOCK_COLORS.getColor(state, null, null)
-                        when (blockData["tint"]?.asString) {
+                        when (blockData["tint"]?.toString()) {
                             "minecraft:foliage_tint", "minecraft:lily_pad_tint", "minecraft:grass_tint" -> {
                             }
                             else -> {
                                 if (tintColor != -1 && tintColor != 0) {
-                                    stateData.addProperty("tint_color", tintColor)
+                                    stateData["tint_color"] = tintColor
                                 }
                             }
                         }
@@ -247,7 +252,7 @@ object BlockGenerator : Generator(
                 } catch (exception: Exception) {
                 }
 
-                val propertyData = JsonObject()
+                val propertyData = compound()
 
                 for ((property, stateProperty) in state.entries) {
                     val propertyValue = (PROPERTY_NAME_METHOD.invoke(property) as String).lowercase(Locale.getDefault())
@@ -255,44 +260,44 @@ object BlockGenerator : Generator(
                     addJsonWithType(propertyName, propertyData, propertyValue)
                 }
 
-                if (propertyData.size() > 0) {
-                    stateData.add("properties", propertyData)
+                if (propertyData.isNotEmpty()) {
+                    stateData["properties"] = propertyData
                 }
 
                 for ((propertyMap, variant) in renderVariants) {
                     var valid = true
                     for ((propertyName, propertyValue) in propertyMap) {
-                        if (propertyData[propertyName]?.asString != propertyValue) {
+                        if (propertyData[propertyName]?.toString() != propertyValue) {
                             valid = false
                             break
                         }
                     }
                     if (valid) {
-                        stateData.add("render", variant)
+                        stateData["render"] = variant
                     }
                 }
-                val multipart = JsonArray()
+                val multipart = mutableListOf<Any>()
                 for ((properties, elementList) in multipartVariants) {
                     var valid = true
                     for ((propertyName, values) in properties) {
-                        if (!propertyData.has(propertyName)) {
+                        if (propertyData[propertyName] == null) {
                             valid = false
                             break
                         }
-                        if (!values.contains(propertyData[propertyName].asString)) {
+                        if (!values.contains(propertyData[propertyName]?.toString())) {
                             valid = false
                             break
                         }
                     }
                     if (valid) {
                         for (element in elementList) {
-                            if (element is JsonArray) {
+                            if (element is List<*>) {
                                 for (apply in element) {
                                     if (!multipart.contains(apply)) {
-                                        multipart.add(apply)
+                                        multipart.add(apply!!)
                                     }
                                 }
-                            } else if (element is JsonObject) {
+                            } else if (element is Map<*, *>) {
                                 if (!multipart.contains(element)) {
                                     multipart.add(element)
                                 }
@@ -301,10 +306,10 @@ object BlockGenerator : Generator(
                     }
                 }
 
-                if (multipart.size() > 0 && !stateData.has("render")) {
-                    val multipartWrapper = JsonArray()
+                if (multipart.size > 0 && !stateData.contains("render")) {
+                    val multipartWrapper = mutableListOf<Any>()
                     multipartWrapper.add(multipart)
-                    stateData.add("render", multipartWrapper)
+                    stateData["render"] = multipartWrapper
                 }
 
 
@@ -320,7 +325,7 @@ object BlockGenerator : Generator(
                     if (isEmpty) {
                         return this
                     }
-                    stateData.addProperty(name, this.fix().createId())
+                    stateData[name] = this.fix().createId()
                     return this
                 }
 
@@ -342,7 +347,7 @@ object BlockGenerator : Generator(
                         if (!it) {
                             return@let
                         }
-                        stateData.addProperty("solid_render", it)
+                        stateData["solid_render"] = it
                     }
 
                     CACHE_TRANSLUCENT_FIELD.getBoolean(cache).let {
@@ -350,72 +355,72 @@ object BlockGenerator : Generator(
                             return@let
                         }
 
-                        stateData.addProperty("translucent", CACHE_TRANSLUCENT_FIELD.getBoolean(cache))
+                        stateData["translucent"] = CACHE_TRANSLUCENT_FIELD.getBoolean(cache)
                     }
 
                     CACHE_LIGHT_BLOCK_FIELD.getInt(cache).let {
                         if (it == 0) {
                             return@let
                         }
-                        stateData.addProperty("light_block", it)
+                        stateData["light_block"] = it
                     }
 
                     LARGE_COLLISION_SHAPE_FIELD.getBoolean(cache).let {
                         if (!it) {
                             return@let
                         }
-                        stateData.addProperty("large_collision_shape", it)
+                        stateData["large_collision_shape"] = it
                     }
                     IS_COLLISION_SHAPE_FULL_BLOCK?.getBoolean(cache)?.let {
                         if (!it) {
                             return@let
                         }
-                        stateData.addProperty("is_collision_shape_full_block", it)
+                        stateData["is_collision_shape_full_block"] = it
                     }
 
                     (CACHE_OCCLUSION_SHAPES_FIELD.get(cache) as Array<VoxelShape>?)?.let {
-                        val occlusionJson = JsonArray()
+                        val occlusionJson = mutableListOf<Any>()
                         for (voxelShape in it) {
                             occlusionJson.add(voxelShape.createId())
                         }
-                        val firstFace = occlusionJson[0].asInt
+                        val firstFace = occlusionJson[0].nullCast<Int>()!!
                         var allTheSame = true
                         for (face in occlusionJson) {
-                            if (face.asInt != firstFace) {
+                            if (face.nullCast<Int>()!! != firstFace) {
                                 allTheSame = false
                                 break
                             }
                         }
                         if (allTheSame) {
-                            stateData.addProperty("occlusion_shape", firstFace)
+                            stateData["occlusion_shape"] = firstFace
                         } else {
-                            stateData.add("occlusion_shape", occlusionJson)
+                            stateData["occlusion_shape"] = occlusionJson
                         }
 
                     }
                     (IS_FACE_STURDY?.get(cache) as BooleanArray?)?.let {
                         if (allTheSame(it)) {
-                            stateData.addProperty("is_sturdy", it[0])
+                            stateData["is_sturdy"] = it[0]
                             return@let
                         }
 
-                        val sturdy = JsonArray()
+                        val sturdy = mutableListOf<Boolean>()
 
                         for (bool in it) {
                             sturdy.add(bool)
                         }
-                        stateData.add("is_sturdy", sturdy)
+                        stateData["is_sturdy"] = sturdy
                     }
                 }
 
-                states.add(Block.getRawIdFromState(state).toString(), stateData)
+                states[Block.getRawIdFromState(state)] = stateData
             }
 
-            blockData.add("states", states)
+            blockData["states"] = states
 
 
 
-            data.add(resourceLocation.toString(), blockData)
+            data[resourceLocation.toString()] = blockData
         }
     }
 
@@ -526,9 +531,9 @@ object BlockGenerator : Generator(
     private val DEFAULT_BLOCK_COLORS = BlockColors.create()
 
 
-    fun addJsonWithType(input: String, output: JsonObject, name: String) {
+    fun addJsonWithType(input: String, output: MutableMap<Any, Any>, name: String) {
         try {
-            output.addProperty(name, Integer.parseInt(input))
+            output[name] = Integer.parseInt(input)
             return
         } catch (exception: Exception) {
         }
@@ -539,22 +544,22 @@ object BlockGenerator : Generator(
                 "false" -> false
                 else -> throw Exception("Not a boolean")
             }
-            output.addProperty(name, boolean)
+            output[name] = boolean
             return
         } catch (exception: Exception) {
         }
 
-        output.addProperty(name, input)
+        output[name] = input
     }
 
-    private fun addBlockModel(json: JsonElement) {
+    private fun addBlockModel(json: Any) {
         when (json) {
-            is JsonObject -> {
-                ModelsGenerator.MODELS_TO_GENERATE.add(json["model"].asString)
+            is Map<*, *> -> {
+                ModelsGenerator.MODELS_TO_GENERATE.add(json["model"]!!.toString())
             }
-            is JsonArray -> {
+            is List<*> -> {
                 for (element in json) {
-                    ModelsGenerator.MODELS_TO_GENERATE.add(element.asJsonObject["model"].asString)
+                    ModelsGenerator.MODELS_TO_GENERATE.add(element!!.mapCast()!!["model"]!!.toString())
                 }
             }
             else -> {

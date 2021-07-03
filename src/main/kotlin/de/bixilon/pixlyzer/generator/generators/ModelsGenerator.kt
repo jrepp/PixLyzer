@@ -2,6 +2,8 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.Util
+import de.bixilon.pixlyzer.util.Util.listCast
+import de.bixilon.pixlyzer.util.Util.mapCast
 import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
 
@@ -21,21 +23,21 @@ object ModelsGenerator : Generator(
     }
 
     private fun loadModel(resourceLocation: Identifier) {
-        if (data.has(resourceLocation.toString())) {
+        if (data.containsKey(resourceLocation.toString())) {
             return
         }
-        data.add(resourceLocation.toString(), Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/models/${resourceLocation.path}.json"))
+        data[resourceLocation.toString()] = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/models/${resourceLocation.path}.json")
 
         val modelJson = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/models/${resourceLocation.path}.json")
         modelJson["parent"]?.let {
-            if (!it.asString.startsWith("builtin/")) {
-                loadModel(Identifier(it.asString))
+            if (!it.toString().startsWith("builtin/")) {
+                loadModel(Identifier(it as String))
             }
         }
-        modelJson["overrides"]?.asJsonArray?.let {
+        modelJson["overrides"]?.listCast<Any>()?.let {
             for (override in it) {
-                override.asJsonObject["model"]?.let {
-                    loadModel(Identifier(it.asString))
+                override.mapCast()!!["model"]?.let {
+                    loadModel(Identifier(it as String))
                 }
             }
         }

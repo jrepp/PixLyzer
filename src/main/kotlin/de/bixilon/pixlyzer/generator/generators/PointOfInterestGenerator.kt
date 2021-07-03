@@ -1,11 +1,10 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.util.registry.Registry
@@ -21,22 +20,22 @@ object PointOfInterestGenerator : Generator(
 
         for (pointOfInterestType in POINT_OF_INTEREST_REGISTRY) {
             val resourceLocation = POINT_OF_INTEREST_REGISTRY.getId(pointOfInterestType)!!
-            val pointOfInterestData = JsonObject()
-            pointOfInterestData.addProperty("id", POINT_OF_INTEREST_REGISTRY.getRawId(pointOfInterestType))
-            // ToDo: pointOfInterestData.addProperty("ticket_count", pointOfInterestType.ticketCount)
+            val pointOfInterestData = compound()
+            pointOfInterestData["id"] = POINT_OF_INTEREST_REGISTRY.getRawId(pointOfInterestType)
+            // ToDo: pointOfInterestData["ticket_count"] =  pointOfInterestType.ticketCount
             SEARCH_DISTANCE_METHOD?.invoke(pointOfInterestType)?.let {
-                pointOfInterestData.addProperty("search_distance", it as Int)
+                pointOfInterestData["search_distance"] = it as Int
             }
 
             (POINT_OF_INTEREST_MATCHING_STATES_FIELD?.get(pointOfInterestType) as Set<BlockState>?)?.let {
-                val states = JsonArray()
+                val states = mutableListOf<Int>()
                 for (state in it) {
                     states.add(Block.getRawIdFromState(state))
                 }
-                pointOfInterestData.add("matching_states", states)
+                pointOfInterestData["matching_states"] = states.toSortedSet()
             }
 
-            data.add(resourceLocation.toString(), pointOfInterestData)
+            data[resourceLocation.toString()] = pointOfInterestData
         }
     }
 

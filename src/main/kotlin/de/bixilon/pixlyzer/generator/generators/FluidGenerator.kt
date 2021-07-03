@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.fluid.EmptyFluid
 import net.minecraft.fluid.LavaFluid
@@ -13,28 +13,26 @@ object FluidGenerator : Generator(
 ) {
     override fun generate() {
         for (fluid in Registry.FLUID) {
-            val fluidData = JsonObject()
+            val fluidData = compound()
             val resourceLocation = Registry.FLUID.getId(fluid)
 
-            fluidData.addProperty("id", Registry.FLUID.getRawId(fluid))
+            fluidData["id"] = Registry.FLUID.getRawId(fluid)
 
             Registry.ITEM.getRawId(fluid.bucketItem).let {
                 if (it == 0) {
                     return@let
                 }
-                fluidData.addProperty("bucket", it)
+                fluidData["bucket"] = it
             }
 
             fluid.defaultState
 
-            val render = JsonObject()
-
             when (fluid) {
                 is LavaFluid -> {
-                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+                    fluidData["drip_particle_type"] = Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type)
                 }
                 is WaterFluid -> {
-                    fluidData.addProperty("drip_particle_type", Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type))
+                    fluidData["drip_particle_type"] = Registry.PARTICLE_TYPE.getRawId(fluid.particle?.type)
                 }
                 is EmptyFluid -> {
                 }
@@ -43,13 +41,9 @@ object FluidGenerator : Generator(
                 }
             }
 
-            fluidData.addProperty("class", fluid::class.java.realName)
+            fluidData["class"] = fluid::class.java.realName
 
-            if (render.size() > 0) {
-                fluidData.add("render", render)
-            }
-
-            data.add(resourceLocation.toString(), fluidData)
+            data[resourceLocation.toString()] = fluidData
         }
     }
 

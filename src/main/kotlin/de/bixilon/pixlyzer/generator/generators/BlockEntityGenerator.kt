@@ -1,9 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
 import net.minecraft.block.entity.BlockEntityType
 import net.minecraft.util.Identifier
@@ -14,22 +13,22 @@ object BlockEntityGenerator : Generator(
 ) {
     override fun generate() {
         for ((blockEntityType, id, resourceLocation) in getBlockEntities()) {
-            val blockEntityData = JsonObject()
-            blockEntityData.addProperty("id", id)
+            val blockEntityData = compound()
+            blockEntityData["id"] = id
 
             (BLOCK_ENTITY_VALID_BLOCKS_FIELD?.get(blockEntityType) as Set<Block>?)?.let {
-                val blockTypes = JsonArray()
+                val blockTypes = mutableListOf<Int>()
 
                 for (block in it) {
                     blockTypes.add(Registry.BLOCK.getRawId(block))
                 }
 
-                if (blockTypes.size() > 0) {
-                    blockEntityData.add("blocks", blockTypes)
+                if (blockTypes.size > 0) {
+                    blockEntityData["blocks"] = blockTypes.toSortedSet()
                 }
             }
 
-            data.add(resourceLocation.toString(), blockEntityData)
+            data[resourceLocation.toString()] = blockEntityData
         }
     }
 

@@ -1,12 +1,13 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.mapCast
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
@@ -28,29 +29,31 @@ object EntityGenerator : Generator(
     override fun generate() {
         for (entityType in Registry.ENTITY_TYPE) {
             val resourceLocation = Registry.ENTITY_TYPE.getId(entityType)
-            val entityData = JsonObject()
-            entityData.addProperty("id", Registry.ENTITY_TYPE.getRawId(entityType))
-            entityType.translationKey.let {
-                entityData.addProperty("translation_key", it)
+            val entityData = compound()
+            entityData["id"] = Registry.ENTITY_TYPE.getRawId(entityType)
+            entityType.translationKey?.let {
+                entityData["translation_key"] = it
             }
-            entityData.addProperty("serializable", entityType.isSaveable)
-            entityData.addProperty("summonable", entityType.isSummonable)
+            entityData["serializable"] = entityType.isSaveable
+            entityData["summonable"] = entityType.isSummonable
             ENTITY_TYPE_FIRE_IMMUNE_FIELD?.getBoolean(entityType)?.let {
-                entityData.addProperty("is_fire_immune", it)
+                entityData["is_fire_immune"] = it
             }
 
             CAN_SPAWN_FAR_AWAY_FROM_PLAYER_METHOD?.invoke(entityType)?.let {
-                entityData.addProperty("can_spawn_far_from_player", it as Boolean)
+                entityData["can_spawn_far_from_player"] = it as Boolean
             }
 
             entityType.getLootTableId()?.let {
-                entityData.addProperty("loot_table", it.toString())
+                entityData["loot_table"] = it.toString()
             }
 
             getEntitySize(entityType).let {
-                entityData.addProperty("width", it.first)
-                entityData.addProperty("height", it.second)
-                entityData.addProperty("size_fixed", it.third)
+                entityData["width"] = it.first
+                entityData["height"] = it.second
+                it.third?.let {
+                    entityData["size_fixed"] = it
+                }
             }
 
             val entity = EntitySpawner.summonEntity(entityType)
@@ -58,10 +61,10 @@ object EntityGenerator : Generator(
             // some entities have random values, we can and will ignore these ones
 
 
-            // ToDo: entityData.addProperty("category", entityType.getEntityCategory(entity).ordinal)
+            // ToDo: entityData["category"] =  entityType.getEntityCategory(entity.ordinal)
 
             if (entity is LivingEntity && entity2 is LivingEntity) {
-                val attributesData = JsonObject()
+                val attributesData = compound()
                 for ((resourceLocation, attribute) in ATTRIBUTE_MAP) {
                     val attributes = LIVING_ENTITY_GET_ATTRIBUTES_METHOD.invoke(entity) ?: continue
                     val instance = BASE_ATTRIBUTE_MAP_GET_INSTANCE_METHOD.invoke(attributes, attribute) as EntityAttributeInstance? ?: continue
@@ -74,25 +77,25 @@ object EntityGenerator : Generator(
                         continue
                     }
 
-                    attributesData.addProperty(resourceLocation, value)
+                    attributesData[resourceLocation] = value
                 }
-                if (attributesData.size() > 0) {
-                    entityData.add("attributes", attributesData)
+                if (attributesData.isNotEmpty()) {
+                    entityData["attributes"] = attributesData
                 }
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
                 //           if (it != SoundEvents.GENERIC_EAT) {
-                //               entityData.addProperty("eating_sound", Registry.SOUND_EVENT.getRawId(it))
+                //               entityData["eating_sound"] =  Registry.SOUND_EVENT.getRawId(it)
                 //           }
                 //       }
             }
 
             val entityClass = entity::class.java
 
-            entityData.addProperty("class", entityClass.realName)
+            entityData["class"] = entityClass.realName
             entityClassMappings[entityClass] = resourceLocation
 
-            data.add(resourceLocation.toString(), entityData)
+            data[resourceLocation.toString()] = entityData
         }
 
         // resolve parents and meta data
@@ -105,17 +108,17 @@ object EntityGenerator : Generator(
             }
             val entityClass = entity::class.java
 
-            val entityData = data[Registry.ENTITY_TYPE.getId(entityType).toString()]!!.asJsonObject
+            val entityData = data[Registry.ENTITY_TYPE.getId(entityType).toString()]!!.mapCast()!!
 
             generateMetaDataForParents(entityClass, entityData, data)
         }
 
         // Fix player
-        data["minecraft:player"]?.asJsonObject?.let { playerJson ->
+        data["minecraft:player"]?.mapCast()?.let { playerJson ->
             fun mergePlayerDate(name: String) {
-                data[name]?.asJsonObject?.let {
-                    for ((key, value) in it.entrySet()) {
-                        playerJson.add(key, value)
+                data[name]?.mapCast()?.let {
+                    for ((key, value) in it) {
+                        playerJson[key] = value
                     }
                     it.remove("class")
                     it.remove("parent")
@@ -125,22 +128,22 @@ object EntityGenerator : Generator(
             mergePlayerDate("RemotePlayer")
             mergePlayerDate("AbstractClientPlayerEntity")
             mergePlayerDate("PlayerEntity")
-            playerJson.addProperty("class", "PlayerEntity")
+            playerJson["class"] = "PlayerEntity"
         }
     }
 
-    private fun generateMetaDataForParents(clazz: Class<out Entity>, entityData: JsonObject, data: JsonObject) {
-        if (entityData.has("parent")) {
+    private fun generateMetaDataForParents(clazz: Class<out Entity>, entityData: MutableMap<Any, Any>, data: MutableMap<Any, Any>) {
+        if (entityData["parent"] != null) {
             return
         }
         generateMetaData(clazz).let {
-            if (it.size() > 0) {
-                entityData.add("meta", it)
+            if (it.isNotEmpty()) {
+                entityData["meta"] = it
             }
         }
         val superClass: Class<*> = clazz.superclass
         if (superClass != Object::class.java) {
-            entityData.addProperty("parent", correctClassName(superClass.simpleName))
+            entityData["parent"] = correctClassName(superClass.simpleName)
 
             val parentEntityName = if (entityClassMappings[superClass] == null) {
                 // abstract class
@@ -149,11 +152,11 @@ object EntityGenerator : Generator(
                 entityClassMappings[superClass].toString()
             }
 
-            var parentData: JsonObject? = data[parentEntityName]?.asJsonObject
+            var parentData = data[parentEntityName]?.mapCast()
 
             if (parentData == null) {
-                parentData = JsonObject()
-                data.add(parentEntityName, parentData)
+                parentData = compound()
+                data[parentEntityName] = parentData
             }
 
 
@@ -170,8 +173,8 @@ object EntityGenerator : Generator(
         }
     }
 
-    private fun generateMetaData(clazz: Class<out Entity>): JsonObject {
-        val json = JsonObject()
+    private fun generateMetaData(clazz: Class<out Entity>): MutableMap<Any, Any> {
+        val json = compound()
 
         for (field in clazz.declaredFields) {
             if (field.type != TrackedData::class.java) {
@@ -182,10 +185,10 @@ object EntityGenerator : Generator(
             }
             field.isAccessible = true
             val dataAccessor: TrackedData<*> = field.get(null) as TrackedData<*>
-            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.asJsonObject ?: error("Can not find entity: " + correctClassName(clazz.simpleName))
-            val entityData = entityClazzData["data"].asJsonObject
-            val realFieldName = entityData[field.name]?.asString ?: error("Can not find meta data field ${field.name} for ${clazz.simpleName}")
-            json.addProperty(realFieldName, dataAccessor.id)
+            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.mapCast() ?: error("Can not find entity: " + correctClassName(clazz.simpleName))
+            val entityData = entityClazzData["data"]!!.mapCast()!!
+            val realFieldName = entityData[field.name]?.toString() ?: error("Can not find meta data field ${field.name} for ${clazz.simpleName}")
+            json[realFieldName] = dataAccessor.id
         }
 
         return json

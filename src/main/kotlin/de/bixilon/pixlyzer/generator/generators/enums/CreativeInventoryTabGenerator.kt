@@ -1,9 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators.enums
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.item.ItemGroup
 import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
@@ -13,35 +12,35 @@ object CreativeInventoryTabGenerator : Generator(
 ) {
     override fun generate() {
         for (tab in ItemGroup.GROUPS) {
-            val itemData = JsonObject()
+            val itemData = compound()
 
             tab.getLanguageId()?.let {
-                itemData.addProperty("translation_key", it)
+                itemData["translation_key"] = it
             }
             tab.name?.let {
-                itemData.addProperty("recipe_folder_name", it)
+                itemData["recipe_folder_name"] = it
             }
-            itemData.addProperty("background_suffix", tab.texture)
+            itemData["background_suffix"] = tab.texture
 
-            itemData.addProperty("can_scroll", tab.canScroll())
-            itemData.addProperty("show_title", tab.showTitle())
+            itemData["can_scroll"] = tab.canScroll()
+            itemData["show_title"] = tab.showTitle()
 
-            itemData.addProperty("is_right_aligned", tab.isSpecial)
-            itemData.addProperty("is_top_row", tab.isTopRow)
-            itemData.addProperty("column", tab.column)
-            itemData.addProperty("icon", Registry.ITEM.getRawId(tab.createIcon().item))
+            itemData["is_right_aligned"] = tab.isSpecial
+            itemData["is_top_row"] = tab.isTopRow
+            itemData["column"] = tab.column
+            itemData["icon"] = Registry.ITEM.getRawId(tab.createIcon().item)
 
-            val enchantmentCategories = JsonArray()
+            val enchantmentCategories = mutableListOf<Int>()
             for (enchantmentCategory in tab.enchantments) {
                 enchantmentCategories.add(enchantmentCategory.ordinal)
             }
-            if (enchantmentCategories.size() > 0) {
-                itemData.add("enchantment_categories", enchantmentCategories)
+            if (enchantmentCategories.size > 0) {
+                itemData["enchantment_categories"] = enchantmentCategories.toSortedSet()
             }
 
 
 
-            data.add(tab.getRawId().toString(), itemData)
+            data[tab.getRawId().toString()] = itemData
         }
     }
 
