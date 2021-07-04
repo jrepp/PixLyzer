@@ -25,6 +25,11 @@
             <id>mavenCentral</id>
             <url>https://repo1.maven.org/maven2/</url>
         </repository>
+
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
+        </repository>
     </repositories>
 
     <build>
@@ -74,13 +79,17 @@
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}-exhibitionism.jar</systemPath>
         </dependency>
-
         <dependency>
             <groupId>net.minecraft</groupId>
             <artifactId>server</artifactId>
             <version>1</version>
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}_server_mojang.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>com.gitlab.Bixilon</groupId>
+            <artifactId>mbf-kotlin</artifactId>
+            <version>cc331b8c</version>
         </dependency>
         <dependency>
             <groupId>org.objenesis</groupId>

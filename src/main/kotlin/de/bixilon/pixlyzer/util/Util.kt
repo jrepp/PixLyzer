@@ -4,10 +4,8 @@ import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import net.minecraft.client.MinecraftClient
-import java.io.BufferedReader
-import java.io.FileInputStream
-import java.io.FileNotFoundException
-import java.io.InputStreamReader
+import java.io.*
+import java.security.MessageDigest
 
 
 object Util {
@@ -99,5 +97,39 @@ object Util {
         } catch (ignored: ClassCastException) {
         }
         return null
+    }
+
+    fun saveHashFile(stream: InputStream, tempPath: String, outputStream: OutputStream, outputPath: String): String {
+
+        val buffer = ByteArray(4096)
+        var length: Int
+        while (stream.read(buffer, 0, buffer.size).also { length = it } != -1) {
+            outputStream.write(buffer, 0, length)
+        }
+        outputStream.close()
+
+
+        val fileInputStream = FileInputStream(tempPath)
+
+        val crypt = MessageDigest.getInstance("SHA-1")
+
+        while (fileInputStream.read(buffer, 0, buffer.size).also { length = it } != -1) {
+            crypt.update(buffer, 0, length)
+        }
+        fileInputStream.close()
+
+        val hash: String = Util.byteArrayToHexString(crypt.digest())
+
+        val outputFile = File(outputPath.replace("\${shortHash}", hash.substring(0, 2)).replace("\${hash}", hash))
+        outputFile.parentFile.mkdirs()
+
+        if (outputFile.exists()) {
+            println("Hash file does already exist, skipping")
+        } else {
+            File(tempPath).renameTo(outputFile)
+            println("Generated and saved hash file to ${outputFile.absolutePath}")
+        }
+
+        return hash
     }
 }
