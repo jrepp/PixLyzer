@@ -12,7 +12,7 @@ object BiomePrecipitationsGenerator : Generator(
             val biomeCategoryData = compound()
             biomeCategoryData["name"] = biomeCategory.name
 
-            data[biomeCategory.ordinal.toString()] = biomeCategoryData
+            data[biomeCategory.ordinal] = biomeCategoryData
         }
     }
 

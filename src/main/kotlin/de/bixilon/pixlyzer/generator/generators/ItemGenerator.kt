@@ -5,6 +5,7 @@ import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenera
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.listCast
 import de.bixilon.pixlyzer.util.Util.nullCast
@@ -165,7 +166,7 @@ object ItemGenerator : Generator(
                     val diggableBlocks: MutableSet<Int> = mutableSetOf()
                     for (block in Registry.BLOCK) {
                         val states: MutableSet<Int> = mutableSetOf()
-                        for (state in block.stateManager.states) {
+                        for (state in block.variable<Any>("stateManager", "stateFactory")!!.variable<List<BlockState>>("states")!!) {
                             try {
                                 if (PICKAXE_EFFECTIVE_ON_METHOD.invoke(item, state) as Boolean) {
                                     states += Block.getRawIdFromState(state)
@@ -174,7 +175,7 @@ object ItemGenerator : Generator(
                                 return@let
                             }
                         }
-                        if (states.size == block.stateManager.states.size) {
+                        if (states.size == block.variable<Any>("stateManager", "stateFactory")!!.variable<List<BlockState>>("states")!!.size) {
                             // all states are diggable
                             diggableBlocks += Registry.BLOCK.getRawId(block)
                         } else {

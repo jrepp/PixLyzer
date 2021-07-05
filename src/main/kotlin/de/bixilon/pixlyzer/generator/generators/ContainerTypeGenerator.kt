@@ -1,12 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util.compound
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.entity.player.PlayerInventory
 import net.minecraft.util.registry.Registry
 
 object ContainerTypeGenerator : Generator(
@@ -27,6 +23,6 @@ object ContainerTypeGenerator : Generator(
         }
     }
 
-    private val CONTAINER_TYPE_REGISTRY = getField(Registry::class.java, "SCREEN_HANDLER", "CONTAINER")!!.get(null) as Registry<Any>
-    private val PLAYER_INVENTORY = PlayerInventory(EntitySpawner.summonEntity(EntityType.PLAYER) as PlayerEntity)
+    private val CONTAINER_TYPE_REGISTRY = getField(Registry::class.java, "SCREEN_HANDLER", "CONTAINER", "MENU")!!.get(null) as Registry<Any>
+    // private val PLAYER_INVENTORY = PlayerInventory(EntitySpawner.summonEntity(EntityType.PLAYER) as PlayerEntity)
 }
