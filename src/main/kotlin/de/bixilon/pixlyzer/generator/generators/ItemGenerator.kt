@@ -41,7 +41,7 @@ object ItemGenerator : Generator(
                 itemData["is_fire_resistant"] = it.getBoolean(item)
             }
             itemData["is_complex"] = item.isNetworkSynced
-            item.translationKey?.let {
+            item.getTranslationKey()?.let {
                 itemData["translation_key"] = it
             }
             item.foodComponent?.let {

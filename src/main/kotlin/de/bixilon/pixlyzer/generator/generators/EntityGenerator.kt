@@ -31,7 +31,7 @@ object EntityGenerator : Generator(
             val resourceLocation = Registry.ENTITY_TYPE.getId(entityType)
             val entityData = compound()
             entityData["id"] = Registry.ENTITY_TYPE.getRawId(entityType)
-            entityType.translationKey?.let {
+            entityType.getTranslationKey()?.let {
                 entityData["translation_key"] = it
             }
             entityData["serializable"] = entityType.isSaveable

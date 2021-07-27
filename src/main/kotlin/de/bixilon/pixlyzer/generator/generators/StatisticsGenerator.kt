@@ -15,7 +15,7 @@ object StatisticsGenerator : Generator(
             val statisticData = compound()
             statisticData["id"] = Registry.STAT_TYPE.getRawId(statistic)
 
-            statisticData["translation_id"] = statistic.translationKey
+            statisticData["translation_id"] = statistic.getTranslationKey()
 
             statisticData["unit"] = when (statistic.registry) {
                 Registry.BLOCK -> "block"

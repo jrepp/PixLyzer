@@ -18,7 +18,7 @@ object EnchantmentGenerator : Generator(
 
             enchantmentData["id"] = Registry.ENCHANTMENT.getRawId(enchantment)
 
-            enchantment.translationKey?.let {
+            enchantment.getTranslationKey()?.let {
                 enchantmentData["translation_key"] = it
             }
             enchantmentData["rarity"] = (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal

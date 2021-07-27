@@ -22,7 +22,7 @@ object StatusEffectGenerator : Generator(
             mobEffectData["category"] = mobEffect.type.name.toLowerCase() // ToDo: add category color
             mobEffectData["color"] = mobEffect.color
 
-            mobEffect.translationKey?.let {
+            mobEffect.getTranslationKey()?.let {
                 mobEffectData["translation_key"] = it
             }
             val modifiers = compound()
