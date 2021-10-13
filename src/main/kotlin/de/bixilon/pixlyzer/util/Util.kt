@@ -1,19 +1,12 @@
 package de.bixilon.pixlyzer.util
 
-import com.squareup.moshi.JsonAdapter
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.Types
+import com.beust.klaxon.Parser
 import net.minecraft.client.MinecraftClient
 import java.io.*
 import java.security.MessageDigest
 
 
 object Util {
-    val MOSHI = Moshi.Builder()
-        .build()
-
-    val MAP_ADAPTER: JsonAdapter<MutableMap<String, Any>> = MOSHI.adapter(Types.newParameterizedType(MutableMap::class.java, String::class.java, Any::class.java))
-
     fun <T> forceClassInit(clazz: Class<T>) {
         try {
             Class.forName(clazz.name, true, clazz.classLoader)
@@ -23,11 +16,11 @@ object Util {
     }
 
     fun readJsonResource(path: String): MutableMap<String, Any> {
-        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(Util::class.java.getResourceAsStream("/$path")!!))))!!
+        return Parser.default().parse(Util::class.java.getResourceAsStream("/$path")!!) as MutableMap<String, Any>
     }
 
     fun readJsonFile(path: String): MutableMap<String, Any> {
-        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(FileInputStream(path)))))!!
+        return Parser.default().parse(FileInputStream(path)) as MutableMap<String, Any>
     }
 
     fun byteArrayToHexString(byteArray: ByteArray): String {
@@ -53,7 +46,7 @@ object Util {
 
     fun readJsonMinecraftResource(path: String): MutableMap<String, Any> {
         val inputStream = MinecraftClient::class.java.getResourceAsStream("/$path") ?: throw FileNotFoundException("Can not find minecraft resource: $path")
-        return MAP_ADAPTER.fromJson(readReader(BufferedReader(InputStreamReader(inputStream))))!!
+        return Parser.default().parse(inputStream) as MutableMap<String, Any>
     }
 
     inline fun <reified T> Any.nullCast(): T? {

@@ -29,8 +29,8 @@ TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-16.jar"
 OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.1.jar"
 OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.1/objenesis-3.1.jar"
 
-KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.5.0.jar"
-KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.5.0/kotlin-stdlib-1.5.0.jar"
+KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.5.21.jar"
+KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.5.21/kotlin-stdlib-1.5.21.jar"
 
 MOSHI_LIB_PATH = DATA_FOLDER + "moshi-1.12.0.jar"
 MOSHI_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/squareup/moshi/moshi/1.12.0/moshi-1.12.0.jar"

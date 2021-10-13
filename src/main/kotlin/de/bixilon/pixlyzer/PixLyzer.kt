@@ -1,7 +1,7 @@
 package de.bixilon.pixlyzer
 
+import com.beust.klaxon.JsonObject
 import com.google.gson.GsonBuilder
-import com.squareup.moshi.JsonWriter
 import de.bixilon.mbf.MBFBinaryWriter
 import de.bixilon.mbf.MBFCompressionTypes
 import de.bixilon.mbf.MBFData
@@ -13,7 +13,6 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
 import net.minecraft.util.registry.Registry
-import okio.Buffer
 import java.io.*
 import java.util.*
 import java.util.zip.GZIPOutputStream
@@ -140,20 +139,16 @@ object PixLyzer {
     }
 
     private fun writData(path: String, data: Any) {
-        Buffer().let {
-            val jsonWriter: JsonWriter = JsonWriter.of(it)
-            jsonWriter.indent = "  "
-            ANY_MOSHI_ADAPTER.toJson(jsonWriter, data)
-            val fileWriter = FileWriter("$path.json")
-            fileWriter.write(it.readUtf8())
-            fileWriter.close()
+        val json = JsonObject(data as Map<Any, Any>)
+
+
+        FileWriter("$path.json").let {
+            it.write(json.toJsonString(prettyPrint = true))
+            it.close()
         }
-        Buffer().let {
-            val jsonWriter: JsonWriter = JsonWriter.of(it)
-            ANY_MOSHI_ADAPTER.toJson(jsonWriter, data)
-            val fileWriter = FileWriter("$path.min.json")
-            fileWriter.write(it.readUtf8())
-            fileWriter.close()
+        FileWriter("$path.min.json").let {
+            it.write(json.toJsonString(prettyPrint = false))
+            it.close()
         }
 
         ByteArrayOutputStream().let {
@@ -166,6 +161,4 @@ object PixLyzer {
 
 
     private val initializeGameVersionMethod = getGetter(getClass("net.minecraft.SharedConstants"), "createGameVersion", "method_36208")
-
-    private val ANY_MOSHI_ADAPTER = Util.MOSHI.adapter(Any::class.java)
 }
