@@ -84,3 +84,4 @@ I'd be happy. Just make a PR and ensure, it is working for most versions (And pl
 - [Kotlin](https://kotlinlang.org/)
 - [Exhibitionism](https://github.com/HeartPattern/Exhibitionism)
 - [ujson](https://pypi.org/project/ujson/)
+- [minecraft-launcher-lib](https://pypi.org/project/minecraft-launcher-lib/)
