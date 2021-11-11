@@ -26,14 +26,14 @@ if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
 JAVA_PATH = "java"
-TINY_REMAPPER_DOWNLOAD_PATH = "https://dl.bixilon.de/pixlyzer/tiny-remapper-0.3.1-fat-16.jar"
-TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.3.1-fat-16.jar"
+TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.7.0/tiny-remapper-0.7.0-fat.jar"
+TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.7.0-fat.jar"
 
-OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.1.jar"
-OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.1/objenesis-3.1.jar"
+OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.2.jar"
+OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.2/objenesis-3.2.jar"
 
-KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.5.0.jar"
-KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.5.0/kotlin-stdlib-1.5.0.jar"
+KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.5.31.jar"
+KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.5.31/kotlin-stdlib-1.5.31.jar"
 
 MOSHI_LIB_PATH = DATA_FOLDER + "moshi-1.12.0.jar"
 MOSHI_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/squareup/moshi/moshi/1.12.0/moshi-1.12.0.jar"
@@ -55,9 +55,9 @@ YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
-COMPILE_VERSION = "1.17.1"
+COMPILE_VERSION = "1.18-pre1"
 
-MAJOR_VERSIONS = [COMPILE_VERSION, "1.16.5", "1.15.2", "1.14.4"]
+MAJOR_VERSIONS = [COMPILE_VERSION, "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
 
 failedVersionIds = []
 partlyFailedVersionIds = []

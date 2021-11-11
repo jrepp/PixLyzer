@@ -238,7 +238,7 @@ object BlockGenerator : Generator(
 
                 try {
                     if (hasColorProperties) {
-                        val tintColor = DEFAULT_BLOCK_COLORS.getColor(state, null, null)
+                        val tintColor = (BLOCK_COLOR_GET_TINT_METHOD_NEW?.invoke(DEFAULT_BLOCK_COLORS, state, null, null, 0) ?: BLOCK_COLOR_GET_TINT_METHOD_OLD?.invoke(DEFAULT_BLOCK_COLORS, state, null, null)) as Int
                         when (blockData["tint"]?.toString()) {
                             "minecraft:foliage_tint", "minecraft:lily_pad_tint", "minecraft:grass_tint" -> {
                             }
@@ -529,6 +529,17 @@ object BlockGenerator : Generator(
 
 
     private val DEFAULT_BLOCK_COLORS = BlockColors.create()
+
+    private val BLOCK_COLOR_GET_TINT_METHOD_NEW = try {
+        BlockColors::class.java.getMethod("getColor", BlockState::class.java, Object::class.java, BlockPos::class.java, Int::class.java)
+    } catch (exception: Exception) {
+        null
+    }
+    private val BLOCK_COLOR_GET_TINT_METHOD_OLD = try {
+        BlockColors::class.java.getMethod("getColor", BlockState::class.java, Object::class.java, BlockPos::class.java)
+    } catch (exception: Exception) {
+        null
+    }
 
 
     fun addJsonWithType(input: String, output: MutableMap<Any, Any>, name: String) {

@@ -133,7 +133,8 @@ object ItemGenerator : Generator(
             if (item is HoeItem) {
                 val tillables = compound()
                 try {
-                    HOE_ITEM_TILLABLES_FIELD.get(item).nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                    // ToDo
+                    HOE_ITEM_TILLABLES_FIELD?.get(item)?.nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
                         for ((origin, target) in it) {
                             tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
                             tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
@@ -254,7 +255,7 @@ object ItemGenerator : Generator(
     private val BUCKED_ITEM_CONTENT_FIELD = BucketItem::class.java.getDeclaredField("fluid")
     private val MOB_BUCKED_ITEM_TYPE_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "type")
     private val MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD = getField(MOB_BUCKED_ITEM_CLASS, "emptySound")
-    private val HOE_ITEM_TILLABLES_FIELD = HoeItem::class.java.getDeclaredField("TILLED_BLOCKS")
+    private val HOE_ITEM_TILLABLES_FIELD = getField(HoeItem::class.java, "TILLED_BLOCKS")
     private val SHOVEL_ITEM_FLATTENABLES_FIELD = getField(ShovelItem::class.java, "PATH_STATES", "PATH_BLOCKSTATES")!!
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("type")
     private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = getField(ArmorItem::class.java, "knockbackResistance")
@@ -266,7 +267,6 @@ object ItemGenerator : Generator(
         ARMOR_ITEM_TOUGHNESS_FIELD.isAccessible = true
         AXE_ITEM_STRIPPABLES_FIELD.isAccessible = true
         BUCKED_ITEM_CONTENT_FIELD.isAccessible = true
-        HOE_ITEM_TILLABLES_FIELD.isAccessible = true
         SHOVEL_ITEM_FLATTENABLES_FIELD.isAccessible = true
         SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.isAccessible = true
     }

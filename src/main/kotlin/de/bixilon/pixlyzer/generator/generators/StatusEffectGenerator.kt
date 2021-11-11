@@ -6,7 +6,6 @@ import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.attribute.EntityAttribute
 import net.minecraft.entity.attribute.EntityAttributeModifier
 import net.minecraft.entity.effect.StatusEffect
-import net.minecraft.entity.effect.StatusEffectType
 import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
 
@@ -19,7 +18,7 @@ object StatusEffectGenerator : Generator(
             val mobEffectData = compound()
             mobEffectData["id"] = STATUS_EFFECT_REGISTRY.getRawId(mobEffect)
 
-            mobEffectData["category"] = mobEffect.type.name.toLowerCase() // ToDo: add category color
+            // ToDO: Was renamed from name to category mobEffectData["category"] = mobEffect.type.name.toLowerCase() // ToDo: add category color
             mobEffectData["color"] = mobEffect.color
 
             mobEffect.getTranslationKey()?.let {
@@ -45,18 +44,18 @@ object StatusEffectGenerator : Generator(
         }
     }
 
-    private val MOB_EFFECT_CATEGORY_FIELD: Field = StatusEffect::class.java.getDeclaredField("type")
+    //     private val MOB_EFFECT_CATEGORY_FIELD: Field = StatusEffect::class.java.getDeclaredField("type")
     private val MOB_EFFECT_MODIFIERS_FIELD: Field = StatusEffect::class.java.getDeclaredField("attributeModifiers")
     private val AMOUNT_ENTITY_ATTRIBUTE_MODIFIER_FIELD = getField(EntityAttributeModifier::class.java, "amount", "value")!!
 
     init {
-        MOB_EFFECT_CATEGORY_FIELD.isAccessible = true
+        // MOB_EFFECT_CATEGORY_FIELD.isAccessible = true
         MOB_EFFECT_MODIFIERS_FIELD.isAccessible = true
     }
 
-    private fun StatusEffect.getCategory(): StatusEffectType {
-        return MOB_EFFECT_CATEGORY_FIELD.get(this) as StatusEffectType
-    }
+    // private fun StatusEffect.getCategory(): StatusEffectType {
+    //     return MOB_EFFECT_CATEGORY_FIELD.get(this) as StatusEffectType
+    // }
 
     private fun StatusEffect.getModifiers(): Map<EntityAttribute, EntityAttributeModifier> {
         return MOB_EFFECT_MODIFIERS_FIELD.get(this) as Map<EntityAttribute, EntityAttributeModifier>

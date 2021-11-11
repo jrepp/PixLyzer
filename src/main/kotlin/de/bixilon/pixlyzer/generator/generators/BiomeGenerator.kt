@@ -20,12 +20,13 @@ object BiomeGenerator : Generator(
         for ((resourceLocation, id, biome) in getBiomes()) {
             val biomeData: MutableMap<Any, Any> = mutableMapOf(
                 "id" to id,
-                "depth" to biome.depth,
-                "scale" to biome.scale,
                 "water_color" to biome.getWaterColor(), // do not cleanuo!
                 "water_fog_color" to biome.getWaterFogColor(), // do not cleanuo!
                 "category" to biome.category.ordinal,
             )
+            BIOME_DEPTH_FIELD?.let { biomeData["depth"] = it.getFloat(biome) }
+            BIOME_SCALE_FIELD?.let { biomeData["scale"] = it.getFloat(biome) }
+
             val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
             (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal?.let {
@@ -156,6 +157,10 @@ object BiomeGenerator : Generator(
 
 
     private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "field_21806", "skyColor")
+
+
+    private val BIOME_DEPTH_FIELD = getField(Biome::class.java, "depth")
+    private val BIOME_SCALE_FIELD = getField(Biome::class.java, "scale")
 
 
     private val MUSIC_CLASS_EVENT_FIELD = getField(getClass("net.minecraft.sound.MusicSound"), "sound", "event")
