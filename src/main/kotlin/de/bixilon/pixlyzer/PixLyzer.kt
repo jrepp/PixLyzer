@@ -1,6 +1,5 @@
 package de.bixilon.pixlyzer
 
-import com.google.gson.GsonBuilder
 import com.squareup.moshi.JsonWriter
 import de.bixilon.mbf.MBFBinaryWriter
 import de.bixilon.mbf.MBFCompressionTypes
@@ -22,10 +21,6 @@ object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
     val ENTITY_META_DATA_MAPPING = Util.readJsonResource("entities_metadata_mappings.json")
-
-
-    private val GSON = GsonBuilder()
-        .create()
 
 
     @JvmStatic
@@ -108,7 +103,7 @@ object PixLyzer {
 
         val tempFileOutputPath = System.getProperty("java.io.tmpdir") + "/" + UUID.randomUUID().toString()
 
-        val jsonHash = Util.saveHashFile(GSON.toJson(all).byteInputStream(), tempFileOutputPath, GZIPOutputStream(FileOutputStream(tempFileOutputPath)), hashDirectory.absolutePath + "/\${shortHash}/\${hash}.gz")
+        val jsonHash = Util.saveHashFile(all.toJsonString().byteInputStream(), tempFileOutputPath, GZIPOutputStream(FileOutputStream(tempFileOutputPath)), hashDirectory.absolutePath + "/\${shortHash}/\${hash}.gz")
 
         val mbfStream = ByteArrayOutputStream()
         MBFBinaryWriter(mbfStream).writeMBF(MBFData(dataInfo = MBFDataInfo(compression = MBFCompressionTypes.ZSDT, preferVariableTypes = true, variableLengthPrefix = true, compressionLevel = 22), data = all))
@@ -137,6 +132,14 @@ object PixLyzer {
         }
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")
+    }
+
+    fun Any.toJsonString(): String {
+        Buffer().let {
+            val jsonWriter: JsonWriter = JsonWriter.of(it)
+            ANY_MOSHI_ADAPTER.toJson(jsonWriter, this)
+            return it.readUtf8()
+        }
     }
 
     private fun writData(path: String, data: Any) {

@@ -185,7 +185,7 @@ object BlockGenerator : Generator(
                     blockData["tint"] = "minecraft:grass_tint"
                 }
                 Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM -> {
-                    blockData["tint_color"] = DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null)
+                    blockData["tint_color"] = DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null, 1)
                 }
                 Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE -> {
                     blockData["tint"] = "minecraft:foliage_tint"

@@ -1,12 +1,14 @@
 import os
 import shutil
 import subprocess
-import sys
-import ujson
 import urllib.request
 import zipfile
 from datetime import datetime
 from pathlib import Path
+
+import minecraft_launcher_lib
+import sys
+import ujson
 
 # ToDo: "19w11b", "19w11a", "19w09a", "19w08b", "19w08a", "19w07a", "19w06a", "19w05a", "19w04b", "19w04a", "19w03c", "19w03b", "19w03a", "19w02a", "18w50a", "18w49a", "18w48b" "18w48a", "18w47b", "18w47a", "18w46a", "18w45a", "18w44a", "18w43c", "18w43b"
 
@@ -18,6 +20,7 @@ JSON_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/json_index")
 MBF_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/mbf_index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
+DEPENDENCIES_FOLDER = DATA_FOLDER + "dependencies/"
 
 if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
@@ -126,7 +129,12 @@ def getVersionJson(versionEntry):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(versionEntry["url"], path)
 
-    return ujson.load(open(path))
+    json = ujson.load(open(path))
+
+    del json["arguments"]
+    del json["logging"]
+
+    return json
 
 
 def checkFile(filename, url, versionId):
@@ -134,14 +142,6 @@ def checkFile(filename, url, versionId):
         print("Downloading %s for  %s" % (filename, versionId))
         urllib.request.urlretrieve(url.replace(" ", "%20"), filename + ".tmp")
         os.rename(filename + ".tmp", filename)
-
-
-def checkServerJar(jarBasePath, version, versionJson):
-    jarPath = jarBasePath + ".jar"
-
-    if not os.path.isfile(jarPath):
-        mojangJarPath = jarBasePath + "_server_mojang.jar"
-        checkFile(mojangJarPath, versionJson["downloads"]["server"]["url"], version["id"])
 
 
 def checkTinyMappings(path, url, version):
@@ -221,7 +221,6 @@ def checkJars(version, versionJson):
     global DATA_FOLDER
     jarBasePath = DATA_FOLDER + version["id"] + "_yarn/" + version["id"]
     checkDeobfuscatedClientJar(jarBasePath, version, versionJson)
-    checkServerJar(jarBasePath, version, versionJson)
 
 
 def replaceInFile(file, search, replace):
@@ -284,14 +283,20 @@ for version in VERSION_MANIFEST["versions"]:
     versionJson = getVersionJson(version)
 
     checkJars(version, versionJson)
+    minecraft_launcher_lib.install.install_libraries(versionJson, DEPENDENCIES_FOLDER, {})
 
     if DOWNLOAD_AND_MAP_ONLY_MODE:
         break
 
     versionStartTime = datetime.now()
     print("Generating data for %s" % version["id"])
+
+    classpath = minecraft_launcher_lib.command.get_libraries(versionJson, DEPENDENCIES_FOLDER).replace(DEPENDENCIES_FOLDER + "versions/%s/%s.jar" % (version["id"], version["id"]), DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-exhibitionism.jar")
+    classpath += ":" + ADDITIONAL_CLASSPATH
+    classpath += ":target/classes"
+
     # execute
-    if runAndWait("%s -Xverify:none -classpath \"%s:%s:%s:%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, ADDITIONAL_CLASSPATH, DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-exhibitionism.jar", DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "_server_mojang.jar", "target/classes", OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    if runAndWait("%s -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 
