@@ -13,7 +13,7 @@ cache:
 
 stages:
   - build
-  - 1.18-pre5
+  - 1.18-pre6
   - 1.17.1
   - 1.16.5
   - 1.15.2
@@ -22,13 +22,13 @@ stages:
 build:
   stage: build
   script:
-    - "cd wrapper && python3 PixLyzer.py --only-version=1.18-pre5 --dont-compile --only-map"
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.18-pre6 --dont-compile --only-map"
     - 'cd ../ && mvn clean $MAVEN_CLI_OPTS verify'
 
-1.18-pre5:
-  stage: 1.18-pre5
+1.18-pre6:
+  stage: 1.18-pre6
   script:
-    - "cd wrapper && python3 PixLyzer.py --only-version=1.18-pre5 --dont-compile"
+    - "cd wrapper && python3 PixLyzer.py --only-version=1.18-pre6 --dont-compile"
 
 1.17.1:
   stage: 1.17.1
