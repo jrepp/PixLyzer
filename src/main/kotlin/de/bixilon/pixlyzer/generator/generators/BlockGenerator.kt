@@ -317,15 +317,12 @@ object BlockGenerator : Generator(
 
                 val positionOffset = BLOCK_STATE_GET_OFFSET.invoke(state, EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as Vec3d
 
-                fun VoxelShape.fix(): VoxelShape {
-                    return offset(-positionOffset.x, -positionOffset.y, -positionOffset.z)
-                }
 
                 fun VoxelShape.add(name: String): VoxelShape {
                     if (isEmpty) {
                         return this
                     }
-                    stateData[name] = this.fix().createId()
+                    stateData[name] = this.offset(-positionOffset.x, -positionOffset.y, -positionOffset.z).createId()
                     return this
                 }
 
