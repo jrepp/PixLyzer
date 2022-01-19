@@ -99,9 +99,9 @@ object EntitySpawner {
             getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
             setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
         }
-        val netHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
-        netHandler.recipeManager = RecipeManager()
-        CLIENT_LEVEL.netHandler = netHandler
+        val networkHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
+        networkHandler.recipeManager = RecipeManager()
+        getField(ClientWorld::class.java, "networkHandler", "netHandler")!!.set(CLIENT_LEVEL, networkHandler)
     }
 
 }

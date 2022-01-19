@@ -32,8 +32,8 @@ TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.7.0-fat.jar"
 OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.2.jar"
 OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.2/objenesis-3.2.jar"
 
-KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.5.31.jar"
-KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.5.31/kotlin-stdlib-1.5.31.jar"
+KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.6.0.jar"
+KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.6.0/kotlin-stdlib-1.6.0.jar"
 
 JACKSON_CORE_LIB_PATH = DATA_FOLDER + "jackson-core-1.13.0.jar"
 JACKSON_CORE_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.13.0/jackson-core-2.13.0.jar"
@@ -56,9 +56,9 @@ YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
-COMPILE_VERSION = "1.18.1"
+COMPILE_VERSION = "22w03a"
 
-MAJOR_VERSIONS = [COMPILE_VERSION, "1.18", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
+MAJOR_VERSIONS = [COMPILE_VERSION, "1.18.1", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
 
 failedVersionIds = []
 partlyFailedVersionIds = []
