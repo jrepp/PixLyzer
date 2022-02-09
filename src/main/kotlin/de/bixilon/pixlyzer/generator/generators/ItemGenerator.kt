@@ -67,8 +67,10 @@ object ItemGenerator : Generator(
                     val ret = if (it is Tag<*>) {
                         null // ToDo
                         // (it as Tag<Block>).values()
-                    } else {
+                    } else if (it is Set<*>) {
                         (it as Set<Block>)
+                    } else {
+                        null
                     }
                     ret?.toSortedSet { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }
                 })?.let {
