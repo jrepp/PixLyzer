@@ -5,7 +5,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
-import net.minecraft.class_6862
+import net.minecraft.tag.TagKey
 import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
 import net.minecraft.world.dimension.DimensionType
@@ -70,8 +70,8 @@ object DimensionGenerator : Generator(
             }
             INFINIBURN_FIELD?.let {
                 val identifier = it.get(dimension)
-                if (identifier is class_6862<*>) {
-                    identifier.location
+                if (identifier is TagKey<*>) {
+                    identifier.id
                 } else {
                     identifier as Identifier
                 }
