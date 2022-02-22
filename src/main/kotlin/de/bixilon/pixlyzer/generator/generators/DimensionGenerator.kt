@@ -3,6 +3,7 @@ package de.bixilon.pixlyzer.generator.generators
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
 import net.minecraft.tag.TagKey
@@ -23,7 +24,9 @@ object DimensionGenerator : Generator(
                 dimensionData["id"] = id
             }
 
-            dimensionData["file_suffix"] = dimension.getSuffix()
+
+            SUFFIX_FUNCTION?.let { dimensionData["file_suffix"] = it.invoke(dimension) }
+
             (FIXED_TIME_FIELD?.get(dimension) as OptionalLong?)?.let {
                 if (it.isPresent) {
                     dimensionData["fixed_time"] = it.asLong
@@ -122,6 +125,9 @@ object DimensionGenerator : Generator(
     private val INFINIBURN_FIELD = getField(DIMENSION_TYPE_CLASS, "infiniburn")
     private val EFFECTS_LOCATION_FIELD = getField(DIMENSION_TYPE_CLASS, "effectsLocation")
     private val AMBIENT_LIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "ambientLight")
+
+
+    private val SUFFIX_FUNCTION = getGetter(DimensionType::class.java, "getSuffix")
 
 
     private val RESOURCE_KEY_CLASS = getClass("net.minecraft.resources.ResourceKey", "net.minecraft.util.registry.RegistryKey")
