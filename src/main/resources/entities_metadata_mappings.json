@@ -566,5 +566,11 @@
       "field_33486": "GOAT_IS_SCREAMING",
       "SCREAMING": "GOAT_IS_SCREAMING"
     }
+  },
+  "class_7102": {
+    "data": {
+      "field_37457": "FROG_TYPE",
+      "field_37458": "FROG_FIREWORK"
+    }
   }
 }

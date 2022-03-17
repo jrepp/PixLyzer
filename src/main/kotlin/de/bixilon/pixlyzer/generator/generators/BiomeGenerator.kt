@@ -22,7 +22,6 @@ object BiomeGenerator : Generator(
                 "id" to id,
                 "water_color" to biome.getWaterColor(), // do not cleanuo!
                 "water_fog_color" to biome.getWaterFogColor(), // do not cleanuo!
-                "category" to biome.category.ordinal,
             )
             BIOME_DEPTH_FIELD?.let { biomeData["depth"] = it.getFloat(biome) }
             BIOME_SCALE_FIELD?.let { biomeData["scale"] = it.getFloat(biome) }

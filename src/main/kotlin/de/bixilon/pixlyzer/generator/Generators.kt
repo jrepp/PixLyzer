@@ -31,7 +31,6 @@ object Generators {
         PointOfInterestGenerator,
         VillagerProfessionGenerator,
         SoundEventGenerator,
-        BiomeCategoryGenerator,
         BiomePrecipitationsGenerator,
 
         EnchantmentTargetsGenerator,

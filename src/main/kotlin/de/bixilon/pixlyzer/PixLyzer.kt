@@ -82,9 +82,10 @@ object PixLyzer {
                 } else {
                     error("${generator.name} has 0 entries!")
                 }
+            } else {
+                generator.test()
+                println("Tests succeeded for ${generator.name}")
             }
-            generator.test()
-            println("Tests succeeded for ${generator.name}")
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.name}.json")
 

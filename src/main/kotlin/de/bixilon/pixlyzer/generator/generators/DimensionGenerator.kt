@@ -14,7 +14,8 @@ import java.lang.reflect.Modifier
 import java.util.*
 
 object DimensionGenerator : Generator(
-    "dimensions"
+    "dimensions",
+    allowEmpty = true,
 ) {
     override fun generate() {
         for ((resourceLocation, id, dimension) in getDimensions()) {
