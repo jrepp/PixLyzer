@@ -570,7 +570,18 @@
   "class_7102": {
     "data": {
       "field_37457": "FROG_TYPE",
-      "field_37458": "FROG_FIREWORK"
+      "field_37458": "FROG_TARGET"
+    }
+  },
+  "FrogEntity": {
+    "data": {
+      "VARIANT": "FROG_TYPE",
+      "TARGET": "FROG_TARGET"
+    }
+  },
+  "WardenEntity": {
+    "data": {
+      "ANGER": "WADEN_ANGER"
     }
   }
 }
