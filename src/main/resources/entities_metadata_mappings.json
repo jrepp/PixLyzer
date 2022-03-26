@@ -581,7 +581,7 @@
   },
   "WardenEntity": {
     "data": {
-      "ANGER": "WADEN_ANGER"
+      "ANGER": "WARDEN_ANGER"
     }
   }
 }
