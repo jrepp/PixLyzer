@@ -169,6 +169,7 @@ object EntityGenerator : Generator(
             "AgableMob" -> "AgeableMob"
             "class_4985" -> "StriderEntity"
             "class_4836" -> "PiglinEntity"
+            "class_7102" -> "FrogEntity"
             else -> className
         }
     }

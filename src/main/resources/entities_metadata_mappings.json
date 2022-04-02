@@ -27,7 +27,8 @@
   },
   "MobEntity": {
     "data": {
-      "MOB_FLAGS": "MOB_FLAGS"
+      "MOB_FLAGS": "MOB_FLAGS",
+      "field_38511": "22W13A_MOB_CARRIED_BLOCK"
     }
   },
   "ZombieEntity": {
@@ -168,7 +169,8 @@
       "PLAYER_MODEL_BIT_MASK": "PLAYER_SKIN_PARTS_FLAGS",
       "MAIN_ARM": "PLAYER_SKIN_MAIN_HAND",
       "LEFT_SHOULDER_ENTITY": "PLAYER_LEFT_SHOULDER_DATA",
-      "RIGHT_SHOULDER_ENTITY": "PLAYER_RIGHT_SHOULDER_DATA"
+      "RIGHT_SHOULDER_ENTITY": "PLAYER_RIGHT_SHOULDER_DATA",
+      "field_38536": "22W13A_PLAYER_CARRIED_BLOCK"
     }
   },
   "BatEntity": {
@@ -435,7 +437,8 @@
   },
   "MerchantEntity": {
     "data": {
-      "HEAD_ROLLING_TIME_LEFT": "ABSTRACT_VILLAGER_UNHAPPY_TIMER"
+      "HEAD_ROLLING_TIME_LEFT": "ABSTRACT_VILLAGER_UNHAPPY_TIMER",
+      "field_38530": "22W13A_MERCHANT_MAGIC"
     }
   },
   "VillagerEntity": {
@@ -548,7 +551,8 @@
   "SkeletonEntity": {
     "data": {
       "field_28642": "SKELETON_STRAY_FREEZE_CONVERTING",
-      "CONVERTING": "SKELETON_STRAY_FREEZE_CONVERTING"
+      "CONVERTING": "SKELETON_STRAY_FREEZE_CONVERTING",
+      "field_38529": "22W13A_SKELETON_SPYGLASS_DROP"
     }
   },
   "IllagerEntity": {
@@ -567,14 +571,10 @@
       "SCREAMING": "GOAT_IS_SCREAMING"
     }
   },
-  "class_7102": {
-    "data": {
-      "field_37457": "FROG_TYPE",
-      "field_37458": "FROG_TARGET"
-    }
-  },
   "FrogEntity": {
     "data": {
+      "field_37457": "FROG_TYPE",
+      "field_37458": "FROG_TARGET",
       "VARIANT": "FROG_TYPE",
       "TARGET": "FROG_TARGET"
     }
