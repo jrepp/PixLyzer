@@ -29,6 +29,9 @@ object EntitySpawner {
     private val EXPERIENCE_BOTTLE_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownExperienceBottleEntity", "net.minecraft.entity.projectile.thrown.ExperienceBottleEntity")!!
     private val POTION_ENTITY_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownPotionEntity", "net.minecraft.entity.projectile.thrown.PotionEntity")!!
 
+
+    private val ATOMIC_RANDOM_CLASS = getClass("net.minecraft.world.gen.random.AtomicSimpleRandom")
+
     fun summonEntity(entityType: EntityType<*>): Entity {
         when (entityType) {
             EntityType.PLAYER -> return OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
@@ -90,7 +93,8 @@ object EntitySpawner {
 
 
     init {
-        setFinalField(getField(World::class.java, "random")!!, CLIENT_LEVEL, Random())
+        val randomField = getField(World::class.java, "random")!!
+        setFinalField(randomField, CLIENT_LEVEL, if (randomField.type == Random::class.java) Random() else ATOMIC_RANDOM_CLASS!!.getConstructor(Long::class.java).newInstance(0L))
         setFinalField(getField(World::class.java, "border")!!, CLIENT_LEVEL, WorldBorder())
         setFinalField(getField(World::class.java, "properties")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.LevelProperties")))
         setFinalField(getField(levelClass, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
