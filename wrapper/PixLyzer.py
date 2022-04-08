@@ -58,7 +58,7 @@ INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
 COMPILE_VERSION = "22w14a"
 
-MAJOR_VERSIONS = [COMPILE_VERSION, "1.18.1", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
+MAJOR_VERSIONS = [COMPILE_VERSION, "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
 
 failedVersionIds = []
 partlyFailedVersionIds = []

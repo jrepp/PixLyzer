@@ -6,7 +6,6 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
-import net.minecraft.tag.TagKey
 import net.minecraft.util.Identifier
 import net.minecraft.util.registry.Registry
 import net.minecraft.world.dimension.DimensionType
@@ -73,13 +72,7 @@ object DimensionGenerator : Generator(
                 dimensionData["logical_height"] = it.getInt(dimension)
             }
             INFINIBURN_FIELD?.let {
-                val identifier = it.get(dimension)
-                if (identifier is TagKey<*>) {
-                    identifier.id
-                } else {
-                    identifier as Identifier
-                }
-                dimensionData["infiniburn"] = identifier.toString()
+                dimensionData["infiniburn"] = it.get(dimension).tagKey().toString()
             }
             EFFECTS_LOCATION_FIELD?.let {
                 dimensionData["effects_location"] = (it.get(dimension) as Identifier).toString()
@@ -187,6 +180,19 @@ object DimensionGenerator : Generator(
         }
 
         return types
+    }
+
+    private val TAG_KEY_CLASS = getClass("net.minecraft.tag.TagKey")
+    private val TAG_KEY_ID_FIELD = getField(TAG_KEY_CLASS, "id")
+
+    private fun Any.tagKey(): Identifier {
+        if (this is Identifier) {
+            return this
+        }
+        if (this::class.java == TAG_KEY_CLASS) {
+            return TAG_KEY_ID_FIELD!!.get(this) as Identifier
+        }
+        TODO("Unknown identifier: $this")
     }
 
 
