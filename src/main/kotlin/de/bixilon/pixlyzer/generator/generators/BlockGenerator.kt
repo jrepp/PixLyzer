@@ -87,13 +87,7 @@ object BlockGenerator : Generator(
             }
 
 
-            val offsetType = OFFSET_TYPE_NAME_METHOD.invoke(BLOCK_GET_OFFSET_TYPE.invoke(block)) as String
-            if (offsetType != "NONE") {
-                blockData["offset_type"] = offsetType.lowercase(Locale.getDefault())
-                BLOCK_GET_MAX_OFFSET?.invoke(block)?.let {
-                    blockData["max_model_offset"] = it as Float
-                }
-            }
+            block.putOffsetType(blockData)
 
             if (block::class.java.of("CampfireBlock")) {
                 block.variable<Boolean>("emitsParticles")?.let {
@@ -204,6 +198,8 @@ object BlockGenerator : Generator(
 
             for (state in stateMap[block]!!) {
                 val stateData = compound()
+
+                state.putOffsetType(stateData)
 
                 if (state.luminance != 0) {
                     stateData["luminance"] = state.luminance
@@ -423,6 +419,20 @@ object BlockGenerator : Generator(
 
     private val EMPTY_BLOCK_POSITION = BlockPos(0, 0, 0)
 
+    private fun Any.putOffsetType(data: MutableMap<Any, Any>) {
+        if ((this is Block && BLOCK_GET_OFFSET_TYPE == null) || (this is BlockState && BLOCK_STATE_OFFSET_FIELD == null)) {
+            return
+        }
+        val type = (BLOCK_GET_OFFSET_TYPE ?: BLOCK_STATE_OFFSET_FIELD)?.invoke(this) ?: return
+        val offsetType = OFFSET_TYPE_NAME_METHOD.invoke(type) as String
+        if (offsetType != "NONE") {
+            data["offset_type"] = offsetType.lowercase(Locale.getDefault())
+            BLOCK_GET_MAX_OFFSET?.invoke(this)?.let {
+                data["max_model_offset"] = it as Float
+            }
+        }
+    }
+
     private val BLOCK_STATE_GET_RAYCAST_SHAPE = try {
         BlockState::class.java.getMethod("getRaycastShape", World::class.java, BlockPos::class.java)
     } catch (exception: Exception) {
@@ -439,7 +449,7 @@ object BlockGenerator : Generator(
     private val BLOCK_SETTINGS_FIELD = getField(getClass("net.minecraft.block.AbstractBlock"), "settings")
 
     private val BLOCK_GET_MAX_OFFSET = getGetter(getClass("net.minecraft.block.AbstractBlock"), "getMaxModelOffset")
-    private val BLOCK_GET_OFFSET_TYPE = getClass("net.minecraft.block.AbstractBlock", "net.minecraft.block.Block")!!.getMethod("getOffsetType")
+    private val BLOCK_GET_OFFSET_TYPE = getClass("net.minecraft.block.AbstractBlock", "net.minecraft.block.Block")!!.getGetter("getOffsetType")
     private val OFFSET_TYPE_NAME_METHOD = getClass("net.minecraft.block.AbstractBlock\$OffsetType", "net.minecraft.block.Block\$OffsetType")!!.getMethod("name")
 
 
@@ -480,6 +490,7 @@ object BlockGenerator : Generator(
     private val BLOCK_STATE_CACHE_FIELD = BLOCK_STATE_BASE_CLASS.getDeclaredField("shapeCache")
 
     private val REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS = getField(getClass("net.minecraft.block.AbstractBlock\$AbstractBlockState", "net.minecraft.block.BlockState"), "toolRequired")
+    private val BLOCK_STATE_OFFSET_FIELD = BLOCK_STATE_BASE_CLASS.getGetter("getOffsetType", "method_43280")
 
     private lateinit var BLOCK_STATE_CACHE_CLASS: Class<*>
 

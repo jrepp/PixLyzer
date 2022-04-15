@@ -56,12 +56,13 @@ object EntityDataDataTypeGenerator : Generator(
         "FACING" -> "DIRECTION"
         "OPTIONAL_UUID" -> "OPTIONAL_UUID"
         "field_38825" -> "GLOBAL_POSITION"
+        "OPTIONAL_GLOBAL_POS" -> "OPTIONAL_GLOBAL_POSITION"
         "NBT_COMPOUND", "TAG_COMPOUND" -> "NBT"
         "VILLAGER_DATA" -> "VILLAGER_DATA"
         "OPTIONAL_INT" -> "OPTIONAL_INTEGER"
         "ENTITY_POSE" -> "POSE"
-        "field_38826" -> "CAT_VARIANT"
-        "field_38827" -> "FROG_VARIANT"
+        "field_38826", "CAT_VARIANT" -> "CAT_VARIANT"
+        "field_38827", "FROG_VARIANT" -> "FROG_VARIANT"
         "FIREWORK_DATA", "field_17910" -> "FIREWORK_DATA"
         else -> TODO("Unknown meta data type: $this")
     }

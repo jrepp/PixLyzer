@@ -17,7 +17,7 @@
         <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <minecraft.version>22w14a</minecraft.version>
+        <minecraft.version>22w15a</minecraft.version>
     </properties>
 
     <repositories>
@@ -248,9 +248,9 @@
         <dependency>
             <groupId>com.mojang</groupId>
             <artifactId>datafixerupper</artifactId>
-            <version>4.1.27</version>
+            <version>5.0.28</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/com/mojang/datafixerupper/4.1.27/datafixerupper-4.1.27.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/com/mojang/datafixerupper/5.0.28/datafixerupper-5.0.28.jar</systemPath>
         </dependency>
 
         <dependency>
