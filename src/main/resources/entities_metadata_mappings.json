@@ -589,6 +589,7 @@
   },
   "PaintingEntity": {
     "data": {
+      "field_38941": "MOTIVE",
       "VARIANT": "MOTIVE"
     }
   }
