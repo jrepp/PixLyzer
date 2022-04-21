@@ -202,7 +202,7 @@
       "CHEST": "ABSTRACT_CHESTED_HORSE_HAS_CHEST"
     }
   },
-  "HorseBaseEntity": {
+  "AbstractHorseEntity": {
     "data": {
       "HORSE_FLAGS": "ABSTRACT_HORSE_FLAGS",
       "OWNER_UUID": "ABSTRACT_HORSE_OWNER_UUID"
@@ -585,6 +585,11 @@
   "WardenEntity": {
     "data": {
       "ANGER": "WARDEN_ANGER"
+    }
+  },
+  "PaintingEntity": {
+    "data": {
+      "VARIANT": "MOTIVE"
     }
   }
 }

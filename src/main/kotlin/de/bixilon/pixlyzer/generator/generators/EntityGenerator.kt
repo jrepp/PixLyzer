@@ -170,6 +170,7 @@ object EntityGenerator : Generator(
             "class_4985" -> "StriderEntity"
             "class_4836" -> "PiglinEntity"
             "class_7102" -> "FrogEntity"
+            "HorseBaseEntity" -> "AbstractHorseEntity"
             else -> className
         }
     }
@@ -186,7 +187,8 @@ object EntityGenerator : Generator(
             }
             field.isAccessible = true
             val dataAccessor: TrackedData<*> = field.get(null) as TrackedData<*>
-            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName(clazz.simpleName)]?.mapCast() ?: error("Can not find entity: " + correctClassName(clazz.simpleName))
+            val className = correctClassName(clazz.simpleName)
+            val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[className]?.mapCast() ?: error("Can not find entity: $className, requires field ${field.name}")
             val entityData = entityClazzData["data"]!!.mapCast()!!
             val realFieldName = entityData[field.name]?.toString() ?: error("Can not find meta data field ${field.name} for ${clazz.simpleName}")
             json[realFieldName] = dataAccessor.id
