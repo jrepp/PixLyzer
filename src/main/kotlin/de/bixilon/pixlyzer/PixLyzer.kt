@@ -138,6 +138,8 @@ object PixLyzer {
     }
 
     private fun writData(path: String, data: Any) {
+        val file = File(path)
+        file.parentFile.mkdirs()
         run {
             val fileWriter = FileWriter("$path.json")
             fileWriter.write(Util.MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(data))

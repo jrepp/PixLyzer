@@ -6,12 +6,11 @@ import java.lang.reflect.Method
 
 object ReflectionUtil {
 
-    fun getClass(vararg names: String): Class<*>? {
+    fun getClass(vararg names: String): Class<Any>? {
         for (name in names) {
             try {
-                return Class.forName(name)
+                return Class.forName(name) as Class<Any>
             } catch (exception: ClassNotFoundException) {
-
             }
         }
         return null
