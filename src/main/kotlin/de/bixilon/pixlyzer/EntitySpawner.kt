@@ -30,7 +30,7 @@ object EntitySpawner {
     private val POTION_ENTITY_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownPotionEntity", "net.minecraft.entity.projectile.thrown.PotionEntity")!!
 
 
-    private val ATOMIC_RANDOM_CLASS = getClass("net.minecraft.world.gen.random.AtomicSimpleRandom")
+    private val ATOMIC_RANDOM_CLASS = getClass("net.minecraft.util.math.random.AtomicSimpleRandom", "net.minecraft.world.gen.random.AtomicSimpleRandom")
 
     fun summonEntity(entityType: EntityType<*>): Entity {
         when (entityType) {
@@ -76,12 +76,6 @@ object EntitySpawner {
     private val FACTORY_FIELD = getField(EntityType::class.java, "factory")!!
 
     private val ENTITY_CREATE_METHOD = try {
-        getClass("net.minecraft.entity.EntityType\$EntityFactory")?.getDeclaredMethod("create", EntityType::class.java, World::class.java)
-    } catch (exception: Exception) {
-        null
-    }
-
-    private val LEGACY_ENTITY_CREATE_METHOD = try {
         getClass("net.minecraft.entity.EntityType\$EntityFactory")?.getDeclaredMethod("create", EntityType::class.java, World::class.java)
     } catch (exception: Exception) {
         null
