@@ -100,7 +100,6 @@
             <version>2.13.2</version>
         </dependency>
 
-
         <dependency>
             <groupId>com.mojang</groupId>
             <artifactId>logging</artifactId>
@@ -328,113 +327,113 @@
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-jemalloc</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.2.2/lwjgl-jemalloc-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-openal</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.2.2/lwjgl-openal-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-opengl</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.2.2/lwjgl-opengl-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-glfw</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.2.2/lwjgl-glfw-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-stb</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.2.2/lwjgl-stb-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-tinyfd</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.2.2/lwjgl-tinyfd-3.2.2.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-jemalloc</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.2.2/lwjgl-jemalloc-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-openal</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.2.2/lwjgl-openal-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-opengl</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.2.2/lwjgl-opengl-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-glfw</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.2.2/lwjgl-glfw-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-tinyfd</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.2.2/lwjgl-tinyfd-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl-stb</artifactId>
-            <version>3.2.2</version>
+            <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.2.2/lwjgl-stb-3.2.2-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
