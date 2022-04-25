@@ -7,5 +7,5 @@ import net.minecraft.util.registry.Registry
 object FrogVariantGenerator : VariantGenerator(
     "frog",
     getClass("net.minecraft.entity.passive.FrogVariant"),
-    getField(Registry::class.java, "FROG_VARIANT")!!.get(null) as Registry<Any>,
+    getField(Registry::class.java, "FROG_VARIANT")?.get(null) as Registry<Any>?,
 )

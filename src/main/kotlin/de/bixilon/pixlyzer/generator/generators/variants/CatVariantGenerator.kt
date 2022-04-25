@@ -7,5 +7,5 @@ import net.minecraft.util.registry.Registry
 object CatVariantGenerator : VariantGenerator(
     "cat",
     getClass("net.minecraft.entity.passive.CatVariant"),
-    getField(Registry::class.java, "CAT_VARIANT")!!.get(null) as Registry<Any>,
+    getField(Registry::class.java, "CAT_VARIANT")?.get(null) as Registry<Any>?,
 )

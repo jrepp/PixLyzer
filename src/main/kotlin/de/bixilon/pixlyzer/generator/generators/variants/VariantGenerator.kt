@@ -9,13 +9,13 @@ abstract class VariantGenerator(
     name: String,
     val clazz: Class<Any>?,
     val registry: Registry<Any>?,
-) : Generator("variant/$name", allowedFail = clazz == null) {
-    private val textureField = getField(clazz, "texture", "textureId")!!
+) : Generator("variant/$name", allowEmpty = clazz == null) {
+    private val textureField = if (clazz == null) null else getField(clazz, "texture", "textureId")!!
 
     open fun process(data: MutableMap<Any, Any>, item: Any) = Unit
 
     override fun generate() {
-        if (registry == null) {
+        if (registry == null || textureField == null) {
             return
         }
         for (item in registry) {
