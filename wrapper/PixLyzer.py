@@ -32,13 +32,13 @@ TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.7.0-fat.jar"
 OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.2.jar"
 OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.2/objenesis-3.2.jar"
 
-KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.6.10.jar"
-KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.6.10/kotlin-stdlib-1.6.10.jar"
+KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.6.21.jar"
+KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.6.21/kotlin-stdlib-1.6.21.jar"
 
 JACKSON_CORE_LIB_PATH = DATA_FOLDER + "jackson-core-1.13.2.jar"
 JACKSON_CORE_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.13.2/jackson-core-2.13.2.jar"
-JACKSON_DATABIND_LIB_PATH = DATA_FOLDER + "jackson-databind-1.13.2.jar"
-JACKSON_DATABIND_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.13.2/jackson-databind-2.13.2.jar"
+JACKSON_DATABIND_LIB_PATH = DATA_FOLDER + "jackson-databind-1.13.2.2.jar"
+JACKSON_DATABIND_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.13.2.2/jackson-databind-2.13.2.2.jar"
 JACKSON_ANNOTATIONS_LIB_PATH = DATA_FOLDER + "jackson-annotations-1.13.2.jar"
 JACKSON_ANNOTATIONS_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.13.2/jackson-annotations-2.13.2.jar"
 
@@ -264,9 +264,14 @@ compilePixLyzer()
 startWorking = False
 
 for version in VERSION_MANIFEST["versions"]:
+    if ONLY_VERSION_TO_DO != "":
+        if version["id"] == ONLY_VERSION_TO_DO:
+            startWorking = True
+        else:
+            continue
+
     if version["id"] == startWithVersion:
         startWorking = True
-
     if not startWorking:
         continue
 
