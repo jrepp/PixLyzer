@@ -571,7 +571,9 @@
   "GoatEntity": {
     "data": {
       "field_33486": "GOAT_IS_SCREAMING",
-      "SCREAMING": "GOAT_IS_SCREAMING"
+      "SCREAMING": "GOAT_IS_SCREAMING",
+      "field_39047": "LEFT_HORN",
+      "field_39048": "RIGHT_HORN"
     }
   },
   "FrogEntity": {
