@@ -18,7 +18,7 @@ import java.util.zip.GZIPOutputStream
 object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
-    val ENTITY_META_DATA_MAPPING = Util.readJsonResource("entities_data_mappings.json")
+    val ENTITY_DATA_MAPPING = Util.readJsonResource("entities_data_mappings.json")
 
 
     @JvmStatic

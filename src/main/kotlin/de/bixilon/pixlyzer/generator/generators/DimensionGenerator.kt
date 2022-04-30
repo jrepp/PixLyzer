@@ -134,22 +134,25 @@ object DimensionGenerator : Generator(
     private fun getDimensions(): MutableSet<Triple<Identifier, Int?, DimensionType>> {
         val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
-        if (types.isEmpty()) {
-            val dimensionRegistry = getField(Registry::class.java, "DIMENSION", "DIMENSION_TYPE")
 
-            try {
-                dimensionRegistry?.get(null)?.let {
-                    check(it is Registry<*>)
-                    val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
-                    val dimensionTypeGetIdMethod = DimensionType::class.java.getDeclaredMethod("getRawId")
-                    for (entry in it) {
-                        check(entry is DimensionType)
-                        types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(entry) as Int, entry))
+        val dimensionRegistry = getField(getClass("net.minecraft.util.registry.BuiltinRegistries"), "DIMENSION_TYPE") ?: getField(Registry::class.java, "DIMENSION", "DIMENSION_TYPE")
 
-                    }
+        try {
+            dimensionRegistry?.get(null)?.let {
+                check(it is Registry<*>)
+                val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
+                val dimensionTypeGetIdMethod = try {
+                    DimensionType::class.java.getDeclaredMethod("getRawId")
+                } catch (exception: Throwable) {
+                    it::class.java.getDeclaredMethod("getRawId", Object::class.java)
                 }
-            } catch (exception: Exception) {
+                for (entry in it) {
+                    check(entry is DimensionType)
+                    types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, dimensionTypeGetIdMethod.invoke(it, entry) as Int, entry))
+                }
             }
+        } catch (exception: Exception) {
+            exception.printStackTrace()
         }
 
         if (types.isEmpty()) {
