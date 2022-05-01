@@ -7,10 +7,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
-import de.bixilon.pixlyzer.util.Util
 import de.bixilon.pixlyzer.util.Util.compound
-import de.bixilon.pixlyzer.util.Util.listCast
-import de.bixilon.pixlyzer.util.Util.mapCast
 import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
@@ -97,69 +94,6 @@ object BlockGenerator : Generator(
             if (block::class.java.of("TorchBlock")) {
                 block.variable<ParticleEffect>("particle")?.type?.let {
                     blockData["flame_particle"] = Registry.PARTICLE_TYPE.getRawId(it)
-                }
-            }
-
-            val render = Util.readJsonMinecraftResource("assets/${resourceLocation.namespace}/blockstates/${resourceLocation.path}.json")
-
-            val multipartVariants: MutableMap<MutableMap<String, MutableSet<String>>, MutableList<Any>> = mutableMapOf()
-
-
-            render["multipart"]?.listCast<Any>()?.let {
-                for (condition in it) {
-                    check(condition is Map<*, *>)
-                    val properties: MutableSet<MutableMap<String, MutableSet<String>>> = mutableSetOf()
-
-                    fun addPropertyMap(json: Any) {
-                        val singlePropertyMap: MutableMap<String, MutableSet<String>> = mutableMapOf()
-                        for ((property, propertyValue) in json.mapCast()!!) {
-                            check(property is String)
-                            val valueSet: MutableSet<String> = mutableSetOf()
-                            val propertyValues = propertyValue.toString().split("|")
-                            for (value in propertyValues) {
-                                valueSet.add(value)
-                            }
-                            singlePropertyMap[property.lowercase(Locale.getDefault())] = valueSet
-                        }
-                        properties.add(singlePropertyMap)
-                    }
-
-                    condition["when"]?.mapCast()?.let letWhen@{
-                        it["OR"]?.listCast<Any>()?.let {
-                            for (or in it) {
-                                addPropertyMap(or)
-                            }
-                            return@letWhen
-                        }
-                        addPropertyMap(it)
-                    }
-                    if (properties.isEmpty()) {
-                        properties.add(mutableMapOf())
-                    }
-                    addBlockModel(condition["apply"]!!)
-                    for (propertyMap in properties) {
-                        multipartVariants.getOrPut(propertyMap) { mutableListOf() }.add(condition["apply"]!!)
-                    }
-                }
-            }
-
-            val renderVariants: MutableMap<MutableMap<String, String>, Any> = mutableMapOf()
-            render["variants"]?.mapCast()?.let {
-                for ((property, variant) in it) {
-                    check(property is String)
-
-                    addBlockModel(variant)
-                    if (property.isBlank()) {
-                        renderVariants[mutableMapOf()] = variant
-                        continue
-                    }
-
-                    val propertiesOut: MutableMap<String, String> = mutableMapOf()
-                    for (split in property.split(",")) {
-                        val splitProperty = split.split("=")
-                        propertiesOut[splitProperty[0].lowercase(Locale.getDefault())] = splitProperty[1].lowercase(Locale.getDefault())
-                    }
-                    renderVariants[propertiesOut] = variant
                 }
             }
 
@@ -259,55 +193,6 @@ object BlockGenerator : Generator(
                 if (propertyData.isNotEmpty()) {
                     stateData["properties"] = propertyData
                 }
-
-                for ((propertyMap, variant) in renderVariants) {
-                    var valid = true
-                    for ((propertyName, propertyValue) in propertyMap) {
-                        if (propertyData[propertyName]?.toString() != propertyValue) {
-                            valid = false
-                            break
-                        }
-                    }
-                    if (valid) {
-                        stateData["render"] = variant
-                    }
-                }
-                val multipart = mutableListOf<Any>()
-                for ((properties, elementList) in multipartVariants) {
-                    var valid = true
-                    for ((propertyName, values) in properties) {
-                        if (propertyData[propertyName] == null) {
-                            valid = false
-                            break
-                        }
-                        if (!values.contains(propertyData[propertyName]?.toString())) {
-                            valid = false
-                            break
-                        }
-                    }
-                    if (valid) {
-                        for (element in elementList) {
-                            if (element is List<*>) {
-                                for (apply in element) {
-                                    if (!multipart.contains(apply)) {
-                                        multipart.add(apply!!)
-                                    }
-                                }
-                            } else if (element is Map<*, *>) {
-                                if (!multipart.contains(element)) {
-                                    multipart.add(element)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (multipart.size > 0 && !stateData.contains("render")) {
-                    val multipartWrapper = mutableListOf<Any>()
-                    multipartWrapper.add(multipart)
-                    stateData["render"] = multipartWrapper
-                }
-
 
                 state.initShapeCache()
 
@@ -569,22 +454,6 @@ object BlockGenerator : Generator(
         }
 
         output[name] = input
-    }
-
-    private fun addBlockModel(json: Any) {
-        when (json) {
-            is Map<*, *> -> {
-                ModelsGenerator.MODELS_TO_GENERATE.add(json["model"]!!.toString())
-            }
-            is List<*> -> {
-                for (element in json) {
-                    ModelsGenerator.MODELS_TO_GENERATE.add(element!!.mapCast()!!["model"]!!.toString())
-                }
-            }
-            else -> {
-                error("Invalid variant json")
-            }
-        }
     }
 }
 

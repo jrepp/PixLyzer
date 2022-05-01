@@ -46,6 +46,5 @@ object Generators {
 
 
         VoxelShapeGenerator,
-        ModelsGenerator,
     )
 }
