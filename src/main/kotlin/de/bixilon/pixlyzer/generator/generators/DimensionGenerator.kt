@@ -152,7 +152,6 @@ object DimensionGenerator : Generator(
                 }
             }
         } catch (exception: Exception) {
-            exception.printStackTrace()
         }
 
         if (types.isEmpty()) {

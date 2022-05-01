@@ -13,6 +13,8 @@ object Generators {
         CatVariantGenerator,
         FrogVariantGenerator,
 
+        BiomeCategoryGenerator,
+
         EntityDataDataTypeGenerator,
         MiscGenerator,
         ContainerTypeGenerator,

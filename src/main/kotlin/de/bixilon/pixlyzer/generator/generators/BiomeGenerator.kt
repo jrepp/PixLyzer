@@ -20,9 +20,15 @@ object BiomeGenerator : Generator(
         for ((resourceLocation, id, biome) in getBiomes()) {
             val biomeData: MutableMap<Any, Any> = mutableMapOf(
                 "id" to id,
-                "water_color" to biome.getWaterColor(), // do not cleanuo!
-                "water_fog_color" to biome.getWaterFogColor(), // do not cleanuo!
+                "water_color" to biome.getWaterColor(), // do not clean up!
+                "water_fog_color" to biome.getWaterFogColor(), // do not clean up!
             )
+
+            getField(Biome::class.java, "category")?.get(biome)?.let {
+                check(it is Enum<*>)
+                biomeData["category"] = Enum::class.java.getDeclaredMethod("ordinal").apply { isAccessible = true }.invoke(it)
+            }
+
             BIOME_DEPTH_FIELD?.let { biomeData["depth"] = it.getFloat(biome) }
             BIOME_SCALE_FIELD?.let { biomeData["scale"] = it.getFloat(biome) }
 
