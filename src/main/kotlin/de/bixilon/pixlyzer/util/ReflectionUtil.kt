@@ -62,8 +62,9 @@ object ReflectionUtil {
     }
 
     fun <T> Any.invoke(name: String, types: Array<Class<*>> = arrayOf(), parameters: Array<Any> = arrayOf()): T? {
+        val clazz = if (this is Class<*>) this else this::class.java
         val method = try {
-            this::class.java.getMethod(name, *types)
+            clazz.getMethod(name, *types)
         } catch (exception: NoSuchMethodException) {
             return null
         }
@@ -72,5 +73,9 @@ object ReflectionUtil {
 
     fun <T> Any.variable(vararg names: String): T? {
         return getField(this::class.java, *names)?.get(this) as T?
+    }
+
+    fun <T> Any.invokeGetter(vararg names: String): T? {
+        return getGetter(this::class.java, *names)?.invoke(this) as T?
     }
 }

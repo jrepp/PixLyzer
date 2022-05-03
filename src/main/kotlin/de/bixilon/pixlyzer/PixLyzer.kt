@@ -7,9 +7,14 @@ import de.bixilon.mbf.MBFDataInfo
 import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.ReflectionUtil.invoke
+import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
+import net.minecraft.tag.ItemTags
+import net.minecraft.tag.Tag
 import net.minecraft.util.registry.Registry
 import java.io.*
 import java.util.*
@@ -60,6 +65,12 @@ object PixLyzer {
         Bootstrap.initialize()
 
         Util.forceClassInit(Registry::class.java)
+
+        getField(ItemTags::class.java, "REQUIRED_TAGS")?.get(null)?.variable<Iterable<Any>>("tags")?.let {
+            for (tag in it) {
+                getField(tag::class.java, "delegate")!!.set(tag, Tag::class.java.invoke("of", arrayOf(Set::class.java), arrayOf(setOf<Any>())))
+            }
+        }
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 
