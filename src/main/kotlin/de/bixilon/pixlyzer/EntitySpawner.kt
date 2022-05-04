@@ -34,7 +34,13 @@ object EntitySpawner {
 
     fun summonEntity(entityType: EntityType<*>): Entity {
         when (entityType) {
-            EntityType.PLAYER -> return OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
+            EntityType.PLAYER -> {
+                return try {
+                    OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java, getClass("net.minecraft.network.encryption.PlayerPublicKey")).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"), null)
+                } catch (exception: NoSuchMethodException) {
+                    OtherClientPlayerEntity::class.java.getConstructor(levelClass, GameProfile::class.java).newInstance(CLIENT_LEVEL, GameProfile(UUID.randomUUID(), "dummy"))
+                }
+            }
             EntityType.LIGHTNING_BOLT -> return OBJENSIS.newInstance(LIGHTNING_BOLT_CLASS) as Entity
             EntityType.FISHING_BOBBER -> return OBJENSIS.newInstance(FISHING_HOOK_CLASS) as Entity
             EntityType.ITEM_FRAME -> return OBJENSIS.newInstance(ItemFrameEntity::class.java) as Entity

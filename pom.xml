@@ -17,7 +17,7 @@
         <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <minecraft.version>22w17a</minecraft.version>
+        <minecraft.version>22w18a</minecraft.version>
     </properties>
 
     <repositories>

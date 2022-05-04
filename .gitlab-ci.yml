@@ -23,13 +23,13 @@ stages:
 build:
   stage: build
   script:
-    - "cd wrapper && python3 PixLyzer.py --only-version=22w17a --dont-compile --only-map"
+    - "cd wrapper && python3 PixLyzer.py --only-version=22w18a --dont-compile --only-map"
     - 'cd ../ && mvn clean $MAVEN_CLI_OPTS verify'
 
 latest:
   stage: latest
   script:
-    - "cd wrapper && python3 PixLyzer.py --only-version=22w17a --dont-compile"
+    - "cd wrapper && python3 PixLyzer.py --only-version=22w18a --dont-compile"
 
 1.18.2:
   stage: 1.18.2
