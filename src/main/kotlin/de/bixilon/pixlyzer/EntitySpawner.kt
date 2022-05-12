@@ -101,7 +101,13 @@ object EntitySpawner {
         getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
             val dimension = OBJENSIS.newInstance(it)
             getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
-            setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
+            getField(World::class.java, "dimensionEntry")?.let {
+                setFinalField(getField(World::class.java, "dimensionEntry")!!, CLIENT_LEVEL, getClass("net.minecraft.util.registry.RegistryEntry\$Direct")!!.getConstructor(Any::class.java).newInstance(dimension))
+            }
+            try {
+                setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
+            } catch (ignored: Throwable) {
+            }
         }
         val networkHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
         networkHandler.recipeManager = RecipeManager()

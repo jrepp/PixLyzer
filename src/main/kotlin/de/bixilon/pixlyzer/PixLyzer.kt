@@ -14,7 +14,6 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
 import net.minecraft.tag.ItemTags
-import net.minecraft.tag.Tag
 import net.minecraft.util.registry.Registry
 import java.io.*
 import java.util.*
@@ -24,6 +23,8 @@ object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
     val ENTITY_DATA_MAPPING = Util.readJsonResource("entities_data_mappings.json")
+
+    val TAG_CLASS = getClass("net.minecraft.tag.Tag", "com.mojang.datafixers.types.templates.Tag")
 
 
     @JvmStatic
@@ -68,7 +69,7 @@ object PixLyzer {
 
         getField(ItemTags::class.java, "REQUIRED_TAGS")?.get(null)?.variable<Iterable<Any>>("tags")?.let {
             for (tag in it) {
-                getField(tag::class.java, "delegate")!!.set(tag, Tag::class.java.invoke("of", arrayOf(Set::class.java), arrayOf(setOf<Any>())))
+                getField(tag::class.java, "delegate")!!.set(tag, TAG_CLASS!!.invoke("of", arrayOf(Set::class.java), arrayOf(setOf<Any>())))
             }
         }
 

@@ -1,5 +1,6 @@
 package de.bixilon.pixlyzer.generator.generators
 
+import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
@@ -18,7 +19,6 @@ import net.minecraft.entity.EquipmentSlot
 import net.minecraft.fluid.Fluid
 import net.minecraft.item.*
 import net.minecraft.sound.SoundEvent
-import net.minecraft.tag.Tag
 import net.minecraft.util.registry.Registry
 import java.lang.reflect.InvocationTargetException
 import java.util.*
@@ -64,7 +64,7 @@ object ItemGenerator : Generator(
             if (item is MiningToolItem) {
                 val blocks = mutableListOf<Int>()
                 (DIGGER_ITEM_BLOCKS_FIELD.get(item)?.let {
-                    val ret = if (it is Tag<*>) {
+                    val ret = if (it::class.java == PixLyzer.TAG_CLASS) {
                         null // ToDo
                         // (it as Tag<Block>).values()
                     } else if (it is Set<*>) {
