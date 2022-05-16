@@ -11,7 +11,7 @@ OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
 JAVA_PATH = "/usr/lib/jvm/graalvm-ce-java8-21.0.0.2/bin/java"
-ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.4.30.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/data/1.12.2_mcp/launchwrapper-1.12.jar"
+ADDITIONAL_CLASSPATH = "/home/moritz/kotlin-stdlib-1.6.21.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/objenesis-tck-3.1.jar:/home/moritz/Games/Minecraft/PixLyzer/wrapper/data/data/1.12.2_mcp/launchwrapper-1.12.jar"
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
 
