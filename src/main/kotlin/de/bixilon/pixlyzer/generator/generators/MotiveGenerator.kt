@@ -1,26 +1,27 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.item.EntityPainting
+import java.util.*
 
 object MotiveGenerator : Generator(
     "motives"
 ) {
     override fun generate() {
         for (motive in EntityPainting.EnumArt.values()) {
-            val motiveData = JsonObject()
+            val motiveData = compound()
 
-            motiveData.addProperty("name", motive.name.toLowerCase())
+            motiveData.put("name", motive.name.lowercase(Locale.getDefault()))
 
 
-            motiveData.addProperty("width", motive.sizeX)
-            motiveData.addProperty("height", motive.sizeY)
+            motiveData.put("width", motive.sizeX)
+            motiveData.put("height", motive.sizeY)
 
-            motiveData.addProperty("offset_x", motive.offsetX)
-            motiveData.addProperty("offset_y", motive.offsetY)
+            motiveData.put("offset_x", motive.offsetX)
+            motiveData.put("offset_y", motive.offsetY)
 
-            data.add(motive.title, motiveData)
+            data.put(motive.title, motiveData)
         }
     }
 }

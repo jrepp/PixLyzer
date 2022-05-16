@@ -1,7 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.asCompound
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.toBoolean
 import net.minecraft.util.ResourceLocation
 import net.minecraft.world.DimensionType
 
@@ -10,23 +12,23 @@ object DimensionGenerator : Generator(
 ) {
     override fun generate() {
         for ((resourceLocation, id, dimension) in getDimensions()) {
-            val dimensionData = JsonObject()
+            val dimensionData = compound()
 
             val worldProvider = dimension.createDimension()
             id?.let {
-                dimensionData.addProperty("id", id)
+                dimensionData.put("id", id)
             }
 
 
             //dimensionData.addProperty("has_sky_light", worldProvider.hasSkyLight())
             val hasSkyLight = dimension == DimensionType.OVERWORLD
-            dimensionData.addProperty("has_sky_light", hasSkyLight)
+            dimensionData.put("has_sky_light", hasSkyLight)
 
 
-            dimensionData.addProperty("file_suffix", dimension.suffix)
+            dimensionData.put("file_suffix", dimension.suffix)
 
 
-            data.add(resourceLocation.toString(), dimensionData)
+            data.put(resourceLocation.toString(), dimensionData)
         }
     }
 
@@ -35,11 +37,13 @@ object DimensionGenerator : Generator(
         val types: MutableSet<Triple<ResourceLocation, Int?, DimensionType>> = mutableSetOf()
 
         for (dimensionType in DimensionType.values()) {
-            types.add(Triple(
-                ResourceLocation(dimensionType.getName()),
-                dimensionType.id,
-                dimensionType
-            ))
+            types.add(
+                Triple(
+                    ResourceLocation(dimensionType.getName()),
+                    dimensionType.id,
+                    dimensionType
+                )
+            )
         }
 
         return types
@@ -47,8 +51,8 @@ object DimensionGenerator : Generator(
 
 
     override fun test() {
-        check(data["minecraft:overworld"].asJsonObject["has_sky_light"].asBoolean)
-        check(!data["minecraft:the_nether"].asJsonObject["has_sky_light"].asBoolean)
-        check(!data["minecraft:the_end"].asJsonObject["has_sky_light"].asBoolean)
+        check(data["minecraft:overworld"].asCompound()["has_sky_light"].toBoolean())
+        check(!data["minecraft:the_nether"].asCompound()["has_sky_light"].toBoolean())
+        check(!data["minecraft:the_end"].asCompound()["has_sky_light"].toBoolean())
     }
 }

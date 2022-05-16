@@ -1,8 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.util.math.AxisAlignedBB
 
 object VoxelShapeGenerator : Generator(
@@ -11,42 +10,42 @@ object VoxelShapeGenerator : Generator(
     private val AABBS: MutableList<AxisAlignedBB> = mutableListOf()
 
     override fun generate() {
-        val shapes = JsonArray()
+        val shapes = mutableListOf<Any>()
         //  for ((_, shape) in LegacyBlockGenerator.VOXEL_SHAPES) {
         //      shapes.add(shape.second.serialize())
         //  }
-        data.add("shapes", shapes)
+        data.put("shapes", shapes)
 
 
-        val aabbs = JsonArray()
+        val aabbs = mutableListOf<Any>()
         for (aabb in AABBS) {
             aabbs.add(aabb.serialize())
         }
-        data.add("aabbs", aabbs)
+        data.put("aabbs", aabbs)
     }
 
-    private fun AxisAlignedBB.serialize(): JsonObject {
-        val json = JsonObject()
+    private fun AxisAlignedBB.serialize(): MutableMap<Any, Any> {
+        val json = compound()
 
-        val from = JsonArray()
+        val from = mutableListOf<Any>()
         from.add(minX)
         from.add(minY)
         from.add(minZ)
         if (minX == minY && minY == minZ) {
-            json.addProperty("from", minX)
+            json.put("from", minX)
         } else {
-            json.add("from", from)
+            json.put("from", from)
         }
 
-        val to = JsonArray()
+        val to = mutableListOf<Any>()
         to.add(maxX)
         to.add(maxY)
         to.add(maxZ)
 
         if (maxX == maxY && maxY == maxZ) {
-            json.addProperty("to", maxX)
+            json.put("to", maxX)
         } else {
-            json.add("to", to)
+            json.put("to", to)
         }
 
         return json

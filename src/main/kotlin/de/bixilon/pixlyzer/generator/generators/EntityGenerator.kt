@@ -1,10 +1,13 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import com.mojang.authlib.GameProfile
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil
+import de.bixilon.pixlyzer.util.Util.asCompound
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.toCompound
+import de.bixilon.pixlyzer.util.Util.toInt
 import net.minecraft.client.entity.EntityOtherPlayerMP
 import net.minecraft.client.multiplayer.WorldClient
 import net.minecraft.entity.Entity
@@ -69,19 +72,19 @@ object EntityGenerator : Generator(
             entityClasses.add(entityClass)
         }
         for (entityClass in entityClasses) {
-            val entityData = JsonObject()
+            val entityData = compound()
             val resourceLocation = getResourceLocation(entityClass)
 
-            entityData.addProperty("id", EntityList.REGISTRY.getIDForObject(entityClass))
-            if (entityData["id"].asInt == -1) {
+            entityData.put("id", EntityList.REGISTRY.getIDForObject(entityClass))
+            if (entityData["id"].toInt() == -1) {
                 entityData.remove("id")
             }
 
             val entity = summon(entityClass)
             val entity2 = summon(entityClass)
 
-            entityData.addProperty("width", entity.width)
-            entityData.addProperty("height", entity.height)
+            entityData.put("width", entity.width)
+            entityData.put("height", entity.height)
 
 
             // some entities have random values, we can and will ignore these ones
@@ -90,30 +93,30 @@ object EntityGenerator : Generator(
             // ToDo: entityData.addProperty("category", entityType.getEntityCategory(entity).ordinal)
 
 
-            entityData.addProperty("class", entityClass.simpleName)
+            entityData.put("class", entityClass.simpleName)
             entityClassMappings[entityClass] = resourceLocation
 
             if (resourceLocation.size > 1) {
-                entityData.addProperty("original_resource_locations", resourceLocation[1].toString())
+                entityData.put("original_resource_locations", resourceLocation[1].toString())
             }
 
-            data.add(resourceLocation[0].toString(), entityData)
+            data.put(resourceLocation[0].toString(), entityData)
         }
 
         // resolve parents and meta data
         for (entityClass in entityClasses) {
 
-            val entityData = data[getResourceLocation(entityClass)[0].toString()]!!.asJsonObject
+            val entityData = data[getResourceLocation(entityClass)[0].toString()].asCompound()
 
-            generateMetaDataForParents(entityClass, entityData, data)
+            generateDataForParents(entityClass, entityData, data)
         }
 
         // Fix player
-        data["minecraft:player"]?.asJsonObject?.let { playerJson ->
+        data["minecraft:player"]?.asCompound()?.let { playerJson ->
             fun mergePlayerDate(name: String) {
-                data[name]?.asJsonObject?.let {
-                    for ((key, value) in it.entrySet()) {
-                        playerJson.add(key, value)
+                data[name]?.asCompound()?.let {
+                    for ((key, value) in it) {
+                        playerJson.put(key, value)
                     }
                     it.remove("class")
                     it.remove("parent")
@@ -123,22 +126,22 @@ object EntityGenerator : Generator(
             mergePlayerDate("OtherPlayerMPEntity")
             mergePlayerDate("AbstractClientPlayerEntity")
             mergePlayerDate("PlayerEntity")
-            playerJson.addProperty("class", "PlayerEntity")
+            playerJson.put("class", "PlayerEntity")
         }
     }
 
-    private fun generateMetaDataForParents(clazz: Class<out Entity>, entityData: JsonObject, data: JsonObject) {
-        if (entityData.has("parent")) {
+    private fun generateDataForParents(clazz: Class<out Entity>, entityData: MutableMap<Any, Any>, data: MutableMap<Any, Any>) {
+        if (entityData.containsKey("parent")) {
             return
         }
         generateMetaData(clazz).let {
-            if (it.size() > 0) {
-                entityData.add("meta", it)
+            if (it.isNotEmpty()) {
+                entityData.put("meta", it)
             }
         }
         val superClass: Class<*> = clazz.superclass
         if (superClass != Object::class.java) {
-            entityData.addProperty("parent", correctClassName(superClass.simpleName))
+            entityData.put("parent", correctClassName(superClass.simpleName))
 
             val parentEntityName = if (entityClassMappings[superClass] == null) {
                 // abstract class
@@ -147,15 +150,15 @@ object EntityGenerator : Generator(
                 entityClassMappings[superClass].toString()
             }
 
-            var parentData: JsonObject? = data[parentEntityName]?.asJsonObject
+            var parentData = data[parentEntityName]?.toCompound()
 
             if (parentData == null) {
-                parentData = JsonObject()
-                data.add(parentEntityName, parentData)
+                parentData = compound()
+                data.put(parentEntityName, parentData)
             }
 
 
-            generateMetaDataForParents(superClass as Class<out Entity>, parentData, data)
+            generateDataForParents(superClass as Class<out Entity>, parentData, data)
         }
     }
 
@@ -168,8 +171,8 @@ object EntityGenerator : Generator(
         }
     }
 
-    private fun generateMetaData(clazz: Class<out Entity>): JsonObject {
-        val json = JsonObject()
+    private fun generateMetaData(clazz: Class<out Entity>): MutableMap<Any, Any> {
+        val json = compound()
 
         for (field in clazz.declaredFields) {
             if (field.type != DataParameter::class.java && field.type != Array::class.java) {
@@ -184,10 +187,10 @@ object EntityGenerator : Generator(
 
 
             fun addDataAccessor(dataAccessor: DataParameter<*>, name: String) {
-                val entityClazzData = PixLyzer.ENTITY_META_DATA_MAPPING[correctClassName]?.asJsonObject ?: error("Can not find entity: $correctClassName")
-                val entityData = entityClazzData["data"].asJsonObject
-                val realFieldName = entityData[name]?.asString ?: error("Can not find meta data field $name for $correctClassName")
-                json.addProperty(realFieldName, dataAccessor.id)
+                val entityClazzData = PixLyzer.ENTITY_DATA_MAPPING[correctClassName]?.asCompound() ?: error("Can not find entity: $correctClassName")
+                val entityData = entityClazzData["data"].asCompound()
+                val realFieldName = entityData[name]?.toString() ?: error("Can not find meta data field $name for $correctClassName")
+                json.put(realFieldName, dataAccessor.id)
             }
 
             if (value is Array<*>) {

@@ -1,7 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.asCompound
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.toInt
 import net.minecraft.util.ResourceLocation
 import net.minecraft.util.math.BlockPos
 import net.minecraft.world.biome.Biome
@@ -11,49 +13,49 @@ object BiomeGenerator : Generator(
 ) {
     override fun generate() {
         for ((resourceLocation, id, biome) in getBiomes()) {
-            val biomeData = JsonObject()
-            biomeData.addProperty("id", id)
-            biomeData.addProperty("depth", biome.baseHeight)
-            biomeData.addProperty("scale", biome.heightVariation)
+            val biomeData = compound()
+            biomeData.put("id", id)
+            biomeData.put("depth", biome.baseHeight)
+            biomeData.put("scale", biome.heightVariation)
             biome.waterColor.let {
                 if (it == 16777215) {
                     return@let
                 }
-                biomeData.addProperty("water_color", biome.waterColor)
+                biomeData.put("water_color", biome.waterColor)
             }
 
-            biomeData.addProperty("temperature", biome.defaultTemperature)
-            biomeData.addProperty("downfall", biome.rainfall)
+            biomeData.put("temperature", biome.defaultTemperature)
+            biomeData.put("downfall", biome.rainfall)
 
 
-            if (!biomeData.has("foliage_color_override")) {
+            if (!biomeData.containsKey("foliage_color_override")) {
                 // calculate color overrider
                 try {
-                    biomeData.addProperty("foliage_color_override", FOLIAGE_COLOR_AT_METHOD!!.invoke(biome, null) as Int)
+                    biomeData.put("foliage_color_override", FOLIAGE_COLOR_AT_METHOD!!.invoke(biome, null) as Int)
                 } catch (exception: Exception) {
                 }
             }
             biomeData["foliage_color_override"]?.let {
-                if (it.asInt == 0) {
+                if (it.toInt() == 0) {
                     biomeData.remove("foliage_color_override")
                 }
             }
-            if (!biomeData.has("grass_color_override")) {
+            if (!biomeData.containsKey("grass_color_override")) {
                 try {
-                    biomeData.addProperty("grass_color_override", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
+                    biomeData.put("grass_color_override", GRASS_COLOR_OVERRIDE_METHOD!!.invoke(biome, null) as Int)
                 } catch (exception: Exception) {
                 }
             }
 
-            biomeData.addProperty("sky_color", biome.getSkyColorByTemp(biome.defaultTemperature))
+            biomeData.put("sky_color", biome.getSkyColorByTemp(biome.defaultTemperature))
 
             val fixedName = fixResourceLocation(resourceLocation)
 
             if (fixedName != resourceLocation) {
-                biomeData.addProperty("alternative_resource_locations", resourceLocation.toString())
+                biomeData.put("alternative_resource_locations", resourceLocation.toString())
             }
 
-            data.add(fixedName.toString(), biomeData)
+            data.put(fixedName.toString(), biomeData)
         }
     }
 
@@ -82,9 +84,9 @@ object BiomeGenerator : Generator(
 
 
     override fun test() {
-        data["minecraft:ocean"].asJsonObject
-        data["minecraft:taiga"].asJsonObject
+        data["minecraft:ocean"].asCompound()
+        data["minecraft:taiga"].asCompound()
 
-        check(data["minecraft:swamp"].asJsonObject["foliage_color_override"].asInt == 6975545)
+        check(data["minecraft:swamp"].asCompound()["foliage_color_override"].toInt() == 6975545)
     }
 }

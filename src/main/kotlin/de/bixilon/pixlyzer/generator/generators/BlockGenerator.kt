@@ -1,8 +1,11 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.Util
+import de.bixilon.pixlyzer.util.Util.asCompound
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.toCompound
+import de.bixilon.pixlyzer.util.Util.toInt
 
 object BlockGenerator : Generator(
     "blocks"
@@ -10,54 +13,57 @@ object BlockGenerator : Generator(
     private val FLATTENING_DATA_FIXER = Util.readJsonResource("block_data_fixer.min.json")
 
     override fun generate() {
-        for ((resourceLocation, blockJson) in LegacyBlockGenerator.data.entrySet()) {
-            check(blockJson is JsonObject)
+        for ((resourceLocation, blockJson) in LegacyBlockGenerator.data) {
+            check(blockJson is Map<*, *>)
 
-            val blockId = blockJson["id"].asInt
-            for ((meta, state) in blockJson["states"].asJsonObject.entrySet()) {
+            val blockId = blockJson["id"].toInt()
+            for ((meta, state) in blockJson["states"].asCompound()) {
                 val meta = meta.toInt()
-                check(state is JsonObject)
+                check(state is Map<*, *>)
                 val combinedId = blockId shl 4 or meta
 
-                val flatteningData = FLATTENING_DATA_FIXER[combinedId.toString()].asJsonObject
+                val flatteningData = FLATTENING_DATA_FIXER[combinedId.toString()].asCompound()
 
-                val newBlockJson = JsonObject()
-                newBlockJson.addProperty("id", blockId)
-                newBlockJson.add("explosion_resistance", blockJson["explosion_resistance"])
-                newBlockJson.add("hardness", blockJson["hardness"])
-                newBlockJson.add("class", blockJson["class"])
-                newBlockJson.addProperty("item", combinedId)
-                newBlockJson.addProperty("default_state", combinedId)
-
-
-                val stateJson = JsonObject()
-
-                stateJson.addProperty("original_resource_location", resourceLocation)
-                stateJson.addProperty("original_id", blockId)
-                stateJson.addProperty("original_meta", meta)
-                stateJson.add("material", blockJson["material"])
+                val newBlockJson = compound()
+                newBlockJson.put("id", blockId)
+                blockJson["explosion_resistance"]?.let { newBlockJson.put("explosion_resistance", it) }
+                blockJson["hardness"]?.let { newBlockJson.put("hardness", it) }
+                blockJson["class"]?.let { newBlockJson.put("class", it) }
+                newBlockJson.put("item", combinedId)
+                newBlockJson.put("default_state", combinedId)
 
 
+                val stateJson = compound()
+
+                stateJson["original_resource_location"] = resourceLocation
+                stateJson["original_id"] = blockId
+                stateJson["original_meta"] = meta
+                blockJson["material"]?.let { stateJson["material"] = it }
 
 
-                for ((originalStateKey, originalStateValue) in state.entrySet()) {
+
+
+                for ((originalStateKey, originalStateValue) in state) {
                     if (originalStateKey == "properties") {
                         continue
                     }
-                    stateJson.add(originalStateKey, originalStateValue)
+                    if (originalStateKey == null || originalStateValue == null) {
+                        continue
+                    }
+                    stateJson.put(originalStateKey, originalStateValue)
                 }
 
-                flatteningData["properties"]?.asJsonObject?.let {
-                    stateJson.add("properties", it)
+                flatteningData["properties"]?.asCompound()?.let {
+                    stateJson.put("properties", it)
                 }
 
-                data[flatteningData["resource_location"].asString]?.asJsonObject?.let {
-                    it["states"].asJsonObject.add(combinedId.toString(), stateJson)
+                data[flatteningData["resource_location"].toString()]?.toCompound()?.let {
+                    it["states"].asCompound().put(combinedId.toString(), stateJson)
                 } ?: let {
-                    val statesJson = JsonObject()
-                    statesJson.add(combinedId.toString(), stateJson)
-                    newBlockJson.add("states", statesJson)
-                    data.add(flatteningData["resource_location"].asString, newBlockJson)
+                    val statesJson = compound()
+                    statesJson.put(combinedId.toString(), stateJson)
+                    newBlockJson.put("states", statesJson)
+                    data.put(flatteningData["resource_location"].toString(), newBlockJson)
                 }
             }
         }

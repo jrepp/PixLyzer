@@ -7,6 +7,7 @@ import ujson
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
 ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
+MBF_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/mbf_index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
 
@@ -104,7 +105,7 @@ for version in VERSION_MANIFEST["versions"]:
     classpath += ":" + baseFolder + "launchwrapper-1.12.jar"
     classpath += ":" + "target/classes"
 
-    if runAndWait("%s -Xverify:none -classpath \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    if runAndWait("%s -Xverify:none -classpath \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 

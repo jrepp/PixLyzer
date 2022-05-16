@@ -1,8 +1,8 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.potion.Potion
 
 object PotionGenerator : Generator(
@@ -11,15 +11,15 @@ object PotionGenerator : Generator(
     override fun generate() {
         for (potion in Potion.REGISTRY) {
             val resourceIdentifier = Potion.REGISTRY.getNameForObject(potion)
-            val potionData = JsonObject()
+            val potionData = compound()
 
-            potionData.addProperty("id", Potion.REGISTRY.getIDForObject(potion))
+            potionData.put("id", Potion.REGISTRY.getIDForObject(potion))
 
             (POTION_NAME_FIELD.get(potion) as String?)?.let {
-                potionData.addProperty("name", it)
+                potionData.put("name", it)
             }
 
-            data.add(resourceIdentifier.toString(), potionData)
+            data.put(resourceIdentifier.toString(), potionData)
         }
     }
 

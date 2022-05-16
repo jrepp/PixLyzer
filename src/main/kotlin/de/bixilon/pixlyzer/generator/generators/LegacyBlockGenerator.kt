@@ -1,67 +1,65 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.generator.generators.models.ModelRegistry
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
+import java.util.*
 
 object LegacyBlockGenerator : Generator(
     "legacy_blocks"
 ) {
-    // val VOXEL_SHAPES: MutableMap<String, Pair<Int, VoxelShape>> = mutableMapOf()
 
     override fun generate() {
-
         for (block in Block.REGISTRY) {
             val resourceIdentifier = Block.REGISTRY.getNameForObject(block)
-            val blockData = JsonObject()
-            blockData.addProperty("id", Block.REGISTRY.getIDForObject(block))
+            val blockData = compound()
+            blockData.put("id", Block.REGISTRY.getIDForObject(block))
             if (block.slipperiness != 0.6f) {
-                blockData.addProperty("friction", block.slipperiness)
+                blockData.put("friction", block.slipperiness)
             }
-            blockData.addProperty("explosion_resistance", block.blockResistance)
+            blockData.put("explosion_resistance", block.blockResistance)
             if (block.lightValue != 0) {
-                blockData.addProperty("luminance", block.lightValue)
+                blockData.put("luminance", block.lightValue)
             }
-            blockData.addProperty("hardness", block.blockHardness)
+            blockData.put("hardness", block.blockHardness)
             if (block.hasTileEntity) {
-                blockData.addProperty("has_block_entity", block.hasTileEntity)
+                blockData.put("has_block_entity", block.hasTileEntity)
             }
-            blockData.addProperty("material", MaterialGenerator.MATERIALS.inverse()[block.material].toString())
+            blockData.put("material", MaterialGenerator.MATERIALS.inverse()[block.material].toString())
 
 
 
-            blockData.addProperty("default_state", block.getMetaFromState(block.defaultState))
+            blockData.put("default_state", block.getMetaFromState(block.defaultState))
 
-            val states = JsonObject()
-            val statesArray = JsonArray()
+            val states = compound()
+            val statesArray = mutableListOf<Any>()
             for (meta in 0 until 16) {
                 try {
-                    val stateJson = JsonObject()
+                    val stateJson = compound()
                     val state = block.getStateFromMeta(meta)
-                    val properties = JsonObject()
+                    val properties = compound()
                     for ((propertyName, propertyValue) in state.properties) {
-                        properties.addProperty(propertyName.name, propertyValue.toString().toLowerCase())
+                        properties.put(propertyName.name, propertyValue.toString().lowercase(Locale.getDefault()))
                     }
-                    if (properties.size() > 0) {
-                        stateJson.add("properties", properties)
+                    if (properties.isNotEmpty()) {
+                        stateJson.put("properties", properties)
                     }
 
-                    stateJson.addProperty("luminance", state.lightValue)
+                    stateJson.put("luminance", state.lightValue)
 
-                    stateJson.addProperty("translation_key", "tile." + block.translationKey + ".name") // ToDo
+                    stateJson.put("translation_key", "tile." + block.translationKey + ".name") // ToDo
 
 
                     try {
-                        stateJson.addProperty("render_state_file_name", ModelRegistry.getModelByBlockState(state))
+                        stateJson.put("render_state_file_name", ModelRegistry.getModelByBlockState(state))
                     } catch (exception: IllegalStateException) {
                         exception.printStackTrace()
                     }
                     if (statesArray.contains(stateJson)) {
                         continue
                     }
-                    states.add(meta.toString(), stateJson)
+                    states.put(meta.toString(), stateJson)
                     statesArray.add(stateJson)
                 } catch (exception: IllegalArgumentException) {
                     if (exception.message?.startsWith("Cannot set property") == true) {
@@ -70,12 +68,12 @@ object LegacyBlockGenerator : Generator(
                     throw exception
                 }
             }
-            blockData.add("states", states)
+            blockData.put("states", states)
 
 
-            blockData.addProperty("class", block::class.java.simpleName)
+            blockData.put("class", block::class.java.simpleName)
 
-            data.add(resourceIdentifier.toString(), blockData)
+            data.put(resourceIdentifier.toString(), blockData)
         }
     }
 }

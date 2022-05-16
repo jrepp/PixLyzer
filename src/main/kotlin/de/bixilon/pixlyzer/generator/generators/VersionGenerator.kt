@@ -7,9 +7,9 @@ object VersionGenerator : Generator(
     "version"
 ) {
     override fun generate() {
-        data.addProperty("id", RealmsSharedConstants.VERSION_STRING)
-        data.addProperty("name", RealmsSharedConstants.VERSION_STRING)
-        data.addProperty("stable", true)
-        data.addProperty("protocol_version", RealmsSharedConstants.NETWORK_PROTOCOL_VERSION)
+        data.put("id", RealmsSharedConstants.VERSION_STRING)
+        data.put("name", RealmsSharedConstants.VERSION_STRING)
+        data.put("stable", true)
+        data.put("protocol_version", RealmsSharedConstants.NETWORK_PROTOCOL_VERSION)
     }
 }

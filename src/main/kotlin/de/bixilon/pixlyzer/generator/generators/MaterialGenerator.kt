@@ -1,29 +1,30 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import com.google.common.collect.HashBiMap
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.material.Material
 import net.minecraft.util.ResourceLocation
 import java.lang.reflect.Modifier
+import java.util.*
 
 object MaterialGenerator : Generator(
     "materials"
 ) {
     override fun generate() {
         for ((resourceLocation, material) in MATERIALS) {
-            val materialData = JsonObject()
-            materialData.addProperty("color", material.materialMapColor.colorValue)
-            materialData.addProperty("push_reaction", material.pushReaction.name.toLowerCase())
-            materialData.addProperty("blocks_motion", material.blocksMovement())
-            materialData.addProperty("flammable", material.canBurn)
-            materialData.addProperty("liquid", material.isLiquid)
-            materialData.addProperty("solid_blocking", material.blocksLight())
-            materialData.addProperty("replaceable", material.isReplaceable)
-            materialData.addProperty("solid", material.isSolid)
+            val materialData = compound()
+            materialData.put("color", material.materialMapColor.colorValue)
+            materialData.put("push_reaction", material.pushReaction.name.lowercase(Locale.getDefault()))
+            materialData.put("blocks_motion", material.blocksMovement())
+            materialData.put("flammable", material.canBurn)
+            materialData.put("liquid", material.isLiquid)
+            materialData.put("solid_blocking", material.blocksLight())
+            materialData.put("replaceable", material.isReplaceable)
+            materialData.put("solid", material.isSolid)
 
 
-            data.add(resourceLocation.toString(), materialData)
+            data.put(resourceLocation.toString(), materialData)
         }
     }
 
@@ -39,7 +40,7 @@ object MaterialGenerator : Generator(
             }
 
             field.isAccessible = true
-            materials[ResourceLocation(field.name.toLowerCase())] = field.get(null) as Material
+            materials[ResourceLocation(field.name.lowercase(Locale.getDefault()))] = field.get(null) as Material
         }
 
         return materials

@@ -354,9 +354,7 @@ object ModelRegistry {
 
     fun registerBlock(block: Block, meta: Int, model: String) {
         BLOCK_MAP.getOrPut(Block.REGISTRY.getIDForObject(block)) { mutableMapOf() }[meta] = model
-
     }
-
 
     fun getModelByBlockState(blockState: IBlockState): String {
         val block = blockState.block

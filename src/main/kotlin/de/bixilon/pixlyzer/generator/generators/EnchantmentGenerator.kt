@@ -1,12 +1,12 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.inventory.EntityEquipmentSlot
 import java.lang.reflect.Field
+import java.util.*
 
 object EnchantmentGenerator : Generator(
     "enchantments"
@@ -14,32 +14,32 @@ object EnchantmentGenerator : Generator(
     override fun generate() {
         for (enchantment in Enchantment.REGISTRY) {
             val resourceIdentifier = Enchantment.REGISTRY.getNameForObject(enchantment)
-            val enchantmentData = JsonObject()
+            val enchantmentData = compound()
 
-            enchantmentData.addProperty("id", Enchantment.REGISTRY.getIDForObject(enchantment))
+            enchantmentData.put("id", Enchantment.REGISTRY.getIDForObject(enchantment))
 
-            enchantment.name.let {
-                enchantmentData.addProperty("translation_key", it)
+            enchantment.name?.let { // ToDo
+                enchantmentData.put("translation_key", it)
             }
-            enchantmentData.addProperty("rarity", (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal)
+            enchantmentData.put("rarity", (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal)
 
             enchantment.type?.let {
-                enchantmentData.addProperty("category", it.name.toLowerCase())
+                enchantmentData.put("category", it.name.lowercase(Locale.getDefault()))
             }
-            val equipmentSlots = JsonArray()
+            val equipmentSlots = mutableListOf<Any>()
 
             for (slot in enchantment.getSlots()) {
                 slot?.let {
-                    equipmentSlots.add(slot.name.toLowerCase())
+                    equipmentSlots.add(slot.name.lowercase(Locale.getDefault()))
                 }
             }
-            if (equipmentSlots.size() > 0) {
-                enchantmentData.add("slots", equipmentSlots)
+            if (equipmentSlots.size > 0) {
+                enchantmentData.put("slots", equipmentSlots)
             }
-            enchantmentData.addProperty("minimum_level", ENCHANTMENT_MINIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
-            enchantmentData.addProperty("maximum_level", ENCHANTMENT_MAXIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
+            enchantmentData.put("minimum_level", ENCHANTMENT_MINIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
+            enchantmentData.put("maximum_level", ENCHANTMENT_MAXIMUM_LEVEL_METHOD.invoke(enchantment) as Int)
 
-            data.add(resourceIdentifier.toString(), enchantmentData)
+            data.put(resourceIdentifier.toString(), enchantmentData)
         }
     }
 

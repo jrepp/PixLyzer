@@ -1,8 +1,10 @@
 package de.bixilon.pixlyzer.generator.generators
 
-import com.google.gson.JsonObject
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.Util.addProperty
+import de.bixilon.pixlyzer.util.Util.compound
+import de.bixilon.pixlyzer.util.Util.toInt
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.ResourceLocation
 import net.minecraft.util.registry.RegistryNamespaced
@@ -12,14 +14,14 @@ object BlockEntityGenerator : Generator(
 ) {
     override fun generate() {
         for ((blockEntityType, id, resourceIdentifier) in getBlockEntities()) {
-            val blockEntityData = JsonObject()
+            val blockEntityData = compound()
             blockEntityData.addProperty("id", id)
-            if (blockEntityData["id"]?.asInt == -1) {
+            if (blockEntityData["id"]?.toInt() == -1) {
                 blockEntityData.remove("id")
             }
 
 
-            data.add(resourceIdentifier.toString(), blockEntityData)
+            data.put(resourceIdentifier.toString(), blockEntityData)
         }
     }
 

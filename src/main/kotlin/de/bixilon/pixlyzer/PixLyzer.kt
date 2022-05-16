@@ -1,15 +1,13 @@
 package de.bixilon.pixlyzer
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
+import de.bixilon.mbf.MBFBinaryWriter
+import de.bixilon.mbf.MBFCompressionTypes
+import de.bixilon.mbf.MBFData
+import de.bixilon.mbf.MBFDataInfo
 import de.bixilon.pixlyzer.generator.Generators
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.init.Bootstrap
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.io.FileWriter
-import java.security.MessageDigest
+import java.io.*
 import java.util.*
 import java.util.zip.GZIPOutputStream
 
@@ -17,32 +15,25 @@ import java.util.zip.GZIPOutputStream
 object PixLyzer {
     private val startTime = System.currentTimeMillis()
 
-    val ENTITY_META_DATA_MAPPING = Util.readJsonResource("entities_metadata_mappings.json")
+    val ENTITY_DATA_MAPPING = Util.readJsonResource("entities_data_mappings.json")
     val IDENTIFIER_FIXES = Util.readJsonResource("identifier_fixes.json")
-
-
-    private val GSON = GsonBuilder()
-        .create()
-
-    private val PRETTY_GSON = GsonBuilder()
-        .setPrettyPrinting()
-        .create()
-
 
     @JvmStatic
     fun main(args: Array<String>) {
         println("Starting PixLyzer")
 
-        if (args.size != 4) {
-            error("Usage: java -cp minecraft,pixlyzer de.bixilon.pixlyzer.PixLyzer <Output directory> <Hash directory> <Assets index> <Version id>")
+        if (args.size != 5) {
+            error("Usage: java -cp minecraft,pixlyzer de.bixilon.pixlyzer.PixLyzer <Output directory> <Hash directory> <Json assets index> <MBF assets index> <Version id>")
         }
 
         val outputDirectory = File(args[0])
         outputDirectory.mkdirs()
         val hashDirectory = File(args[1])
         hashDirectory.mkdirs()
-        val assetsIndex = File(args[2])
-        val versionId = args[3]
+        val jsonAssetsIndex = File(args[2])
+        val mbfAssetsIndex = File(args[3])
+        val versionId = args[4]
+
 
 
         try {
@@ -59,95 +50,94 @@ object PixLyzer {
 
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
-
-
-        val all = JsonObject()
+        val all: MutableMap<String, Any> = mutableMapOf()
         for (generator in Generators.GENERATORS) {
             val startTime = System.currentTimeMillis()
             println("Starting ${generator.name}...")
 
-            try {
                 generator.generate()
-            } catch (exception: IllegalArgumentException) {
-                // not implemented
-                println("Skipping ${generator.name}: ${exception.message}")
-                continue
-            }
-            if (generator.data.size() == 0) {
+            if (generator.entries == 0) {
                 if (generator.allowEmpty) {
                     continue
                 } else {
-//                    error("${generator.name} has 0 entries!")
+                    error("${generator.name} has 0 entries!")
                 }
+            } else {
+                generator.test()
+                println("Tests succeeded for ${generator.name}")
             }
-            generator.test()
-            println("Tests succeeded for ${generator.name}")
 
             println("Saving to ${outputDirectory.absolutePath}/${generator.name}.json")
 
-            writeJson("${outputDirectory.absolutePath}/${generator.name}", generator.data)
-            all.add(generator.name, generator.data)
+            writData("${outputDirectory.absolutePath}/${generator.name}", generator.data)
+            all[generator.name] = generator.data
 
 
             println("Done generating ${generator.name} in ${System.currentTimeMillis() - startTime}ms, generated ${generator.entries} entries.")
         }
-
-        println("Writing all to file...")
-
-        writeJson("${outputDirectory.absolutePath}/all", all)
-
-        val encodedOutput = GSON.toJson(all).byteInputStream()
+        println("Eventually writing all to file...")
 
         val tempFileOutputPath = System.getProperty("java.io.tmpdir") + "/" + UUID.randomUUID().toString()
 
-        val fileOutputStream = GZIPOutputStream(FileOutputStream(tempFileOutputPath))
+        if (File(jsonAssetsIndex.absolutePath + ".json").exists()) {
 
+            writData("${outputDirectory.absolutePath}/all", all)
 
-        val buffer = ByteArray(4096)
-        var length: Int
-        while (encodedOutput.read(buffer, 0, buffer.size).also { length = it } != -1) {
-            fileOutputStream.write(buffer, 0, length)
-        }
-        fileOutputStream.close()
+            val jsonHash = Util.saveHashFile(all.toJsonString().byteInputStream(), tempFileOutputPath, GZIPOutputStream(FileOutputStream(tempFileOutputPath)), hashDirectory.absolutePath + "/\${shortHash}/\${hash}.gz")
 
+            val assetsIndexJson = Util.readJsonFile(jsonAssetsIndex.absolutePath + ".json")
 
-        val fileInputStream = FileInputStream(tempFileOutputPath)
+            assetsIndexJson[versionId] = jsonHash
 
-        val crypt = MessageDigest.getInstance("SHA-1")
-
-        while (fileInputStream.read(buffer, 0, buffer.size).also { length = it } != -1) {
-            crypt.update(buffer, 0, length)
-        }
-        fileInputStream.close()
-
-        val hash: String = Util.byteArrayToHexString(crypt.digest())
-
-        val outputFile = File(hashDirectory.absolutePath + "/" + hash.substring(0, 2) + "/" + hash + ".gz")
-        outputFile.parentFile.mkdirs()
-
-        if (outputFile.exists()) {
-            println("Hash file does already exist, skipping")
+            writData(jsonAssetsIndex.absolutePath, assetsIndexJson)
         } else {
-            File(tempFileOutputPath).renameTo(outputFile)
-            println("Generated and saved hash file to ${outputFile.absolutePath}")
+            println("Can not find json index file! Not indexing it.")
         }
 
-        val assetsIndexJson = Util.readJsonFile(assetsIndex.absolutePath + ".json")
+        if (File(mbfAssetsIndex.absolutePath + ".json").exists()) {
+            val mbfStream = ByteArrayOutputStream()
+            MBFBinaryWriter(mbfStream).writeMBF(MBFData(dataInfo = MBFDataInfo(compression = MBFCompressionTypes.ZSTD, preferVariableTypes = true, variableLengthPrefix = true, compressionLevel = 22), data = all))
 
-        assetsIndexJson.addProperty(versionId, hash)
+            val mbfHash = Util.saveHashFile(ByteArrayInputStream(mbfStream.toByteArray()), tempFileOutputPath, FileOutputStream(tempFileOutputPath), hashDirectory.absolutePath + "/\${shortHash}/\${hash}.mbf")
 
-        writeJson(assetsIndex.absolutePath, assetsIndexJson)
+
+            val assetsIndexData = Util.readJsonFile(mbfAssetsIndex.absolutePath + ".json")
+
+            assetsIndexData[versionId] = mbfHash
+
+            writData(mbfAssetsIndex.absolutePath, assetsIndexData)
+        } else {
+            println("Can not find mbf index file! Not indexing it.")
+        }
 
         println("Done in ${System.currentTimeMillis() - startTime}ms")
     }
 
-    private fun writeJson(path: String, data: JsonObject) {
-        val fileWriter = FileWriter("$path.json")
-        fileWriter.write(PRETTY_GSON.toJson(data))
-        fileWriter.close()
-
-        val minFileWriter = FileWriter("$path.min.json")
-        minFileWriter.write(GSON.toJson(data))
-        minFileWriter.close()
+    fun Any.toJsonString(): String {
+        return Util.MAPPER.writeValueAsString(this)
     }
+
+    private fun writData(path: String, data: Any) {
+        val file = File(path)
+        file.parentFile.mkdirs()
+        run {
+            val fileWriter = FileWriter("$path.json")
+            fileWriter.write(Util.MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(data))
+            fileWriter.close()
+        }
+        run {
+            val fileWriter = FileWriter("$path.min.json")
+            fileWriter.write(Util.MAPPER.writeValueAsString(data))
+            fileWriter.close()
+        }
+
+        ByteArrayOutputStream().let {
+            MBFBinaryWriter(it).writeMBF(MBFData(dataInfo = MBFDataInfo(compression = MBFCompressionTypes.ZSTD, preferVariableTypes = true, variableLengthPrefix = true, compressionLevel = 22), data = data))
+            val fileWriter = FileOutputStream("$path.mbf")
+            fileWriter.write(it.toByteArray())
+            fileWriter.close()
+        }
+    }
+
+
 }
