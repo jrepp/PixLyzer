@@ -79,7 +79,7 @@
             <artifactId>server</artifactId>
             <version>1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_mcp/${minecraft.version}_server_mojang.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_mcp/${minecraft.version}_server.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>net.minecraft</groupId>

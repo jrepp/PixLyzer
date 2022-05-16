@@ -21,7 +21,6 @@ object Generators {
 
         PotionGenerator,
         SoundEventGenerator,
-        ModelsGenerator,
         FluidGenerator,
     )
 }
