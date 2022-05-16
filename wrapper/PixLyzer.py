@@ -6,7 +6,7 @@ from datetime import datetime
 import ujson
 
 HASH_FOLDER = os.path.abspath("data/hash/") + "/"
-ASSETS_HASH_INDEX_FILE = os.path.abspath("data/index")
+ASSETS_HASH_INDEX_FILE = os.path.abspath("data/json_index")
 MBF_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/mbf_index")
 OUT_FOLDER = os.path.abspath("data/version/") + "/"
 DATA_FOLDER = os.path.abspath("data/data/") + "/"
