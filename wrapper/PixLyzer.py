@@ -29,26 +29,18 @@ JAVA_PATH = "java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.7.0/tiny-remapper-0.7.0-fat.jar"
 TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.7.0-fat.jar"
 
-OBJENSIS_PATH = DATA_FOLDER + "objenesis-tck-3.2.jar"
-OBJENSIS_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/objenesis/objenesis/3.2/objenesis-3.2.jar"
+KOTLIN_VERSION = "1.6.21"
+JACKSON_VERSION = "2.13.3"
 
-KOTLIN_STD_LIB_PATH = DATA_FOLDER + "kotlin-stdlib-1.6.21.jar"
-KOTLIN_STD_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.6.21/kotlin-stdlib-1.6.21.jar"
-
-JACKSON_CORE_LIB_PATH = DATA_FOLDER + "jackson-core-1.13.2.jar"
-JACKSON_CORE_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.13.2/jackson-core-2.13.2.jar"
-JACKSON_DATABIND_LIB_PATH = DATA_FOLDER + "jackson-databind-1.13.2.2.jar"
-JACKSON_DATABIND_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.13.2.2/jackson-databind-2.13.2.2.jar"
-JACKSON_ANNOTATIONS_LIB_PATH = DATA_FOLDER + "jackson-annotations-1.13.2.jar"
-JACKSON_ANNOTATIONS_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.13.2/jackson-annotations-2.13.2.jar"
-
-ZSTD_LIB_PATH = DATA_FOLDER + "zstd-jni-1.5.0-2.jar"
-ZSDT_LIB_DOWNLOAD_PATH = "https://repo1.maven.org/maven2/com/github/luben/zstd-jni/1.5.0-2/zstd-jni-1.5.0-2.jar"
-
-MBF_KOTLIN_LIB_PATH = DATA_FOLDER + "mbf-kotlin-cc331b8c.jar"
-MBF_KOTLIN_LIB_DOWNLOAD_PATH = "https://jitpack.io/com/gitlab/Bixilon/mbf-kotlin/cc331b8c/mbf-kotlin-cc331b8c.jar"
-
-ADDITIONAL_CLASSPATH = KOTLIN_STD_LIB_PATH + ":" + OBJENSIS_PATH + ":" + JACKSON_CORE_LIB_PATH + ":" + JACKSON_DATABIND_LIB_PATH + ":" + JACKSON_ANNOTATIONS_LIB_PATH + ":" + ZSTD_LIB_PATH + ":" + MBF_KOTLIN_LIB_PATH
+LIBRARIES = [
+    ("org.objenesis", "objenesis", "3.2"),
+    ("org.jetbrains.kotlin", "kotlin-stdlib", KOTLIN_VERSION),
+    ("com.fasterxml.jackson.core", "jackson-core", JACKSON_VERSION),
+    ("com.fasterxml.jackson.core", "jackson-databind", JACKSON_VERSION),
+    ("com.fasterxml.jackson.core", "jackson-annotations", JACKSON_VERSION),
+    ("com.github.luben", "zstd-jni", "1.5.2-3"),
+    ("de.bixilon", "mbf-kotlin", "0.2.1"),
+]
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
 YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
@@ -250,14 +242,21 @@ def compilePixLyzer():
 
 print("Checking libraries...")
 
-checkFile(filename=TINY_REMAPPER_PATH, url=TINY_REMAPPER_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=OBJENSIS_PATH, url=OBJENSIS_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=KOTLIN_STD_LIB_PATH, url=KOTLIN_STD_LIB_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=JACKSON_CORE_LIB_PATH, url=JACKSON_CORE_LIB_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=JACKSON_DATABIND_LIB_PATH, url=JACKSON_DATABIND_LIB_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=JACKSON_ANNOTATIONS_LIB_PATH, url=JACKSON_ANNOTATIONS_LIB_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=ZSTD_LIB_PATH, url=ZSDT_LIB_DOWNLOAD_PATH, versionId="libraries")
-checkFile(filename=MBF_KOTLIN_LIB_PATH, url=MBF_KOTLIN_LIB_DOWNLOAD_PATH, versionId="libraries")
+ADDITIONAL_CLASSPATH = ""
+os.chdir(os.path.dirname(__file__))
+TARGET_FOLDER = os.getcwd() + "/libraries/"
+if not os.path.isdir(TARGET_FOLDER):
+    os.mkdir(TARGET_FOLDER)
+
+for library in LIBRARIES:
+    filename = "%s-%s.jar" % (library[1], library[2])
+    checkFile(TARGET_FOLDER + filename, url="https://repo1.maven.org/maven2/%s/%s/%s/%s" %
+                                            (library[0].replace(".", "/"), library[1], library[2], filename),
+              versionId="libraries")
+    ADDITIONAL_CLASSPATH += TARGET_FOLDER + filename + ":"
+
+if ADDITIONAL_CLASSPATH.endswith(":"):
+    ADDITIONAL_CLASSPATH = ADDITIONAL_CLASSPATH[:-1]
 
 compilePixLyzer()
 
