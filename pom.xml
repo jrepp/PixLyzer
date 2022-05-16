@@ -80,9 +80,9 @@
             <systemPath>${project.basedir}/wrapper/data/data/${minecraft.version}_yarn/${minecraft.version}-exhibitionism.jar</systemPath>
         </dependency>
         <dependency>
-            <groupId>com.gitlab.Bixilon</groupId>
+            <groupId>de.bixilon</groupId>
             <artifactId>mbf-kotlin</artifactId>
-            <version>cc331b8c</version>
+            <version>0.2.1</version>
         </dependency>
         <dependency>
             <groupId>org.objenesis</groupId>
