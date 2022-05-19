@@ -56,7 +56,7 @@ object VillagerProfessionGenerator : Generator(
     private val WORK_SOUND_PROFESSION = getField(VillagerProfession::class.java, "workSound")
 
 
-    private val WORK_STATION_VILLAGER_PROFESSION_TYPE_FIELD = getField(VillagerProfession::class.java, "workStation")
+    private val WORK_STATION_VILLAGER_PROFESSION_TYPE_FIELD = getField(VillagerProfession::class.java, "workStation", "heldWorkstation")
 
     private val SECONDARY_JOB_SITES_FIELD = getField(VillagerProfession::class.java, "secondaryJobSites")
     private val GATHERABLE_ITEMS_FIELD = getField(VillagerProfession::class.java, "gatherableItems")
