@@ -113,7 +113,7 @@ object DimensionGenerator : Generator(
     private val BED_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "bedWorks")
     private val RESPAWN_ANCHOR_WORKS_FIELD = getField(DIMENSION_TYPE_CLASS, "respawnAnchorWorks")
     private val HAS_RAIDS_FIELD = getField(DIMENSION_TYPE_CLASS, "hasRaids")
-    private val MIN_Y_FIELD = getField(DIMENSION_TYPE_CLASS, "minimumY")
+    private val MIN_Y_FIELD = getField(DIMENSION_TYPE_CLASS, "minY", "minimumY")
     private val HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "height")
     private val LOGICAL_HEIGHT_FIELD = getField(DIMENSION_TYPE_CLASS, "logicalHeight")
     private val INFINIBURN_FIELD = getField(DIMENSION_TYPE_CLASS, "infiniburn")

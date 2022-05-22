@@ -30,7 +30,7 @@ object EntitySpawner {
     private val POTION_ENTITY_ENTITY_CLASS = getClass("net.minecraft.entity.thrown.ThrownPotionEntity", "net.minecraft.entity.projectile.thrown.PotionEntity")!!
 
 
-    private val ATOMIC_RANDOM_CLASS = getClass("net.minecraft.util.math.random.AtomicSimpleRandom", "net.minecraft.world.gen.random.AtomicSimpleRandom")
+    private val ATOMIC_RANDOM_CLASS = getClass("net.minecraft.util.math.random.CheckedRandom", "net.minecraft.util.math.random.AtomicSimpleRandom", "net.minecraft.world.gen.random.AtomicSimpleRandom")
 
     fun summonEntity(entityType: EntityType<*>): Entity {
         when (entityType) {
