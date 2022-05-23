@@ -43,7 +43,7 @@ LIBRARIES = [
 ]
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
-YARN_MANIFEST_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/versions.json"
+YARN_MANIFEST_URL = "https://meta.fabricmc.net/v2/versions/yarn"
 
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
@@ -161,6 +161,14 @@ def mapJar(inputFile, outputFile, mappings, mapFrom, mapTo):
     print("Done")
 
 
+def get_yarn_build(version_name: str) -> str:
+    for entry in YARN_MANIFEST:
+        if entry["gameVersion"] == version_name:
+            return entry["maven"].split(":")[2]
+
+    raise Exception("Can not find yarn build for %s" % version_name)
+
+
 def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
     exhibitionismJarPath = jarBasePath + "-exhibitionism.jar"
     if not os.path.isfile(exhibitionismJarPath):
@@ -186,7 +194,7 @@ def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
                 os.remove(intermediaryMappingsPath)
 
             yarnMappingsPath = jarBasePath + "_yarn.tiny"
-            buildName = version["id"] + "+build." + str(YARN_MANIFEST[version["id"]][-1])
+            buildName = get_yarn_build(version["id"])
             checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
 
             print("Mapping named jar for %s" % (version["id"]))
