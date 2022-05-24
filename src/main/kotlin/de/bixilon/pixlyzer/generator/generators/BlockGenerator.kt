@@ -71,6 +71,7 @@ object BlockGenerator : Generator(
             }
 
             blockData["class"] = block::class.java.realName
+            blockData["sound_group"] = SoundGroupGenerator.getId(block.soundGroup)
 
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
@@ -144,14 +145,6 @@ object BlockGenerator : Generator(
                 if (state.hasSidedTransparency()) {
                     stateData["has_side_transparency"] = state.hasSidedTransparency()
                 }
-                stateData["sound_type_volume"] = state.soundGroup.volume
-                stateData["sound_type_pitch"] = state.soundGroup.pitch
-                stateData["break_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.breakSound)
-                stateData["step_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.stepSound)
-                stateData["place_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.placeSound)
-                stateData["hit_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.hitSound)
-                stateData["fall_sound_type"] = Registry.SOUND_EVENT.getRawId(state.soundGroup.fallSound)
-
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData["requires_tool"] = it.getBoolean(state)
