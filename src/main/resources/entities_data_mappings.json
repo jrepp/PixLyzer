@@ -594,8 +594,14 @@
   },
   "PaintingEntity": {
     "data": {
-      "field_38941": "MOTIVE",
-      "VARIANT": "MOTIVE"
+      "field_38941": "MOTIF",
+      "VARIANT": "MOTIF"
+    }
+  },
+  "AllayEntity": {
+    "data": {
+      "field_39466": "IS_DANCING",
+      "field_39467": "CAN_DUPLICATE"
     }
   }
 }
