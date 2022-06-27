@@ -600,7 +600,9 @@
   },
   "AllayEntity": {
     "data": {
+      "DANCING": "IS_DANCING",
       "field_39466": "IS_DANCING",
+      "CAN_DUPLICATE": "CAN_DUPLICATE",
       "field_39467": "CAN_DUPLICATE"
     }
   }
