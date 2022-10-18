@@ -10,6 +10,7 @@ import de.bixilon.pixlyzer.generator.generators.variants.FrogVariantGenerator
 
 object Generators {
     val GENERATORS: List<Generator> = mutableListOf(
+        MessageTypeGenerator,
         ArgumentTypeGenerator,
         SoundGroupGenerator,
         CatVariantGenerator,
