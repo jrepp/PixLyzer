@@ -1,5 +1,6 @@
 package de.bixilon.pixlyzer.util
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.type.MapType
 import net.minecraft.client.MinecraftClient
@@ -9,6 +10,7 @@ import java.security.MessageDigest
 
 object Util {
     val MAPPER = ObjectMapper()
+        .setSerializationInclusion(JsonInclude.Include.NON_NULL)
 
     init {
         MAPPER.setDefaultPrettyPrinter(PrettyPrinter())
@@ -121,7 +123,7 @@ object Util {
         }
         fileInputStream.close()
 
-        val hash: String = Util.byteArrayToHexString(crypt.digest())
+        val hash: String = byteArrayToHexString(crypt.digest())
 
         val outputFile = File(outputPath.replace("\${shortHash}", hash.substring(0, 2)).replace("\${hash}", hash))
         outputFile.parentFile.mkdirs()
