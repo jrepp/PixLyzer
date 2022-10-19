@@ -15,19 +15,21 @@ import ujson
 DOWNLOAD_UNTIL_VERSION = "18w43b"
 SKIP_VERSIONS = ["1.14.2 Pre-Release 1"]
 
-HASH_FOLDER = os.path.abspath("data/hash/") + "/"
-JSON_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/json_index")
-MBF_ASSETS_HASH_INDEX_FILE = os.path.abspath("data/mbf_index")
-OUT_FOLDER = os.path.abspath("data/version/") + "/"
-DATA_FOLDER = os.path.abspath("data/data/") + "/"
+DATA_ROOT = os.path.abspath("data/") + "/"
+HASH_FOLDER = DATA_ROOT + "hash/"
+JSON_ASSETS_HASH_INDEX_FILE = DATA_ROOT + "json_index"
+MBF_ASSETS_HASH_INDEX_FILE = DATA_ROOT + "mbf_index"
+OUT_FOLDER = DATA_ROOT + "version/"
+DATA_FOLDER = DATA_ROOT + "data/"
 DEPENDENCIES_FOLDER = DATA_FOLDER + "dependencies/"
+LIBRARIES_PATH = DATA_ROOT + "libraries/"
 
 if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
 JAVA_PATH = "java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.8.6/tiny-remapper-0.8.6-fat.jar"
-TINY_REMAPPER_PATH = "libraries/tiny-remapper-0.8.6-fat.jar"
+TINY_REMAPPER_PATH = LIBRARIES_PATH + "tiny-remapper-0.8.6-fat.jar"
 
 KOTLIN_VERSION = "1.7.20"
 JACKSON_VERSION = "2.13.3"
