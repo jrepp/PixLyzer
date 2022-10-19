@@ -27,7 +27,7 @@ if not os.path.isdir(DATA_FOLDER):
 
 JAVA_PATH = "java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.8.6/tiny-remapper-0.8.6-fat.jar"
-TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.8.6-fat.jar"
+TINY_REMAPPER_PATH = "libraries/tiny-remapper-0.8.6-fat.jar"
 
 KOTLIN_VERSION = "1.7.20"
 JACKSON_VERSION = "2.13.3"
@@ -132,6 +132,7 @@ def getVersionJson(versionEntry):
 
 def checkFile(filename, url, versionId):
     if not os.path.isfile(filename):
+        Path(filename).parent.mkdir(parents=True, exist_ok=True)
         print("Downloading %s for  %s" % (filename, versionId))
         urllib.request.urlretrieve(url.replace(" ", "%20"), filename + ".tmp")
         os.rename(filename + ".tmp", filename)
