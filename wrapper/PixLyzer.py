@@ -26,8 +26,8 @@ if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
 JAVA_PATH = "java"
-TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.7.0/tiny-remapper-0.7.0-fat.jar"
-TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.7.0-fat.jar"
+TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.8.6/tiny-remapper-0.8.6.jar"
+TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.8.6-fat.jar"
 
 KOTLIN_VERSION = "1.6.21"
 JACKSON_VERSION = "2.13.3"
@@ -255,6 +255,8 @@ os.chdir(os.path.dirname(__file__))
 TARGET_FOLDER = os.getcwd() + "/libraries/"
 if not os.path.isdir(TARGET_FOLDER):
     os.mkdir(TARGET_FOLDER)
+
+checkFile(TINY_REMAPPER_PATH, url=TINY_REMAPPER_DOWNLOAD_PATH, versionId="libraries")
 
 for library in LIBRARIES:
     filename = "%s-%s.jar" % (library[1], library[2])
