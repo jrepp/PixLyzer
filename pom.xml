@@ -63,13 +63,13 @@
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-test-junit</artifactId>
-            <version>1.6.21</version>
+            <version>1.7.20</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib-jdk8</artifactId>
-            <version>1.6.21</version>
+            <version>1.7.20</version>
         </dependency>
 
         <dependency>
@@ -87,7 +87,7 @@
         <dependency>
             <groupId>org.objenesis</groupId>
             <artifactId>objenesis</artifactId>
-            <version>3.2</version>
+            <version>3.3</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -192,73 +192,81 @@
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-common</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-common/4.1.76.Final/netty-common-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-common/4.1.77.Final/netty-common-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-buffer</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-buffer/4.1.76.Final/netty-buffer-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-buffer/4.1.77.Final/netty-buffer-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-codec</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-codec/4.1.76.Final/netty-codec-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-codec/4.1.77.Final/netty-codec-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-handler</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-handler/4.1.76.Final/netty-handler-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-handler/4.1.77.Final/netty-handler-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-resolver</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-resolver/4.1.76.Final/netty-resolver-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-resolver/4.1.77.Final/netty-resolver-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-transport</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport/4.1.76.Final/netty-transport-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport/4.1.77.Final/netty-transport-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-transport-native-unix-common</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-native-unix-common/4.1.76.Final/netty-transport-native-unix-common-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-native-unix-common/4.1.77.Final/netty-transport-native-unix-common-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-transport-classes-epoll</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-classes-epoll/4.1.76.Final/netty-transport-classes-epoll-4.1.76.Final.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-classes-epoll/4.1.77.Final/netty-transport-classes-epoll-4.1.77.Final.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-transport-native-epoll</artifactId>
-            <version>4.1.76.Final</version>
+            <version>4.1.77.Final</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-native-epoll/4.1.76.Final/netty-transport-native-epoll-4.1.76.Final-linux-x86_64.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-x86_64.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport-native-epoll</artifactId>
+            <version>4.1.77.Final</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/io/netty/netty-transport-native-epoll/4.1.77.Final/netty-transport-native-epoll-4.1.77.Final-linux-aarch_64.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -328,9 +336,9 @@
         <dependency>
             <groupId>com.mojang</groupId>
             <artifactId>authlib</artifactId>
-            <version>3.5.41</version>
+            <version>3.11.49</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/com/mojang/authlib/3.5.41/authlib-3.5.41.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/com/mojang/authlib/3.11.49/authlib-3.11.49.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -399,58 +407,18 @@
 
         <dependency>
             <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-jemalloc</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-openal</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-opengl</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-stb</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-tinyfd</artifactId>
-            <version>3.3.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar</systemPath>
-        </dependency>
-
-        <dependency>
-            <groupId>org.lwjgl</groupId>
             <artifactId>lwjgl</artifactId>
             <version>3.3.1</version>
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-linux.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-jemalloc</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -466,7 +434,23 @@
             <artifactId>lwjgl-openal</artifactId>
             <version>3.3.1</version>
             <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-openal</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-linux.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-opengl</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -482,15 +466,23 @@
             <artifactId>lwjgl-glfw</artifactId>
             <version>3.3.1</version>
             <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-glfw</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-tinyfd</artifactId>
+            <artifactId>lwjgl-stb</artifactId>
             <version>3.3.1</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-linux.jar</systemPath>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -499,6 +491,22 @@
             <version>3.3.1</version>
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-linux.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-tinyfd</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-tinyfd</artifactId>
+            <version>3.3.1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-linux.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -516,6 +524,7 @@
             <scope>system</scope>
             <systemPath>${project.basedir}/wrapper/data/data/dependencies/libraries/com/mojang/text2speech/1.13.9/text2speech-1.13.9-natives-linux.jar</systemPath>
         </dependency>
+
 
     </dependencies>
 </project>

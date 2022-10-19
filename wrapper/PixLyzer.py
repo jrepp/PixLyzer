@@ -29,11 +29,11 @@ JAVA_PATH = "java"
 TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.8.6/tiny-remapper-0.8.6-fat.jar"
 TINY_REMAPPER_PATH = DATA_FOLDER + "tiny-remapper-0.8.6-fat.jar"
 
-KOTLIN_VERSION = "1.6.21"
+KOTLIN_VERSION = "1.7.20"
 JACKSON_VERSION = "2.13.3"
 
 LIBRARIES = [
-    ("org.objenesis", "objenesis", "3.2"),
+    ("org.objenesis", "objenesis", "3.3"),
     ("org.jetbrains.kotlin", "kotlin-stdlib", KOTLIN_VERSION),
     ("com.fasterxml.jackson.core", "jackson-core", JACKSON_VERSION),
     ("com.fasterxml.jackson.core", "jackson-databind", JACKSON_VERSION),
