@@ -65,6 +65,7 @@ object EntityDataDataTypeGenerator : Generator(
         "field_38827", "FROG_VARIANT" -> "FROG_VARIANT"
         "FIREWORK_DATA", "field_17910" -> "FIREWORK_DATA"
         "field_39017", "PAINTING_VARIANT" -> "MOTIVE"
+        "LONG" -> "LONG"
         else -> TODO("Unknown meta data type: $this")
     }
 }

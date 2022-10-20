@@ -26,12 +26,14 @@ import java.util.*
 object ItemGenerator : Generator(
     "items"
 ) {
+    private val GROUP_FIELD = getField(Item::class.java, "group")
+
     override fun generate() {
         for (item in Registry.ITEM) {
             val resourceLocation = Registry.ITEM.getId(item)
             val itemData = compound()
             itemData["id"] = Registry.ITEM.getRawId(item)
-            item.group?.let {
+            GROUP_FIELD?.get(item)?.let {
                 itemData["category"] = CreativeInventoryTabGenerator.CATEGORY_ID_FIELD.getInt(it)
             }
             itemData["rarity"] = item.getRarity(ItemStack.EMPTY).ordinal

@@ -1,6 +1,7 @@
 package de.bixilon.pixlyzer.generator.generators.enums
 
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.item.ItemGroup
@@ -11,14 +12,12 @@ object CreativeInventoryTabGenerator : Generator(
     "creative_inventory_tabs"
 ) {
     override fun generate() {
-        for (tab in ItemGroup.GROUPS) {
+        val array = getField(getClass("net.minecraft.item.ItemGroups") ?: ItemGroup::class.java, "GROUPS")?.get(null)
+        for (tab in array as Array<ItemGroup>) {
             val itemData = compound()
 
             tab.getLanguageId()?.let {
                 itemData["translation_key"] = it
-            }
-            tab.name?.let {
-                itemData["recipe_folder_name"] = it
             }
             itemData["background_suffix"] = tab.texture
 
@@ -30,29 +29,19 @@ object CreativeInventoryTabGenerator : Generator(
             itemData["column"] = tab.column
             itemData["icon"] = Registry.ITEM.getRawId(tab.createIcon().item)
 
-            val enchantmentCategories = mutableListOf<Int>()
-            for (enchantmentCategory in tab.enchantments) {
-                enchantmentCategories.add(enchantmentCategory.ordinal)
-            }
-            if (enchantmentCategories.size > 0) {
-                itemData["enchantment_categories"] = enchantmentCategories.toSortedSet()
-            }
-
-
 
             data[tab.getRawId().toString()] = itemData
         }
     }
 
     val CATEGORY_ID_FIELD: Field = ItemGroup::class.java.getDeclaredField("index")
-    private val CATEGORY_LANGUAGE_ID_FIELD = ItemGroup::class.java.getDeclaredField("id")
+    private val CATEGORY_LANGUAGE_ID_FIELD = getField(ItemGroup::class.java, "id")
     private val CATEGORY_BACKGROUND_SUFFIX_FIELD = ItemGroup::class.java.getDeclaredField("texture")
     private val CATEGORY_CAN_SCROLL_FIELD = ItemGroup::class.java.getDeclaredField("scrollbar")
     private val CATEGORY_SHOW_TITLE_FIELD = getField(ItemGroup::class.java, "renderName", "tooltip")!!
 
     init {
         CATEGORY_ID_FIELD.isAccessible = true
-        CATEGORY_LANGUAGE_ID_FIELD.isAccessible = true
         CATEGORY_BACKGROUND_SUFFIX_FIELD.isAccessible = true
         CATEGORY_CAN_SCROLL_FIELD.isAccessible = true
     }
@@ -63,7 +52,7 @@ object CreativeInventoryTabGenerator : Generator(
     }
 
     private fun ItemGroup.getLanguageId(): String? {
-        return CATEGORY_LANGUAGE_ID_FIELD.get(this) as String?
+        return CATEGORY_LANGUAGE_ID_FIELD?.get(this) as String?
     }
 
     private fun ItemGroup.getBackgroundSuffix(): String {

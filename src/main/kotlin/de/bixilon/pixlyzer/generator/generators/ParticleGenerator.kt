@@ -4,6 +4,7 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.Util
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.util.registry.Registry
+import java.io.FileNotFoundException
 
 object ParticleGenerator : Generator(
     "particles"
@@ -15,7 +16,11 @@ object ParticleGenerator : Generator(
             particleData["id"] = Registry.PARTICLE_TYPE.getRawId(particleType)
 
             // load render model
-            particleData["render"] = Util.readJsonMinecraftResource("assets/${resourceLocation!!.namespace}/particles/${resourceLocation.path}.json")
+            try {
+                particleData["render"] = Util.readJsonMinecraftResource("assets/${resourceLocation!!.namespace}/particles/${resourceLocation.path}.json")
+            } catch (exception: FileNotFoundException) {
+                println("Can not get model: $particleType")
+            }
 
             if (particleType.shouldAlwaysSpawn()) {
                 particleData["override_limiter"] = particleType.shouldAlwaysSpawn()

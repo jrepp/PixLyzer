@@ -15,8 +15,6 @@ object VersionGenerator : Generator(
         data["stable"] = version.isStable
         data["world_version"] = version.worldVersion
         data["protocol_version"] = version.protocolVersion
-        data["pack_version"] = version.packVersion
         data["build_time"] = version.buildTime.toString()
-        data["release_target"] = version.releaseTarget
     }
 }
