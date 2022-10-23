@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatureSet
 import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
@@ -122,13 +123,17 @@ object BlockGenerator : Generator(
                 Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON, waterCauldronBlock -> {
                     blockData["tint"] = "minecraft:water_tint"
                 }
+
                 Blocks.SUGAR_CANE -> {
                     blockData["tint"] = "minecraft:sugar_cane_tint"
                 }
+
                 Blocks.LILY_PAD -> {
                     blockData["tint"] = "minecraft:lily_pad_tint"
                 }
             }
+
+            REQUIRED_FEATURES?.get(block)?.serializeFeatureSet()?.let { blockData["features"] = it }
 
 
             for (state in stateMap[block]!!) {
@@ -399,6 +404,8 @@ object BlockGenerator : Generator(
 
     private val VELOCITY_MULTIPLIER_FIELD = getField(Block::class.java, "velocityMultiplier")
     private val JUMP_VELOCITY_MULTIPLIER_FIELD = getField(Block::class.java, "jumpVelocityMultiplier")
+
+    private val REQUIRED_FEATURES = getField(getClass("net.minecraft.block.AbstractBlock"), "requiredFeatures")
 
 
     init {

@@ -2,6 +2,7 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatureSet
 import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
@@ -50,6 +51,8 @@ object ItemGenerator : Generator(
                 itemData["food_properties"] = it.serialize()
             }
             // itemData["default_destroy_speed"] =  item.getDestroySpeed(ItemStack.EMPTY, Registry.BLOCK.get(Registry.BLOCK.defaultKey.defaultBlockState()))
+
+            REQUIRED_FEATURES?.get(item)?.serializeFeatureSet()?.let { itemData["features"] = it }
 
 
             if (item is BlockItem) {
@@ -263,6 +266,8 @@ object ItemGenerator : Generator(
     private val SHOVEL_ITEM_FLATTENABLES_FIELD = getField(ShovelItem::class.java, "PATH_STATES", "PATH_BLOCKSTATES")!!
     private val SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD = SpawnEggItem::class.java.getDeclaredField("type")
     private val ARMOR_ITEM_KNOCKBACK_RESISTANCE = getField(ArmorItem::class.java, "knockbackResistance")
+
+    private val REQUIRED_FEATURES = getField(Item::class.java, "requiredFeatures")
 
     init {
         DIGGER_ITEM_BLOCKS_FIELD.isAccessible = true

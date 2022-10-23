@@ -3,6 +3,7 @@ package de.bixilon.pixlyzer.generator.generators
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatureSet
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
@@ -47,6 +48,8 @@ object EntityGenerator : Generator(
             entityType.getLootTableId()?.let {
                 entityData["loot_table"] = it.toString()
             }
+            REQUIRED_FEATURES?.get(entityType)?.serializeFeatureSet()?.let { entityData["features"] = it }
+
 
             getEntitySize(entityType).let {
                 entityData["width"] = it.first
@@ -239,6 +242,8 @@ object EntityGenerator : Generator(
 
     private val ENTITY_WIDTH_FIELD = getField(EntityType::class.java, "field_17488")
     private val ENTITY_HEIGHT_FIELD = getField(EntityType::class.java, "field_17489")
+
+    private val REQUIRED_FEATURES = getField(EntityType::class.java, "requiredFeatures")
 
     private fun getEntitySize(entityType: EntityType<*>): Triple<Float, Float, Boolean?> {
         ENTITY_DIMENSION_CLASS?.let {
