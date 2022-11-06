@@ -87,6 +87,11 @@ object PixLyzer {
                 // not implemented
                 println("Skipping ${generator.name}: ${exception.message}")
                 continue
+            } catch (exception: Throwable) {
+                if (generator.allowedFail) {
+                    continue
+                }
+                throw exception
             }
             if (generator.entries == 0) {
                 if (generator.allowEmpty) {

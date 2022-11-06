@@ -14,14 +14,15 @@ import net.minecraft.world.biome.Biome
 import java.util.*
 
 object BiomeGenerator : Generator(
-    "biomes"
+    "biomes",
+    allowedFail = getClass("net.minecraft.world.biome.BuiltinBiomes") != null,
 ) {
     override fun generate() {
         for ((resourceLocation, id, biome) in getBiomes()) {
             val biomeData: MutableMap<Any, Any> = mutableMapOf(
                 "id" to id,
-                "water_color" to biome.getWaterColor(), // do not clean up!
-                "water_fog_color" to biome.getWaterFogColor(), // do not clean up!
+                "water_color" to biome.waterColor, // do not clean up!
+                "water_fog_color" to biome.waterFogColor, // do not clean up!
             )
 
             getField(Biome::class.java, "category")?.get(biome)?.let {
