@@ -69,11 +69,11 @@ object BiomeGenerator : Generator(
                 }
 
                 (AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<SoundEvent>?)?.ifPresent {
-                    biomeData["ambient_sound_event_loop"] = Registry.SOUND_EVENT.getRawId(it)
+                    biomeData["ambient_sound_event_loop"] = SoundEventGenerator.REGISTRY.getRawId(it)
                 }
 
                 (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
-                    biomeData["background_music"] = Registry.SOUND_EVENT.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent)
+                    biomeData["background_music"] = SoundEventGenerator.REGISTRY.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent)
                 }
             }
 

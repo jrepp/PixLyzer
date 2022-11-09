@@ -2,21 +2,23 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.EquipmentSlot
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
 
 object EnchantmentGenerator : Generator(
     "enchantments"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<Enchantment>("ENCHANTMENT")!!
+
     override fun generate() {
-        for (enchantment in Registry.ENCHANTMENT) {
-            val resourceLocation = Registry.ENCHANTMENT.getId(enchantment)
+        for (enchantment in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(enchantment)
             val enchantmentData = compound()
 
-            enchantmentData["id"] = Registry.ENCHANTMENT.getRawId(enchantment)
+            enchantmentData["id"] = REGISTRY.getRawId(enchantment)
 
             enchantment.getTranslationKey()?.let {
                 enchantmentData["translation_key"] = it

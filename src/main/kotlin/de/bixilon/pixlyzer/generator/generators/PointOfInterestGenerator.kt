@@ -4,24 +4,26 @@ import de.bixilon.pixlyzer.exceptions.GeneratorSkipException
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.Method
 
 object PointOfInterestGenerator : Generator(
     "points_of_interest"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<Any>("POINT_OF_INTEREST_TYPE")
+
     override fun generate() {
-        if (POINT_OF_INTEREST_REGISTRY == null) {
+        if (REGISTRY == null) {
             throw GeneratorSkipException("Not available in this version yet!")
         }
 
-        for (pointOfInterestType in POINT_OF_INTEREST_REGISTRY) {
-            val resourceLocation = POINT_OF_INTEREST_REGISTRY.getId(pointOfInterestType)!!
+        for (pointOfInterestType in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(pointOfInterestType)!!
             val pointOfInterestData = compound()
-            pointOfInterestData["id"] = POINT_OF_INTEREST_REGISTRY.getRawId(pointOfInterestType)
+            pointOfInterestData["id"] = REGISTRY.getRawId(pointOfInterestType)
             // ToDo: pointOfInterestData["ticket_count"] =  pointOfInterestType.ticketCount
             SEARCH_DISTANCE_METHOD?.invoke(pointOfInterestType)?.let {
                 pointOfInterestData["search_distance"] = it as Int
@@ -39,8 +41,6 @@ object PointOfInterestGenerator : Generator(
         }
     }
 
-
-    val POINT_OF_INTEREST_REGISTRY = getField(Registry::class.java, "POINT_OF_INTEREST_TYPE")?.get(null) as Registry<Any>?
 
     val POINT_OF_INTEREST_CLASS = getClass("net.minecraft.world.poi.PointOfInterestType", "net.minecraft.village.PointOfInterestType")
 

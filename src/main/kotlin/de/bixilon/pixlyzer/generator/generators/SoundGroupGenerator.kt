@@ -4,7 +4,6 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.sound.BlockSoundGroup
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.Modifier
 
 object SoundGroupGenerator : Generator(
@@ -34,11 +33,11 @@ object SoundGroupGenerator : Generator(
                 data["sound_type_pitch"] = group.pitch
             }
             data["name"] = field.name.lowercase()
-            data["break_sound_type"] = Registry.SOUND_EVENT.getRawId(group.breakSound)
-            data["step_sound_type"] = Registry.SOUND_EVENT.getRawId(group.stepSound)
-            data["place_sound_type"] = Registry.SOUND_EVENT.getRawId(group.placeSound)
-            data["hit_sound_type"] = Registry.SOUND_EVENT.getRawId(group.hitSound)
-            data["fall_sound_type"] = Registry.SOUND_EVENT.getRawId(group.fallSound)
+            data["break_sound_type"] = SoundEventGenerator.REGISTRY.getRawId(group.breakSound)
+            data["step_sound_type"] = SoundEventGenerator.REGISTRY.getRawId(group.stepSound)
+            data["place_sound_type"] = SoundEventGenerator.REGISTRY.getRawId(group.placeSound)
+            data["hit_sound_type"] = SoundEventGenerator.REGISTRY.getRawId(group.hitSound)
+            data["fall_sound_type"] = SoundEventGenerator.REGISTRY.getRawId(group.fallSound)
 
             this.data[id] = data
         }

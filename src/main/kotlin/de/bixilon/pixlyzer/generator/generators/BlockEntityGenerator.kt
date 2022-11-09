@@ -2,15 +2,17 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.block.Block
 import net.minecraft.block.entity.BlockEntityType
 import net.minecraft.util.Identifier
-import net.minecraft.util.registry.Registry
 
 object BlockEntityGenerator : Generator(
     "block_entities"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<BlockEntityType<*>>("BLOCK_ENTITY_TYPE", "BLOCK_ENTITY")!!
+
     override fun generate() {
         for ((blockEntityType, id, resourceLocation) in getBlockEntities()) {
             val blockEntityData = compound()
@@ -20,7 +22,7 @@ object BlockEntityGenerator : Generator(
                 val blockTypes = mutableListOf<Int>()
 
                 for (block in it) {
-                    blockTypes.add(Registry.BLOCK.getRawId(block))
+                    blockTypes.add(BlockGenerator.REGISTRY.getRawId(block))
                 }
 
                 if (blockTypes.size > 0) {
@@ -36,12 +38,11 @@ object BlockEntityGenerator : Generator(
 
 
     private fun getBlockEntities(): Set<Triple<BlockEntityType<*>, Int, Identifier>> {
-        val registry = getField(Registry::class.java, "BLOCK_ENTITY_TYPE", "BLOCK_ENTITY")!!.get(null) as Registry<BlockEntityType<*>>
 
         val ret: MutableSet<Triple<BlockEntityType<*>, Int, Identifier>> = mutableSetOf()
 
-        for (value in registry) {
-            ret.add(Triple(value as BlockEntityType<*>, registry.getRawId(value), registry.getId(value)!!))
+        for (value in REGISTRY) {
+            ret.add(Triple(value as BlockEntityType<*>, REGISTRY.getRawId(value), REGISTRY.getId(value)!!))
         }
 
         return ret

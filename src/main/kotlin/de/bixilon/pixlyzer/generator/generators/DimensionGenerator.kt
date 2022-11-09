@@ -4,6 +4,7 @@ import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
 import net.minecraft.util.Identifier
@@ -86,9 +87,11 @@ object DimensionGenerator : Generator(
                     "VoronoiBiomeAccessType" -> {
                         dimensionData["supports_3d_biomes"] = true
                     }
+
                     "HorizontalVoronoiBiomeAccessType" -> {
                         dimensionData["supports_3d_biomes"] = false
                     }
+
                     else -> {
                         TODO("Can not check if dimension $resourceLocation supports 3d biomes!")
                     }
@@ -135,10 +138,10 @@ object DimensionGenerator : Generator(
         val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
 
-        val dimensionRegistry = getField(getClass("net.minecraft.util.registry.BuiltinRegistries"), "DIMENSION_TYPE") ?: getField(Registry::class.java, "DIMENSION", "DIMENSION_TYPE")
+        val dimensionRegistry = getField(getClass("net.minecraft.util.registry.BuiltinRegistries"), "DIMENSION_TYPE")?.get(null) ?: RegistryUtil.getRegistry<Any>("DIMENSION", "DIMENSION_TYPE")
 
         try {
-            dimensionRegistry?.get(null)?.let {
+            dimensionRegistry?.let {
                 check(it is Registry<*>)
                 val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
                 val idMethod1 = try {

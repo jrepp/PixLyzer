@@ -1,19 +1,22 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util
 import de.bixilon.pixlyzer.util.Util.compound
-import net.minecraft.util.registry.Registry
+import net.minecraft.particle.ParticleType
 import java.io.FileNotFoundException
 
 object ParticleGenerator : Generator(
     "particles"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<ParticleType<*>>("PARTICLE_TYPE")!!
+
     override fun generate() {
-        for (particleType in Registry.PARTICLE_TYPE) {
-            val resourceLocation = Registry.PARTICLE_TYPE.getId(particleType)
+        for (particleType in ParticleGenerator.REGISTRY) {
+            val resourceLocation = ParticleGenerator.REGISTRY.getId(particleType)
             val particleData = compound()
-            particleData["id"] = Registry.PARTICLE_TYPE.getRawId(particleType)
+            particleData["id"] = ParticleGenerator.REGISTRY.getRawId(particleType)
 
             // load render model
             try {

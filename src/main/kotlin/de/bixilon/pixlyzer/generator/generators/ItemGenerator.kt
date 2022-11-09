@@ -3,11 +3,11 @@ package de.bixilon.pixlyzer.generator.generators
 import de.bixilon.pixlyzer.PixLyzer
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatureSet
-import de.bixilon.pixlyzer.generator.generators.enums.CreativeInventoryTabGenerator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.listCast
 import de.bixilon.pixlyzer.util.Util.nullCast
@@ -20,23 +20,19 @@ import net.minecraft.entity.EquipmentSlot
 import net.minecraft.fluid.Fluid
 import net.minecraft.item.*
 import net.minecraft.sound.SoundEvent
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.InvocationTargetException
 import java.util.*
 
 object ItemGenerator : Generator(
     "items"
 ) {
-    private val GROUP_FIELD = getField(Item::class.java, "group")
+    val REGISTRY = RegistryUtil.getRegistry<Item>("ITEM")!!
 
     override fun generate() {
-        for (item in Registry.ITEM) {
-            val resourceLocation = Registry.ITEM.getId(item)
+        for (item in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(item)
             val itemData = compound()
-            itemData["id"] = Registry.ITEM.getRawId(item)
-            GROUP_FIELD?.get(item)?.let {
-                itemData["category"] = CreativeInventoryTabGenerator.CATEGORY_ID_FIELD.getInt(it)
-            }
+            itemData["id"] = REGISTRY.getRawId(item)
             itemData["rarity"] = item.getRarity(ItemStack.EMPTY).ordinal
             itemData["max_stack_size"] = item.maxCount
             itemData["max_damage"] = item.maxDamage
@@ -56,7 +52,7 @@ object ItemGenerator : Generator(
 
 
             if (item is BlockItem) {
-                itemData["block"] = Registry.BLOCK.getRawId(item.block)
+                itemData["block"] = BlockGenerator.REGISTRY.getRawId(item.block)
             }
             if (item is ToolItem) {
                 itemData["uses"] = item.material.durability
@@ -77,10 +73,10 @@ object ItemGenerator : Generator(
                     } else {
                         null
                     }
-                    ret?.toSortedSet { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }
+                    ret?.toSortedSet { block: Block, block1: Block -> BlockGenerator.REGISTRY.getRawId(block) - BlockGenerator.REGISTRY.getRawId(block1) }
                 })?.let {
                     for (block in it) {
-                        blocks.add(Registry.BLOCK.getRawId(block))
+                        blocks.add(BlockGenerator.REGISTRY.getRawId(block))
                     }
                 }
                 if (blocks.size > 0) {
@@ -101,9 +97,9 @@ object ItemGenerator : Generator(
 
             if (item is AxeItem) {
                 val strippables = compound()
-                (AXE_ITEM_STRIPPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                (AXE_ITEM_STRIPPABLES_FIELD.get(item) as Map<Block, Block>?)?.toSortedMap { block: Block, block1: Block -> BlockGenerator.REGISTRY.getRawId(block) - BlockGenerator.REGISTRY.getRawId(block1) }?.let {
                     for ((origin, target) in it) {
-                        strippables[Registry.BLOCK.getRawId(origin)] = Registry.BLOCK.getRawId(target)
+                        strippables[BlockGenerator.REGISTRY.getRawId(origin)] = BlockGenerator.REGISTRY.getRawId(target)
                     }
                 }
                 if (strippables.isNotEmpty()) {
@@ -123,7 +119,7 @@ object ItemGenerator : Generator(
             }
             if (item is BucketItem) {
                 (BUCKED_ITEM_CONTENT_FIELD.get(item) as Fluid?)?.let {
-                    itemData["bucked_fluid_type"] = Registry.FLUID.getRawId(it)
+                    itemData["bucked_fluid_type"] = FluidGenerator.REGISTRY.getRawId(it)
                 }
             }
             if (item is DyeItem) {
@@ -131,20 +127,20 @@ object ItemGenerator : Generator(
             }
             if (item::class.java == MOB_BUCKED_ITEM_CLASS) {
                 (MOB_BUCKED_ITEM_TYPE_FIELD?.get(item) as EntityType<*>?)?.let {
-                    itemData["bucket_fish_type"] = Registry.ENTITY_TYPE.getRawId(it)
+                    itemData["bucket_fish_type"] = EntityGenerator.REGISTRY.getRawId(it)
                 }
                 (MOB_BUCKED_ITEM_EMPTY_SOUND_FIELD?.get(item) as SoundEvent?)?.let {
-                    itemData["bucket_empty_sound"] = Registry.SOUND_EVENT.getRawId(it)
+                    itemData["bucket_empty_sound"] = SoundEventGenerator.REGISTRY.getRawId(it)
                 }
             }
             if (item is HoeItem) {
                 val tillables = compound()
                 try {
                     // ToDo
-                    HOE_ITEM_TILLABLES_FIELD?.get(item)?.nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                    HOE_ITEM_TILLABLES_FIELD?.get(item)?.nullCast<Map<Block, BlockState>>()?.toSortedMap { block: Block, block1: Block -> BlockGenerator.REGISTRY.getRawId(block) - BlockGenerator.REGISTRY.getRawId(block1) }?.let {
                         for ((origin, target) in it) {
-                            tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
-                            tillables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
+                            tillables[BlockGenerator.REGISTRY.getRawId(origin)] = Block.getRawIdFromState(target)
+                            tillables[BlockGenerator.REGISTRY.getRawId(origin)] = Block.getRawIdFromState(target)
                         }
                     }
                 } catch (exception: ClassCastException) {
@@ -159,9 +155,9 @@ object ItemGenerator : Generator(
             }
             if (item is ShovelItem) {
                 val flattenables = compound()
-                (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> Registry.BLOCK.getRawId(block) - Registry.BLOCK.getRawId(block1) }?.let {
+                (SHOVEL_ITEM_FLATTENABLES_FIELD.get(item) as Map<Block, BlockState>?)?.toSortedMap { block: Block, block1: Block -> BlockGenerator.REGISTRY.getRawId(block) - BlockGenerator.REGISTRY.getRawId(block1) }?.let {
                     for ((origin, target) in it) {
-                        flattenables[Registry.BLOCK.getRawId(origin)] = Block.getRawIdFromState(target)
+                        flattenables[BlockGenerator.REGISTRY.getRawId(origin)] = Block.getRawIdFromState(target)
                     }
                 }
                 if (flattenables.isNotEmpty()) {
@@ -172,7 +168,7 @@ object ItemGenerator : Generator(
                 if (item is PickaxeItem) {
                     val diggableStates: MutableSet<Int> = mutableSetOf()
                     val diggableBlocks: MutableSet<Int> = mutableSetOf()
-                    for (block in Registry.BLOCK) {
+                    for (block in BlockGenerator.REGISTRY) {
                         val states: MutableSet<Int> = mutableSetOf()
                         for (state in block.variable<Any>("stateManager", "stateFactory")!!.variable<List<BlockState>>("states")!!) {
                             try {
@@ -185,7 +181,7 @@ object ItemGenerator : Generator(
                         }
                         if (states.size == block.variable<Any>("stateManager", "stateFactory")!!.variable<List<BlockState>>("states")!!.size) {
                             // all states are diggable
-                            diggableBlocks += Registry.BLOCK.getRawId(block)
+                            diggableBlocks += BlockGenerator.REGISTRY.getRawId(block)
                         } else {
                             diggableStates.addAll(states)
                         }
@@ -208,7 +204,7 @@ object ItemGenerator : Generator(
                 itemData["spawn_egg_color_1"] = item.getColor(0)
                 itemData["spawn_egg_color_2"] = item.getColor(1)
                 (SPAWN_EGG_ITEM_ENTITY_TYPE_FIELD.get(item) as EntityType<*>?)?.let {
-                    itemData["spawn_egg_entity_type"] = Registry.ENTITY_TYPE.getRawId(it)
+                    itemData["spawn_egg_entity_type"] = EntityGenerator.REGISTRY.getRawId(it)
                 }
             }
             if (item is SwordItem) {
@@ -217,7 +213,7 @@ object ItemGenerator : Generator(
 
             if (item is MusicDiscItem) {
                 itemData["analog_output"] = item.comparatorOutput
-                itemData["sound"] = Registry.SOUND_EVENT.getRawId(item.sound)
+                itemData["sound"] = SoundEventGenerator.REGISTRY.getRawId(item.sound)
             }
 
 

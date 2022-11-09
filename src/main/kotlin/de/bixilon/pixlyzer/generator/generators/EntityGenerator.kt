@@ -7,6 +7,7 @@ import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatur
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
 import de.bixilon.pixlyzer.util.Util.realName
@@ -17,7 +18,6 @@ import net.minecraft.entity.attribute.EntityAttribute
 import net.minecraft.entity.attribute.EntityAttributeInstance
 import net.minecraft.entity.data.TrackedData
 import net.minecraft.util.Identifier
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.*
@@ -25,13 +25,14 @@ import java.util.*
 object EntityGenerator : Generator(
     "entities"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<EntityType<*>>("ENTITY_TYPE")!!
     private val entityClassMappings: MutableMap<Class<out Entity>, Identifier> = mutableMapOf()
 
     override fun generate() {
-        for (entityType in Registry.ENTITY_TYPE) {
-            val resourceLocation = Registry.ENTITY_TYPE.getId(entityType)
+        for (entityType in REGISTRY) {
+            val resourceLocation = EntityGenerator.REGISTRY.getId(entityType)
             val entityData = compound()
-            entityData["id"] = Registry.ENTITY_TYPE.getRawId(entityType)
+            entityData["id"] = EntityGenerator.REGISTRY.getRawId(entityType)
             entityType.getTranslationKey()?.let {
                 entityData["translation_key"] = it
             }
@@ -88,7 +89,7 @@ object EntityGenerator : Generator(
 
                 //       entity.getEatingSound(ItemStack.EMPTY)?.let {
                 //           if (it != SoundEvents.GENERIC_EAT) {
-                //               entityData["eating_sound"] =  Registry.SOUND_EVENT.getRawId(it)
+                //               entityData["eating_sound"] =  SoundEventGenerator.REGISTRY.getRawId(it)
                 //           }
                 //       }
             }
@@ -96,13 +97,13 @@ object EntityGenerator : Generator(
             val entityClass = entity::class.java
 
             entityData["class"] = entityClass.realName
-            entityClassMappings[entityClass] = resourceLocation
+            entityClassMappings[entityClass] = resourceLocation!!
 
             data[resourceLocation.toString()] = entityData
         }
 
         // resolve parents and meta data
-        for (entityType in Registry.ENTITY_TYPE) {
+        for (entityType in EntityGenerator.REGISTRY) {
             val entity: Entity
             try {
                 entity = EntitySpawner.summonEntity(entityType)
@@ -111,7 +112,7 @@ object EntityGenerator : Generator(
             }
             val entityClass = entity::class.java
 
-            val entityData = data[Registry.ENTITY_TYPE.getId(entityType).toString()]!!.mapCast()!!
+            val entityData = data[EntityGenerator.REGISTRY.getId(entityType).toString()]!!.mapCast()!!
 
             generateMetaDataForParents(entityClass, entityData, data)
         }
@@ -255,7 +256,7 @@ object EntityGenerator : Generator(
     }
 
     private fun getAttributes(): Map<String, EntityAttribute> {
-        val attributeRegistryField = getField(Registry::class.java, "ATTRIBUTE", "ATTRIBUTES")
+        val attributeRegistry = RegistryUtil.getRegistry<Any>("ATTRIBUTE", "ATTRIBUTES")
         val attributeNameField = try {
             EntityAttribute::class.java.getMethod("getId")
         } catch (exception: NoSuchMethodException) {
@@ -273,9 +274,8 @@ object EntityGenerator : Generator(
             attributeNameField?.let {
                 ret[it.invoke(attribute) as String] = attribute
             } ?: let {
-                val registry = attributeRegistryField!!.get(null) as Registry<*>
-                val method = attributeRegistryField.type.getMethod("getId", Object::class.java)
-                var key = method.invoke(registry, attribute)
+                val method = attributeRegistry!!::class.java.getMethod("getId", Object::class.java)
+                var key = method.invoke(attributeRegistry, attribute)
                 if (key is Optional<*>) {
                     key = key.get()
                 }

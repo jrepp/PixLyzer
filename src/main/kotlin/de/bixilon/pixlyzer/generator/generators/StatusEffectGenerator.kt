@@ -2,21 +2,23 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.attribute.EntityAttribute
 import net.minecraft.entity.attribute.EntityAttributeModifier
 import net.minecraft.entity.effect.StatusEffect
-import net.minecraft.util.registry.Registry
 import java.lang.reflect.Field
 
 object StatusEffectGenerator : Generator(
     "status_effects"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<StatusEffect>("STATUS_EFFECT", "MOB_EFFECT")!!
+
     override fun generate() {
-        for (mobEffect in STATUS_EFFECT_REGISTRY) {
-            val resourceLocation = STATUS_EFFECT_REGISTRY.getId(mobEffect)
+        for (mobEffect in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(mobEffect)
             val mobEffectData = compound()
-            mobEffectData["id"] = STATUS_EFFECT_REGISTRY.getRawId(mobEffect)
+            mobEffectData["id"] = REGISTRY.getRawId(mobEffect)
 
             // ToDO: Was renamed from name to category mobEffectData["category"] = mobEffect.type.name.toLowerCase() // ToDo: add category color
             mobEffectData["color"] = mobEffect.color
@@ -60,6 +62,4 @@ object StatusEffectGenerator : Generator(
     private fun StatusEffect.getModifiers(): Map<EntityAttribute, EntityAttributeModifier> {
         return MOB_EFFECT_MODIFIERS_FIELD.get(this) as Map<EntityAttribute, EntityAttributeModifier>
     }
-
-    val STATUS_EFFECT_REGISTRY = getField(Registry::class.java, "STATUS_EFFECT", "MOB_EFFECT")!!.get(null) as Registry<StatusEffect>
 }

@@ -8,6 +8,7 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.of
@@ -22,7 +23,6 @@ import net.minecraft.particle.ParticleEffect
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Vec3d
-import net.minecraft.util.registry.Registry
 import net.minecraft.util.shape.VoxelShape
 import net.minecraft.world.BlockView
 import net.minecraft.world.World
@@ -31,6 +31,7 @@ import java.util.*
 object BlockGenerator : Generator(
     "blocks"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<Block>("BLOCK")!!
     val VOXEL_SHAPES: MutableMap<Any, Int> = mutableMapOf()
 
     override fun generate() {
@@ -45,14 +46,14 @@ object BlockGenerator : Generator(
             blockSet.add(state)
         }
 
-        val waterCauldronBlock = Registry.BLOCK.get(Identifier("minecraft:water_cauldron")) as Block?
+        val waterCauldronBlock = REGISTRY.get(Identifier("minecraft:water_cauldron")) as Block?
 
-        for (block in Registry.BLOCK) {
-            val resourceLocation = Registry.BLOCK.getId(block)
+        for (block in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(block)
             val blockData = compound()
-            blockData["id"] = Registry.BLOCK.getRawId(block)
+            blockData["id"] = REGISTRY.getRawId(block)
             blockData["explosion_resistance"] = block.blastResistance
-            blockData["item"] = Registry.ITEM.getRawId(block.asItem())
+            blockData["item"] = ItemGenerator.REGISTRY.getRawId(block.asItem())
             if (block.slipperiness != 0.6f) {
                 blockData["friction"] = block.slipperiness
             }
@@ -77,10 +78,10 @@ object BlockGenerator : Generator(
             if (block is FluidBlock) {
                 (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
                     if (FLOWABLE_FLUID_CLASS.isAssignableFrom(it::class.java)) {
-                        blockData["still_fluid"] = Registry.FLUID.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid)
-                        blockData["flow_fluid"] = Registry.FLUID.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid)
+                        blockData["still_fluid"] = FluidGenerator.REGISTRY.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid)
+                        blockData["flow_fluid"] = FluidGenerator.REGISTRY.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid)
                     } else {
-                        blockData["fluid"] = Registry.FLUID.getRawId(it)
+                        blockData["fluid"] = FluidGenerator.REGISTRY.getRawId(it)
                     }
                 }
             }
@@ -95,13 +96,13 @@ object BlockGenerator : Generator(
             }
             if (block::class.java.of("TorchBlock")) {
                 block.variable<ParticleEffect>("particle")?.type?.let {
-                    blockData["flame_particle"] = Registry.PARTICLE_TYPE.getRawId(it)
+                    blockData["flame_particle"] = ParticleGenerator.REGISTRY.getRawId(it)
                 }
             }
 
             val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
                 val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS)
-                ID_LIST_GET_METHOD.invoke(blockColorProviderList, Registry.BLOCK.getRawId(block)) != null
+                ID_LIST_GET_METHOD.invoke(blockColorProviderList, BlockGenerator.REGISTRY.getRawId(block)) != null
             }
 
             val states = compound()

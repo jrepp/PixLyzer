@@ -2,20 +2,22 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.entity.effect.StatusEffectInstance
 import net.minecraft.potion.Potion
-import net.minecraft.util.registry.Registry
 
 object PotionGenerator : Generator(
     "potions"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<Potion>("POTION")!!
+
     override fun generate() {
-        for (potion in Registry.POTION) {
-            val resourceLocation = Registry.POTION.getId(potion)
+        for (potion in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(potion)
             val potionData = compound()
 
-            potionData["id"] = Registry.POTION.getRawId(potion)
+            potionData["id"] = REGISTRY.getRawId(potion)
 
             (POTION_NAME_FIELD.get(potion) as String?)?.let {
                 potionData["name"] = it
@@ -41,7 +43,7 @@ object PotionGenerator : Generator(
         val mobEffect = compound()
 
         effectType.let {
-            mobEffect["effect"] = StatusEffectGenerator.STATUS_EFFECT_REGISTRY.getId(it).toString()
+            mobEffect["effect"] = StatusEffectGenerator.REGISTRY.getId(it).toString()
         }
 
         mobEffect["duration"] = duration

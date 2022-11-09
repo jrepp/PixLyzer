@@ -1,27 +1,31 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import net.minecraft.stat.Stat
 import net.minecraft.stat.StatFormatter
-import net.minecraft.util.registry.Registry
+import net.minecraft.stat.StatType
 
 object StatisticsGenerator : Generator(
     "statistics"
 ) {
+    val REGISTRY = RegistryUtil.getRegistry<StatType<*>>("STAT_TYPE")!!
+    val CUSTOM = RegistryUtil.getRegistry<StatType<*>>("CUSTOM_STAT")!!
+
     override fun generate() {
-        for (statistic in Registry.STAT_TYPE) {
-            val resourceLocation = Registry.STAT_TYPE.getId(statistic)
+        for (statistic in REGISTRY) {
+            val resourceLocation = REGISTRY.getId(statistic)
             val statisticData = compound()
-            statisticData["id"] = Registry.STAT_TYPE.getRawId(statistic)
+            statisticData["id"] = REGISTRY.getRawId(statistic)
 
             statisticData["translation_id"] = statistic.getTranslationKey()
 
             statisticData["unit"] = when (statistic.registry) {
-                Registry.BLOCK -> "block"
-                Registry.ITEM -> "item"
-                Registry.ENTITY_TYPE -> "entity_type"
-                Registry.CUSTOM_STAT -> "custom"
+                BlockGenerator.REGISTRY -> "block"
+                ItemGenerator.REGISTRY -> "item"
+                EntityGenerator.REGISTRY -> "entity_type"
+                CUSTOM -> "custom"
                 StatFormatter.DECIMAL_FORMAT -> "decimal_format"
                 StatFormatter.DEFAULT -> "default"
                 StatFormatter.DIVIDE_BY_TEN -> "divide_by_ten"
