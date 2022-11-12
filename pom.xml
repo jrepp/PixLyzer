@@ -99,6 +99,11 @@
             <artifactId>jackson-databind</artifactId>
             <version>2.13.3</version>
         </dependency>
+        <dependency>
+            <groupId>de.bixilon</groupId>
+            <artifactId>kutil</artifactId>
+            <version>1.17.1</version>
+        </dependency>
 
         <dependency>
             <groupId>com.github.oshi</groupId>

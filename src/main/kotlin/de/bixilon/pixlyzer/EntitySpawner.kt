@@ -91,6 +91,20 @@ object EntitySpawner {
 
     val CLIENT_LEVEL = OBJENSIS.newInstance(levelClass) as ClientWorld
 
+    fun World.setDimension() {
+        getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
+            val dimension = OBJENSIS.newInstance(it)
+            getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
+            getField(World::class.java, "dimensionEntry")?.let {
+                setFinalField(getField(World::class.java, "dimensionEntry")!!, this, getClass("net.minecraft.util.registry.RegistryEntry\$Direct")!!.getConstructor(Any::class.java).newInstance(dimension))
+            }
+            try {
+                setFinalField(getField(World::class.java, "dimension")!!, this, dimension)
+            } catch (ignored: Throwable) {
+            }
+        }
+    }
+
 
     init {
         val randomField = getField(World::class.java, "random")!!
@@ -98,17 +112,8 @@ object EntitySpawner {
         setFinalField(getField(World::class.java, "border")!!, CLIENT_LEVEL, WorldBorder())
         setFinalField(getField(World::class.java, "properties")!!, CLIENT_LEVEL, OBJENSIS.newInstance(getClass("net.minecraft.world.level.LevelProperties")))
         setFinalField(getField(levelClass, "scoreboard")!!, CLIENT_LEVEL, Scoreboard())
-        getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
-            val dimension = OBJENSIS.newInstance(it)
-            getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
-            getField(World::class.java, "dimensionEntry")?.let {
-                setFinalField(getField(World::class.java, "dimensionEntry")!!, CLIENT_LEVEL, getClass("net.minecraft.util.registry.RegistryEntry\$Direct")!!.getConstructor(Any::class.java).newInstance(dimension))
-            }
-            try {
-                setFinalField(getField(World::class.java, "dimension")!!, CLIENT_LEVEL, dimension)
-            } catch (ignored: Throwable) {
-            }
-        }
+        CLIENT_LEVEL.setDimension()
+
         val networkHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
         networkHandler.recipeManager = RecipeManager()
         getField(ClientWorld::class.java, "networkHandler", "netHandler")!!.set(CLIENT_LEVEL, networkHandler)

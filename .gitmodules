@@ -1,3 +1,6 @@
 [submodule "wrapper/data"]
 	path = wrapper/data
 	url = ssh://git@gitlab.bixilon.de:222/bixilon/pixlyzer-data.git
+[submodule "pixlyzer-physics"]
+	path = pixlyzer-physics
+	url = ssh://git@gitlab.bixilon.de:222/bixilon/pixlyzer-physics.git

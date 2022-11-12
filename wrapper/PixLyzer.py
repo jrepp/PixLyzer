@@ -42,6 +42,7 @@ LIBRARIES = [
     ("com.fasterxml.jackson.core", "jackson-annotations", JACKSON_VERSION),
     ("com.github.luben", "zstd-jni", "1.5.2-3"),
     ("de.bixilon", "mbf-kotlin", "0.2.1"),
+    ("de.bixilon", "kutil", "1.17.1"),
 ]
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"

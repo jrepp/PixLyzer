@@ -1,5 +1,6 @@
 package de.bixilon.pixlyzer
 
+import de.bixilon.kutil.reflection.ReflectionUtil.forceInit
 import de.bixilon.mbf.MBFBinaryWriter
 import de.bixilon.mbf.MBFCompressionTypes
 import de.bixilon.mbf.MBFData
@@ -75,6 +76,14 @@ object PixLyzer {
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 
+
+        val physics = getClass("de.bixilon.pixlyzer.physics.PhysicsExtractor")
+        if (physics == null) {
+            println("Physics module not found, ignoring")
+        } else {
+            physics.forceInit()
+            physics.getDeclaredMethod("start").invoke(null)
+        }
 
         val all: MutableMap<String, Any> = mutableMapOf()
         for (generator in Generators.GENERATORS) {
