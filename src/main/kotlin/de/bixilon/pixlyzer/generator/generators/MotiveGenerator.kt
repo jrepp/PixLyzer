@@ -24,7 +24,7 @@ object MotiveGenerator : Generator(
         }
     }
 
-    val MOTIVE_CLASS = getClass("net.minecraft.entity.decoration.painting.PaintingVariant", "net.minecraft.entity.decoration.painting.PaintingMotive")
-    val WIDTH_FIELD = getField(MOTIVE_CLASS, "width")!!
-    val HEIGHT_FIELD = getField(MOTIVE_CLASS, "height")!!
+    val MOTIF_CLASS = getClass("net.minecraft.entity.decoration.painting.PaintingVariant", "net.minecraft.entity.decoration.painting.PaintingMotive")
+    val WIDTH_FIELD = getField(MOTIF_CLASS, "width")!!
+    val HEIGHT_FIELD = getField(MOTIF_CLASS, "height")!!
 }
