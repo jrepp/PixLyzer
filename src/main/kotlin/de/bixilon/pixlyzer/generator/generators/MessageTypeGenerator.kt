@@ -3,13 +3,13 @@ package de.bixilon.pixlyzer.generator.generators
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util
 import de.bixilon.pixlyzer.util.Util.JSON_MAP_TYPE
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
 import de.bixilon.pixlyzer.util.Util.nullCast
 import net.minecraft.text.Style
-import net.minecraft.util.registry.Registry
 import java.util.*
 
 object MessageTypeGenerator : Generator(
@@ -20,7 +20,7 @@ object MessageTypeGenerator : Generator(
     private val DEFAULT_FONT = getField(Style::class.java, "DEFAULT_FONT_ID")?.get(null)?.let { Util.MAPPER.convertValue<MutableMap<String, Any>>(it, JSON_MAP_TYPE) }
 
 
-    val registry = getField(getClass("net.minecraft.util.registry.BuiltinRegistries"), "MESSAGE_TYPE")?.get(null) as Registry<Any>?
+    val registry = RegistryUtil.getRegistry<Any>("MESSAGE_TYPE")
     val messageTypeClass = getClass("net.minecraft.network.message.MessageType")
 
     override fun generate() {

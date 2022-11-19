@@ -95,9 +95,11 @@ object EntitySpawner {
         getClass("net.minecraft.world.dimension.OverworldDimension", "net.minecraft.world.dimension.DimensionType")?.let {
             val dimension = OBJENSIS.newInstance(it)
             getField(DimensionType::class.java, "minimumY")?.set(dimension, 0)
+            getField(DimensionType::class.java, "height")?.set(dimension, 256)
             getField(World::class.java, "dimensionEntry")?.let {
-                setFinalField(getField(World::class.java, "dimensionEntry")!!, this, getClass("net.minecraft.util.registry.RegistryEntry\$Direct")!!.getConstructor(Any::class.java).newInstance(dimension))
+                setFinalField(getField(World::class.java, "dimensionEntry")!!, this, getClass("net.minecraft.registry.entry.RegistryEntry\$Direct", "net.minecraft.util.registry.RegistryEntry\$Direct")!!.getConstructor(Any::class.java).newInstance(dimension))
             }
+
             try {
                 setFinalField(getField(World::class.java, "dimension")!!, this, dimension)
             } catch (ignored: Throwable) {

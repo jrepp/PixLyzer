@@ -49,7 +49,6 @@ object PotionGenerator : Generator(
         mobEffect["duration"] = duration
         mobEffect["amplifier"] = amplifier
         mobEffect["ambient"] = isAmbient
-        mobEffect["no_counter"] = isPermanent
         mobEffect["visible"] = shouldShowParticles()
         mobEffect["showIcon"] = shouldShowIcon()
 

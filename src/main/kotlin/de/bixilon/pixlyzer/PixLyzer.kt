@@ -12,10 +12,9 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.invoke
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util
 import net.minecraft.Bootstrap
-import net.minecraft.tag.*
-import net.minecraft.util.registry.Registry
 import java.io.*
 import java.lang.reflect.Field
 import java.util.*
@@ -35,6 +34,11 @@ object PixLyzer {
         for (tag in list) {
             getField(tag::class.java, "delegate")!!.set(tag, TAG_CLASS!!.invoke("of", arrayOf(Set::class.java), arrayOf(setOf<Any>())))
         }
+    }
+
+    fun initializeTags(vararg name: String) {
+        val clazz = getClass(*name)
+        getField(clazz, "REQUIRED_TAGS")?.let { initializeTags(it) }
     }
 
     @JvmStatic
@@ -75,13 +79,15 @@ object PixLyzer {
 
         Bootstrap.initialize()
 
-        Util.forceClassInit(Registry::class.java)
+        Util.forceClassInit(RegistryUtil.REGISTRY)
+        RegistryUtil.REGISTRIES?.forceInit()
 
-        getField(FluidTags::class.java, "REQUIRED_TAGS")?.let { initializeTags(it) }
-        getField(ItemTags::class.java, "REQUIRED_TAGS")?.let { initializeTags(it) }
-        getField(BlockTags::class.java, "REQUIRED_TAGS")?.let { initializeTags(it) }
-        getField(GameEventTags::class.java, "REQUIRED_TAGS")?.let { initializeTags(it) }
-        getField(EntityTypeTags::class.java, "REQUIRED_TAGS")?.let { initializeTags(it) }
+
+        initializeTags("net.minecraft.registry.tag.FluidTags", "net.minecraft.tag.FluidTags")
+        initializeTags("net.minecraft.registry.tag.ItemTags", "net.minecraft.tag.ItemTags")
+        initializeTags("net.minecraft.registry.tag.BlockTags", "net.minecraft.tag.BlockTags")
+        initializeTags("net.minecraft.registry.tag.GameEventTags", "net.minecraft.tag.GameEventTags")
+        initializeTags("net.minecraft.registry.tag.EntityTypeTags", "net.minecraft.tag.EntityTypeTags")
 
         println("Class loading done in ${System.currentTimeMillis() - classesLoadStartTime}ms")
 

@@ -2,13 +2,13 @@ package de.bixilon.pixlyzer.generator.generators.variants
 
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util
-import net.minecraft.util.registry.Registry
 
 abstract class VariantGenerator(
     name: String,
     val clazz: Class<Any>?,
-    val registry: Registry<Any>?,
+    val registry: RegistryUtil.PixLyzerRegistry<Any>?,
 ) : Generator("variant/$name", allowEmpty = clazz == null) {
     private val textureField = if (clazz == null) null else getField(clazz, "texture", "textureId")!!
 

@@ -1,5 +1,6 @@
 package de.bixilon.pixlyzer.generator.generators
 
+import de.bixilon.kutil.cast.CastUtil.unsafeCast
 import de.bixilon.pixlyzer.generator.Generator
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
@@ -8,7 +9,6 @@ import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
 import de.bixilon.pixlyzer.util.Util.mapCast
 import net.minecraft.util.Identifier
-import net.minecraft.util.registry.Registry
 import net.minecraft.world.dimension.DimensionType
 import java.lang.reflect.Modifier
 import java.util.*
@@ -138,12 +138,10 @@ object DimensionGenerator : Generator(
         val types: MutableSet<Triple<Identifier, Int?, DimensionType>> = mutableSetOf()
 
 
-        val dimensionRegistry = getField(getClass("net.minecraft.util.registry.BuiltinRegistries"), "DIMENSION_TYPE")?.get(null) ?: RegistryUtil.getRegistry<Any>("DIMENSION", "DIMENSION_TYPE")
+        val dimensionRegistry = RegistryUtil.getRegistry<Any>("DIMENSION", "DIMENSION_TYPE")
 
         try {
             dimensionRegistry?.let {
-                check(it is Registry<*>)
-                val registryGetKeyMethod = Registry::class.java.getDeclaredMethod("getId", Object::class.java)
                 val idMethod1 = try {
                     DimensionType::class.java.getDeclaredMethod("getRawId")
                 } catch (exception: Throwable) {
@@ -157,7 +155,7 @@ object DimensionGenerator : Generator(
                 for (entry in it) {
                     check(entry is DimensionType)
                     val id1 = idMethod1?.invoke(entry) ?: idMethod2?.invoke(it, entry) ?: throw IllegalStateException("Can not get dimension id for $entry")
-                    types.add(Triple(registryGetKeyMethod.invoke(it, entry) as Identifier, id1 as Int, entry))
+                    types.add(Triple(dimensionRegistry.getId(entry.unsafeCast())!!, id1 as Int, entry))
                 }
             }
         } catch (exception: Exception) {

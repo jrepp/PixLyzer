@@ -22,10 +22,10 @@ object StatisticsGenerator : Generator(
             statisticData["translation_id"] = statistic.getTranslationKey()
 
             statisticData["unit"] = when (statistic.registry) {
-                BlockGenerator.REGISTRY -> "block"
-                ItemGenerator.REGISTRY -> "item"
-                EntityGenerator.REGISTRY -> "entity_type"
-                CUSTOM -> "custom"
+                BlockGenerator.REGISTRY.native -> "block"
+                ItemGenerator.REGISTRY.native -> "item"
+                EntityGenerator.REGISTRY.native -> "entity_type"
+                CUSTOM.native -> "custom"
                 StatFormatter.DECIMAL_FORMAT -> "decimal_format"
                 StatFormatter.DEFAULT -> "default"
                 StatFormatter.DIVIDE_BY_TEN -> "divide_by_ten"
