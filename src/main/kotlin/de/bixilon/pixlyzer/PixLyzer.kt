@@ -113,12 +113,14 @@ object PixLyzer {
                 continue
             } catch (exception: Throwable) {
                 if (generator.allowedFail) {
+                    println("Generator ${generator.name} crashed: $exception")
                     continue
                 }
                 throw exception
             }
             if (generator.entries == 0) {
                 if (generator.allowEmpty) {
+                    println("Generator ${generator.name} has 0 entries!")
                     continue
                 } else {
                     error("${generator.name} has 0 entries!")
