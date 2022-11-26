@@ -101,8 +101,13 @@ object PixLyzer {
                 println("Can not find module: $module")
                 continue
             }
-            clazz.forceInit()
-            clazz.getDeclaredMethod("start").invoke(null)
+            try {
+                clazz.forceInit()
+                clazz.getDeclaredMethod("start").invoke(null)
+            } catch (error: Throwable) {
+                println("Can not execute module: $error")
+                error.printStackTrace()
+            }
         }
 
         val all: MutableMap<String, Any> = mutableMapOf()
