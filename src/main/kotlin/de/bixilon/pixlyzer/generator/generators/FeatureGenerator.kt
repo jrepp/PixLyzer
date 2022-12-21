@@ -40,6 +40,9 @@ object FeatureGenerator : Generator(
             return null
         }
         val universe = FEATURE_SET_UNIVERSE!!.get(this).toString()
+        if (universe == "main") {
+            return null
+        }
 
         return mapOf(
             "universe" to universe,
