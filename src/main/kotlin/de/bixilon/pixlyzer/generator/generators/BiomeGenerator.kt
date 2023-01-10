@@ -7,7 +7,6 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.mapCast
 import de.bixilon.pixlyzer.util.Util.nullCast
-import net.minecraft.sound.SoundEvent
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 import net.minecraft.world.biome.Biome
@@ -67,14 +66,6 @@ object BiomeGenerator : Generator(
                 (GRASS_COLOR_MODIFIER_SPECIAL_EFFECTS_FIELD?.get(it) as Enum<*>?)?.name?.let {
                     biomeData["grass_color_modifier"] = it
                 }
-
-                (AMBIENT_SOUND_LOOP_EVENT_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<SoundEvent>?)?.ifPresent {
-                    biomeData["ambient_sound_event_loop"] = SoundEventGenerator.REGISTRY.getRawId(it)
-                }
-
-                (BACKGROUND_MUSIC_SPECIAL_EFFECTS_FIELD?.get(it) as Optional<Any>?)?.ifPresent {
-                    biomeData["background_music"] = SoundEventGenerator.REGISTRY.getRawId(MUSIC_CLASS_EVENT_FIELD!!.get(it) as SoundEvent)
-                }
             }
 
             if (biomeData["foliage_color_override"] == null) {
@@ -114,7 +105,7 @@ object BiomeGenerator : Generator(
     }
 
     private val FOLIAGE_COLOR_AT_METHOD_METHOD = try {
-        Biome::class.java.getMethod("getFoliageColorAt", BlockPos::class.java)
+        Biome::class.java.getMethod("getFoliageColor", BlockPos::class.java)
     } catch (exception: Exception) {
         null
     }

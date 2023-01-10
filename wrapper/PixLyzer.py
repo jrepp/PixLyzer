@@ -46,14 +46,14 @@ LIBRARIES = [
 ]
 
 VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json"
-YARN_MANIFEST_URL = "https://meta.fabricmc.net/v2/versions/yarn"
+YARN_MANIFEST_URL = "https://meta.legacyfabric.net/v2/versions/yarn"
 
-TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
-INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
+TINY_MAPPINGS_BASE_URL = "https://repo.legacyfabric.net/repository/legacyfabric/net/fabricmc/yarn/"
+INTERMEDIARY_BASE_URL = "https://raw.githubusercontent.com/Legacy-Fabric/Legacy-Intermediaries/master/mappings/"
 
-COMPILE_VERSION = "22w46a"
+COMPILE_VERSION = "1.13.2"
 
-MAJOR_VERSIONS = [COMPILE_VERSION, "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
+MAJOR_VERSIONS = [COMPILE_VERSION]
 
 failedVersionIds = []
 partlyFailedVersionIds = []
@@ -184,7 +184,7 @@ def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
             if not os.path.isfile(intermediaryMappedJarPath):
                 checkFile(clientJarPath, versionJson["downloads"]["client"]["url"], version["id"])
                 intermediaryMappingsPath = jarBasePath + "_intermediary.tiny"
-                checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + "/intermediary-" + version["id"] + "-v2.jar", version["id"])
+                checkTinyMappings(intermediaryMappingsPath, INTERMEDIARY_BASE_URL + version["id"] + ".tiny", version["id"])
 
                 print("Mapping intermediary jar for %s" % (version["id"]))
                 mapJar(
@@ -199,7 +199,8 @@ def checkDeobfuscatedClientJar(jarBasePath, version, versionJson):
 
             yarnMappingsPath = jarBasePath + "_yarn.tiny"
             buildName = get_yarn_build(version["id"])
-            checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
+            # checkTinyMappings(yarnMappingsPath, TINY_MAPPINGS_BASE_URL + buildName + "/yarn-" + buildName + "-v2.jar", version["id"])
+            checkTinyMappings(yarnMappingsPath, "https://repo.legacyfabric.net/repository/legacyfabric/net%2Ffabricmc%2Fyarn%2F1.13.2%2Bbuild.202206171821%2Fyarn-1.13.2%2Bbuild.202206171821-v2.jar", version["id"])
 
             print("Mapping named jar for %s" % (version["id"]))
             mapJar(
@@ -316,7 +317,7 @@ for version in VERSION_MANIFEST["versions"]:
     classpath += ":target/classes"
 
     # execute
-    if runAndWait("%s -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    if runAndWait("%s -Xverify:none -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005 -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
         print("PixLyzer did not run successfully for %s" % version["id"])
         break
 

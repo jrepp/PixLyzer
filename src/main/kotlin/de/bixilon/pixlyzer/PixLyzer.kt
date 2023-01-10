@@ -60,21 +60,6 @@ object PixLyzer {
         val mbfAssetsIndex = File(args[3])
         val versionId = args[4]
 
-
-        try {
-            Class.forName("net.minecraft.DetectedVersion")
-            throw IllegalStateException("This branch only works with yarn mappings, not with mojangs!")
-        } catch (exception: ClassNotFoundException) {
-        }
-
-        try {
-            Class.forName("net.minecraft.MinecraftVersion")
-        } catch (exception: ClassNotFoundException) {
-            throw IllegalStateException("Can not find minecraft in the classpath. Please add it to the classpath and restart PixLyzer", exception)
-        }
-
-
-
         println("Loading classes...")
         val classesLoadStartTime = System.currentTimeMillis()
 

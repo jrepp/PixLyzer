@@ -2,8 +2,6 @@ package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.EntitySpawner
 import de.bixilon.pixlyzer.generator.Generator
-import de.bixilon.pixlyzer.generator.generators.FeatureGenerator.serializeFeatureSet
-import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
@@ -15,15 +13,11 @@ import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
-import net.minecraft.block.Blocks
-import net.minecraft.block.FluidBlock
-import net.minecraft.client.color.block.BlockColors
-import net.minecraft.fluid.Fluid
 import net.minecraft.particle.ParticleEffect
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Vec3d
-import net.minecraft.util.shape.VoxelShape
+import net.minecraft.util.shapes.VoxelShape
 import net.minecraft.world.BlockView
 import net.minecraft.world.World
 import java.util.*
@@ -53,7 +47,7 @@ object BlockGenerator : Generator(
             val blockData = compound()
             blockData["id"] = REGISTRY.getRawId(block)
             blockData["explosion_resistance"] = block.blastResistance
-            blockData["item"] = ItemGenerator.REGISTRY.getRawId(block.asItem())
+            // blockData["item"] = ItemGenerator.REGISTRY.getRawId(block.item)
             if (block.slipperiness != 0.6f) {
                 blockData["friction"] = block.slipperiness
             }
@@ -68,23 +62,12 @@ object BlockGenerator : Generator(
                 }
             }
             blockData["default_state"] = Block.getRawIdFromState(block.defaultState)
-            if (block.hasDynamicBounds()) {
-                blockData["has_dynamic_shape"] = block.hasDynamicBounds()
+            if (block.dynamicBounds) {
+                blockData["has_dynamic_shape"] = block.dynamicBounds
             }
 
             blockData["class"] = block::class.java.realName
-            blockData["sound_group"] = SoundGroupGenerator.getId(block.soundGroup)
-
-            if (block is FluidBlock) {
-                (FLUID_BLOCK_FLUID_FIELD.get(block) as Fluid).let {
-                    if (FLOWABLE_FLUID_CLASS.isAssignableFrom(it::class.java)) {
-                        blockData["still_fluid"] = FluidGenerator.REGISTRY.getRawId(FLOWABLE_GET_STILL_METHOD.invoke(it) as Fluid)
-                        blockData["flow_fluid"] = FluidGenerator.REGISTRY.getRawId(FLOWABLE_GET_FLOWING_METHOD.invoke(it) as Fluid)
-                    } else {
-                        blockData["fluid"] = FluidGenerator.REGISTRY.getRawId(it)
-                    }
-                }
-            }
+            // blockData["sound_group"] = SoundGroupGenerator.getId(block.soundGroup)
 
 
             block.putOffsetType(blockData)
@@ -95,46 +78,12 @@ object BlockGenerator : Generator(
                 }
             }
             if (block::class.java.of("TorchBlock")) {
-                block.variable<ParticleEffect>("particle")?.type?.let {
-                    blockData["flame_particle"] = ParticleGenerator.REGISTRY.getRawId(it)
+                block.variable<ParticleEffect>("particle")?.particleType()?.let {
+                    //      blockData["flame_particle"] = ParticleGenerator.REGISTRY.getRawId(it)
                 }
-            }
-
-            val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
-                val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS)
-                ID_LIST_GET_METHOD.invoke(blockColorProviderList, BlockGenerator.REGISTRY.getRawId(block)) != null
             }
 
             val states = compound()
-
-            // tints
-            when (block) {
-                Blocks.LARGE_FERN, Blocks.TALL_GRASS -> {
-                    blockData["tint"] = "minecraft:shearing_double_plant_tint"
-                }
-                Blocks.GRASS_BLOCK, Blocks.FERN, Blocks.GRASS, Blocks.POTTED_FERN -> {
-                    blockData["tint"] = "minecraft:grass_tint"
-                }
-                Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM -> {
-                    blockData["tint_color"] = DEFAULT_BLOCK_COLORS.getColor(block.defaultState, null, null, 1)
-                }
-                Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE -> {
-                    blockData["tint"] = "minecraft:foliage_tint"
-                }
-                Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON, waterCauldronBlock -> {
-                    blockData["tint"] = "minecraft:water_tint"
-                }
-
-                Blocks.SUGAR_CANE -> {
-                    blockData["tint"] = "minecraft:sugar_cane_tint"
-                }
-
-                Blocks.LILY_PAD -> {
-                    blockData["tint"] = "minecraft:lily_pad_tint"
-                }
-            }
-
-            REQUIRED_FEATURES?.get(block)?.serializeFeatureSet()?.let { blockData["features"] = it }
 
 
             for (state in stateMap[block]!!) {
@@ -148,9 +97,6 @@ object BlockGenerator : Generator(
                 if (state.hasRandomTicks()) {
                     stateData["is_randomly_ticking"] = state.hasRandomTicks()
                 }
-                if (state.hasSidedTransparency()) {
-                    stateData["has_side_transparency"] = state.hasSidedTransparency()
-                }
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData["requires_tool"] = it.getBoolean(state)
@@ -158,28 +104,8 @@ object BlockGenerator : Generator(
                 stateData["hardness"] = BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float
 
 
-                if (!state.isOpaque) {
-                    stateData["is_opaque"] = state.isOpaque
-                }
+                //    stateData["material"] = MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString()
 
-                stateData["material"] = MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString()
-
-
-                try {
-                    if (hasColorProperties) {
-                        val tintColor = (BLOCK_COLOR_GET_TINT_METHOD_NEW?.invoke(DEFAULT_BLOCK_COLORS, state, null, null, 0) ?: BLOCK_COLOR_GET_TINT_METHOD_OLD?.invoke(DEFAULT_BLOCK_COLORS, state, null, null)) as Int
-                        when (blockData["tint"]?.toString()) {
-                            "minecraft:foliage_tint", "minecraft:lily_pad_tint", "minecraft:grass_tint" -> {
-                            }
-                            else -> {
-                                if (tintColor != -1 && tintColor != 0) {
-                                    stateData["tint_color"] = tintColor
-                                }
-                            }
-                        }
-                    }
-                } catch (exception: Exception) {
-                }
 
                 val propertyData = compound()
 
@@ -193,7 +119,6 @@ object BlockGenerator : Generator(
                     stateData["properties"] = propertyData
                 }
 
-                state.initShapeCache()
 
                 val positionOffset = BLOCK_STATE_GET_OFFSET.invoke(state, EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as Vec3d
 
@@ -212,7 +137,7 @@ object BlockGenerator : Generator(
                 (BLOCK_STATE_GET_RAYCAST_SHAPE?.invoke(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as VoxelShape?)?.add("raycast_shape")
 
 
-                if (!block.hasDynamicBounds()) {
+                if (!block.dynamicBounds) {
                     // cache
                     // ToDo: Still need this data on dynamic shapes :(
 
@@ -339,15 +264,6 @@ object BlockGenerator : Generator(
 
     private val ID_LIST_CLASS = getClass("net.minecraft.util.IdList", "net.minecraft.util.collection.IdList")!!
 
-    private val ID_LIST_GET_METHOD = ID_LIST_CLASS.getDeclaredMethod("get", Int::class.java)
-
-    private val BLOCK_COLORS_PROVIDERS_ID_LIST = getField(BlockColors::class.java, "providers")
-
-    private val TINT_PROPERTIES_METHOD = try {
-        BlockColors::class.java.getDeclaredMethod("method_21592")
-    } catch (exception: Exception) {
-        null
-    }
 
 
     private val PROPERTY_METHOD = getClass("net.minecraft.state.property.Property")!!
@@ -355,7 +271,8 @@ object BlockGenerator : Generator(
     private val PROPERTY_NAME_METHOD = PROPERTY_METHOD.getDeclaredMethod("getName")
 
     private fun VoxelShape.createId(): Int {
-        return VOXEL_SHAPES.getOrPut(this.serialize()) { VOXEL_SHAPES.size }
+        //      return VOXEL_SHAPES.getOrPut(this.serialize()) { VOXEL_SHAPES.size }
+        return 0
     }
 
     private fun allTheSame(array: BooleanArray): Boolean {
@@ -392,7 +309,6 @@ object BlockGenerator : Generator(
     private val FLOWABLE_GET_STILL_METHOD = getGetter(FLOWABLE_FLUID_CLASS, "getStill")!!
     private val FLOWABLE_GET_FLOWING_METHOD = getGetter(FLOWABLE_FLUID_CLASS, "getFlowing")!!
 
-    private val FLUID_BLOCK_FLUID_FIELD = getField(FluidBlock::class.java, "fluid")!!
     private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("fullOpaque")
     private val CACHE_TRANSLUCENT_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("translucent")
     private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
@@ -421,19 +337,6 @@ object BlockGenerator : Generator(
 
     private val BLOCK_STATE_REGISTRY: Iterable<BlockState> = Block::class.java.getDeclaredField("STATE_IDS").get(null) as Iterable<BlockState>
 
-
-    private val DEFAULT_BLOCK_COLORS = BlockColors.create()
-
-    private val BLOCK_COLOR_GET_TINT_METHOD_NEW = try {
-        BlockColors::class.java.getMethod("getColor", BlockState::class.java, Object::class.java, BlockPos::class.java, Int::class.java)
-    } catch (exception: Exception) {
-        null
-    }
-    private val BLOCK_COLOR_GET_TINT_METHOD_OLD = try {
-        BlockColors::class.java.getMethod("getColor", BlockState::class.java, Object::class.java, BlockPos::class.java)
-    } catch (exception: Exception) {
-        null
-    }
 
 
     fun addJsonWithType(input: String, output: MutableMap<Any, Any>, name: String) {

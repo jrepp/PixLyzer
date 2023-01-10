@@ -5,13 +5,12 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.setFinalField
 import net.minecraft.client.network.ClientPlayNetworkHandler
-import net.minecraft.client.network.OtherClientPlayerEntity
 import net.minecraft.client.world.ClientWorld
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.boss.WitherEntity
 import net.minecraft.entity.decoration.ItemFrameEntity
-import net.minecraft.recipe.RecipeManager
+import net.minecraft.entity.player.OtherClientPlayerEntity
 import net.minecraft.scoreboard.Scoreboard
 import net.minecraft.world.World
 import net.minecraft.world.border.WorldBorder
@@ -117,7 +116,6 @@ object EntitySpawner {
         CLIENT_LEVEL.setDimension()
 
         val networkHandler = OBJENSIS.newInstance(ClientPlayNetworkHandler::class.java)
-        networkHandler.recipeManager = RecipeManager()
         getField(ClientWorld::class.java, "networkHandler", "netHandler")!!.set(CLIENT_LEVEL, networkHandler)
     }
 
