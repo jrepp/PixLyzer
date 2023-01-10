@@ -19,7 +19,7 @@ object FeatureGenerator : Generator(
         if (FEATURE_MANAGER == null) {
             return
         }
-        val map = getField(FEATURE_MANAGER::class.java, "featureFlags")!!.get(FEATURE_MANAGER) as Map<Identifier, Any>
+        val map = (getField(FEATURE_MANAGER::class.java, "featureFlags")!!.get(FEATURE_MANAGER) as Map<Identifier, Any>).entries.toList().sortedBy { it.key.toString() }
 
         var index = 0
         for ((identifier, flag) in map) {
