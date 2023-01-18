@@ -1,7 +1,6 @@
 package de.bixilon.pixlyzer.generator
 
 import de.bixilon.pixlyzer.generator.generators.*
-import de.bixilon.pixlyzer.generator.generators.enums.BiomePrecipitationsGenerator
 import de.bixilon.pixlyzer.generator.generators.enums.EnchantmentTargetsGenerator
 import de.bixilon.pixlyzer.generator.generators.variants.CatVariantGenerator
 import de.bixilon.pixlyzer.generator.generators.variants.FrogVariantGenerator
@@ -42,7 +41,6 @@ object Generators {
         PointOfInterestGenerator,
         VillagerProfessionGenerator,
         SoundEventGenerator,
-        BiomePrecipitationsGenerator,
 
         EnchantmentTargetsGenerator,
 

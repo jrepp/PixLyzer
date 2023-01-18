@@ -5,7 +5,8 @@ import de.bixilon.pixlyzer.generator.Generator
 import net.minecraft.MinecraftVersion
 
 object VersionGenerator : Generator(
-    "version"
+    "version",
+    allowedFail = true,
 ) {
     override fun generate() {
         val version = MinecraftVersion::class.java.getDeclaredMethod("create").invoke(null) as GameVersion

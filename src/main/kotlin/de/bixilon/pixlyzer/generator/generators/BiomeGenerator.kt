@@ -35,14 +35,14 @@ object BiomeGenerator : Generator(
 
             val climateParameters = CLIMATE_PARAMETERS_FIELD?.get(biome) ?: biome
 
-            (PRECIPITATION_FIELD.get(climateParameters) as Enum<*>?)?.ordinal?.let {
+            (PRECIPITATION_FIELD!!.get(climateParameters) as Enum<*>?)?.ordinal?.let {
                 biomeData["precipitation"] = it
             }
-            biomeData["temperature"] = TEMPERATURE_FIELD.getFloat(climateParameters)
+            biomeData["temperature"] = TEMPERATURE_FIELD!!.getFloat(climateParameters)
             (TEMPERATURE_MODIFIER_FIELD?.get(climateParameters) as Enum<*>?)?.let {
                 biomeData["temperature_modifier"] = it.name
             }
-            biomeData["downfall"] = DOWNFALL_FIELD.getFloat(climateParameters)
+            biomeData["downfall"] = DOWNFALL_FIELD!!.getFloat(climateParameters)
 
 
             getField(Biome::class.java, "effects")?.get(biome)?.let {
@@ -156,10 +156,10 @@ object BiomeGenerator : Generator(
 
 
     private val CLIMATE_PARAMETERS_FIELD = getField(Biome::class.java, "weather", "climateSettings")
-    private val PRECIPITATION_FIELD = getField(CLIMATE_SETTINGS_CLASS, "precipitation")!!
-    private val TEMPERATURE_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperature", "baseTemperature")!!
+    private val PRECIPITATION_FIELD = getField(CLIMATE_SETTINGS_CLASS, "precipitation")
+    private val TEMPERATURE_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperature", "baseTemperature")
     private val TEMPERATURE_MODIFIER_FIELD = getField(CLIMATE_SETTINGS_CLASS, "temperatureModifier")
-    private val DOWNFALL_FIELD = getField(CLIMATE_SETTINGS_CLASS, "downfall")!!
+    private val DOWNFALL_FIELD = getField(CLIMATE_SETTINGS_CLASS, "downfall")
 
 
     private val BIOME_SKY_COLOR_FIELD = getField(Biome::class.java, "field_21806", "skyColor")
