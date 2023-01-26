@@ -1,6 +1,9 @@
 package de.bixilon.pixlyzer.generator.generators
 
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
+import de.bixilon.pixlyzer.util.ReflectionUtil.getField
+import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.Util.nullCast
 import net.minecraft.block.Blocks
 import net.minecraft.block.FireBlock
@@ -34,10 +37,21 @@ object MiscGenerator : Generator(
         }
     }
 
+    private fun generateMapColor() {
+        val colors = IntArray(64)
+        val clazz = getClass("net.minecraft.block.MapColor", "net.minecraft.block.MaterialColor")!!
+        val field = getField(clazz, "COLORS")!!
+        for ((index, color) in (field.get(null) as Array<Any?>).withIndex()) {
+            colors[index] = color?.variable<Int>("color") ?: -1
+        }
+        this.data["map_color"] = colors.toTypedArray()
+    }
+
     override fun generate() {
         generateBurnChances()
         generateSpreadChances()
         generateFuelTime()
+        generateMapColor()
     }
 
 
