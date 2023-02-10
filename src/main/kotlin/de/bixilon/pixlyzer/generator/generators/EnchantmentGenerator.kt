@@ -25,9 +25,6 @@ object EnchantmentGenerator : Generator(
             }
             enchantmentData["rarity"] = (ENCHANTMENT_RARITY_FIELD.get(enchantment) as Enum<*>).ordinal
 
-            enchantment.type?.let {
-                enchantmentData["category"] = it.name.toLowerCase()
-            }
             val equipmentSlots = mutableListOf<Any>()
 
             for (slot in enchantment.getSlots()) {

@@ -611,5 +611,43 @@
       "DASHING": "DASHING",
       "LAST_POSE_TICK": "LAST_POSE_TICK"
     }
+  },
+  "BlockDisplayEntity": {
+    "data": {
+      "BLOCK_STATE": "BLOCK_STATE"
+    }
+  },
+  "ItemDisplayEntity": {
+    "data": {
+      "ITEM": "ITEM",
+      "ITEM_DISPLAY": "ITEM_DISPLAY"
+    }
+  },
+  "TextDisplayEntity": {
+    "data": {
+      "TEXT": "TEXT",
+      "LINE_WIDTH": "LINE_WIDTH",
+      "BACKGROUND": "BACKGROUND",
+      "TEXT_OPACITY": "TEXT_OPACITY",
+      "TEXT_DISPLAY_FLAGS": "TEXT_DISPLAY_FLAGS"
+    }
+  },
+  "DisplayEntity": {
+    "data": {
+      "INTERPOLATION_START": "INTERPOLATION_START",
+      "INTERPOLATION_DURATION": "INTERPOLATION_DURATION",
+      "TRANSLATION": "TRANSLATION",
+      "SCALE": "SCALE",
+      "LEFT_ROTATION": "LEFT_ROTATION",
+      "RIGHT_ROTATION": "RIGHT_ROTATION",
+      "BILLBOARD": "BILLBOARD",
+      "BRIGHTNESS": "BRIGHTNESS",
+      "VIEW_RANGE": "VIEW_RANGE",
+      "SHADOW_RADIUS": "SHADOW_RADIUS",
+      "SHADOW_STRENGTH": "SHADOW_STRENGTH",
+      "WIDTH": "WIDTH",
+      "HEIGHT": "HEIGHT",
+      "GLOW_COLOR_OVERRIDE": "GLOW_COLOR_OVERRIDE"
+    }
   }
 }

@@ -66,6 +66,9 @@ object EntityDataDataTypeGenerator : Generator(
         "FIREWORK_DATA", "field_17910" -> "FIREWORK_DATA"
         "field_39017", "PAINTING_VARIANT" -> "MOTIF"
         "LONG" -> "LONG"
+        "BLOCK_STATE" -> "BLOCK_STATE"
+        "VECTOR3F" -> "VEC3F"
+        "QUATERNIONF" -> "QUATERNIONF"
         else -> TODO("Unknown meta data type: $this")
     }
 }
