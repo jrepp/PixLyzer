@@ -649,5 +649,18 @@
       "HEIGHT": "HEIGHT",
       "GLOW_COLOR_OVERRIDE": "GLOW_COLOR_OVERRIDE"
     }
+  },
+  "SnifferEntity": {
+    "data": {
+      "STATE": "STATE",
+      "FINISH_DIG_TIME": "FINISH_DIG_TIME"
+    }
+  },
+  "InteractionEntity": {
+    "data": {
+      "WIDTH": "WIDTH",
+      "HEIGHT": "HEIGHT",
+      "RESPONSE": "RESPONSE"
+    }
   }
 }

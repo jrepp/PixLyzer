@@ -69,6 +69,7 @@ object EntityDataDataTypeGenerator : Generator(
         "BLOCK_STATE" -> "BLOCK_STATE"
         "VECTOR3F" -> "VEC3F"
         "QUATERNIONF" -> "QUATERNIONF"
+        "SNIFFER_STATE" -> "SNIFFER_STATE"
         else -> TODO("Unknown meta data type: $this")
     }
 }

@@ -175,6 +175,7 @@ object EntityGenerator : Generator(
             "class_4836" -> "PiglinEntity"
             "class_7102" -> "FrogEntity"
             "HorseBaseEntity" -> "AbstractHorseEntity"
+            "class_8150" -> "InteractionEntity"
             else -> className
         }
     }

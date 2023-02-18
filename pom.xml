@@ -82,7 +82,7 @@
         <dependency>
             <groupId>de.bixilon</groupId>
             <artifactId>mbf-kotlin</artifactId>
-            <version>0.2.1</version>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>org.objenesis</groupId>
@@ -102,7 +102,7 @@
         <dependency>
             <groupId>de.bixilon</groupId>
             <artifactId>kutil</artifactId>
-            <version>1.17.1</version>
+            <version>1.20.1</version>
         </dependency>
 
         <dependency>
