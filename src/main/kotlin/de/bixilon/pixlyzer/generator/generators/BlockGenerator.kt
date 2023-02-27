@@ -227,7 +227,7 @@ object BlockGenerator : Generator(
                         stateData["solid_render"] = it
                     }
 
-                    CACHE_TRANSLUCENT_FIELD.getBoolean(cache).let {
+                    CACHE_TRANSLUCENT_FIELD!!.getBoolean(cache).let {
                         if (it) {
                             return@let
                         }
@@ -394,7 +394,7 @@ object BlockGenerator : Generator(
 
     private val FLUID_BLOCK_FLUID_FIELD = getField(FluidBlock::class.java, "fluid")!!
     private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("fullOpaque")
-    private val CACHE_TRANSLUCENT_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("translucent")
+    private val CACHE_TRANSLUCENT_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "transparent", "translucent")
     private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
     private val CACHE_OCCLUSION_SHAPES_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "extrudedFaces", "shapes")!!
     private val CACHE_COLLISION_SHAPES_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "collisionShape") // ToDo: Not working in < 1.14.3
@@ -413,7 +413,6 @@ object BlockGenerator : Generator(
         BLOCK_STATE_CACHE_FIELD.isAccessible = true
 
         CACHE_SOLID_RENDER_FIELD.isAccessible = true
-        CACHE_TRANSLUCENT_FIELD.isAccessible = true
         CACHE_LIGHT_BLOCK_FIELD.isAccessible = true
         CACHE_OCCLUSION_SHAPES_FIELD.isAccessible = true
         LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
