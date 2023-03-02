@@ -10,7 +10,6 @@ import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
 import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
-import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
@@ -216,8 +215,6 @@ object BlockGenerator : Generator(
                     // cache
                     // ToDo: Still need this data on dynamic shapes :(
 
-                    // val occlusionShape = state.getOcc(EntitySpawner.CLIENT_LEVEL, null )
-
                     val cache = BLOCK_STATE_CACHE_FIELD.get(state)
 
                     CACHE_SOLID_RENDER_FIELD.getBoolean(cache).let {
@@ -255,26 +252,6 @@ object BlockGenerator : Generator(
                         stateData["is_collision_shape_full_block"] = it
                     }
 
-                    (CACHE_OCCLUSION_SHAPES_FIELD.get(cache) as Array<VoxelShape>?)?.let {
-                        val occlusionJson = mutableListOf<Any>()
-                        for (voxelShape in it) {
-                            occlusionJson.add(voxelShape.createId())
-                        }
-                        val firstFace = occlusionJson[0].nullCast<Int>()!!
-                        var allTheSame = true
-                        for (face in occlusionJson) {
-                            if (face.nullCast<Int>()!! != firstFace) {
-                                allTheSame = false
-                                break
-                            }
-                        }
-                        if (allTheSame) {
-                            stateData["occlusion_shape"] = firstFace
-                        } else {
-                            stateData["occlusion_shape"] = occlusionJson
-                        }
-
-                    }
                     (IS_FACE_STURDY?.get(cache) as BooleanArray?)?.let {
                         if (allTheSame(it)) {
                             stateData["is_sturdy"] = it[0]
@@ -396,8 +373,6 @@ object BlockGenerator : Generator(
     private val CACHE_SOLID_RENDER_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("fullOpaque")
     private val CACHE_TRANSLUCENT_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "transparent", "translucent")
     private val CACHE_LIGHT_BLOCK_FIELD = BLOCK_STATE_CACHE_CLASS.getDeclaredField("lightSubtracted")
-    private val CACHE_OCCLUSION_SHAPES_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "extrudedFaces", "shapes")!!
-    private val CACHE_COLLISION_SHAPES_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "collisionShape") // ToDo: Not working in < 1.14.3
     private val LARGE_COLLISION_SHAPE_FIELD = getField(BLOCK_STATE_CACHE_CLASS, "exceedsCube", "field_17651")!!
     private val IS_FACE_STURDY = getField(BLOCK_STATE_CACHE_CLASS, "faceSturdy", "isFaceSturdy", "solidFullSquare")
     private val IS_COLLISION_SHAPE_FULL_BLOCK = getField(BLOCK_STATE_CACHE_CLASS, "exceedsCube", "shapeIsFullCube", "field_17651")
@@ -414,7 +389,6 @@ object BlockGenerator : Generator(
 
         CACHE_SOLID_RENDER_FIELD.isAccessible = true
         CACHE_LIGHT_BLOCK_FIELD.isAccessible = true
-        CACHE_OCCLUSION_SHAPES_FIELD.isAccessible = true
         LARGE_COLLISION_SHAPE_FIELD.isAccessible = true
     }
 
