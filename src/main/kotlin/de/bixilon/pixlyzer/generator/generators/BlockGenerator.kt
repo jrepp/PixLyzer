@@ -104,6 +104,9 @@ object BlockGenerator : Generator(
                 ID_LIST_GET_METHOD.invoke(blockColorProviderList, BlockGenerator.REGISTRY.getRawId(block)) != null
             }
 
+            blockData["material"] = MaterialGenerator.MATERIALS.inverse()[block.material].toString()
+            blockData["hardness"] = block.hardness
+
             val states = compound()
 
             // tints
@@ -111,6 +114,7 @@ object BlockGenerator : Generator(
                 Blocks.LARGE_FERN, Blocks.TALL_GRASS -> {
                     blockData["tint"] = "minecraft:shearing_double_plant_tint"
                 }
+
                 Blocks.GRASS_BLOCK, Blocks.FERN, Blocks.GRASS, Blocks.POTTED_FERN -> {
                     blockData["tint"] = "minecraft:grass_tint"
                 }
@@ -154,14 +158,11 @@ object BlockGenerator : Generator(
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
                     stateData["requires_tool"] = it.getBoolean(state)
                 }
-                stateData["hardness"] = BLOCK_STATE_GET_HARDNESS_METHOD.invoke(state, null, BlockPos(0, 0, 0)) as Float
 
 
                 if (!state.isOpaque) {
                     stateData["is_opaque"] = state.isOpaque
                 }
-
-                stateData["material"] = MaterialGenerator.MATERIALS.inverse()[state.getMaterial()].toString()
 
 
                 try {
