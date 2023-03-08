@@ -7,10 +7,8 @@ import de.bixilon.pixlyzer.generator.generators.VoxelShapeGenerator.serialize
 import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.ReflectionUtil.getGetter
-import de.bixilon.pixlyzer.util.ReflectionUtil.variable
 import de.bixilon.pixlyzer.util.RegistryUtil
 import de.bixilon.pixlyzer.util.Util.compound
-import de.bixilon.pixlyzer.util.Util.of
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -18,7 +16,6 @@ import net.minecraft.block.Blocks
 import net.minecraft.block.FluidBlock
 import net.minecraft.client.color.block.BlockColors
 import net.minecraft.fluid.Fluid
-import net.minecraft.particle.ParticleEffect
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Vec3d
@@ -71,7 +68,10 @@ object BlockGenerator : Generator(
                 blockData["has_dynamic_shape"] = block.hasDynamicBounds()
             }
 
-            blockData["class"] = block::class.java.realName
+            val className = block::class.java.realName
+            if (className != "Block") {
+                blockData["class"] = className
+            }
             blockData["sound_group"] = SoundGroupGenerator.getId(block.soundGroup)
 
             if (block is FluidBlock) {
@@ -87,17 +87,6 @@ object BlockGenerator : Generator(
 
 
             block.putOffsetType(blockData)
-
-            if (block::class.java.of("CampfireBlock")) {
-                block.variable<Boolean>("emitsParticles")?.let {
-                    blockData["lava_particles"] = it
-                }
-            }
-            if (block::class.java.of("TorchBlock")) {
-                block.variable<ParticleEffect>("particle")?.type?.let {
-                    blockData["flame_particle"] = ParticleGenerator.REGISTRY.getRawId(it)
-                }
-            }
 
             val hasColorProperties = (TINT_PROPERTIES_METHOD?.invoke(DEFAULT_BLOCK_COLORS, block) as Set<*>?)?.size?.let { it > 0 } ?: let {
                 val blockColorProviderList = BLOCK_COLORS_PROVIDERS_ID_LIST!!.get(DEFAULT_BLOCK_COLORS)
@@ -149,14 +138,16 @@ object BlockGenerator : Generator(
                     stateData["luminance"] = state.luminance
                 }
                 if (state.hasRandomTicks()) {
-                    stateData["is_randomly_ticking"] = state.hasRandomTicks()
+                    stateData["is_randomly_ticking"] = true
                 }
                 if (state.hasSidedTransparency()) {
-                    stateData["has_side_transparency"] = state.hasSidedTransparency()
+                    stateData["has_side_transparency"] = true
                 }
 
                 REQUIRES_CORRECT_TOOL_FOR_DROP_FIELDS?.let {
-                    stateData["requires_tool"] = it.getBoolean(state)
+                    if (it.getBoolean(state)) {
+                        stateData["requires_tool"] = true
+                    }
                 }
 
 

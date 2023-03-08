@@ -33,13 +33,25 @@ object ItemGenerator : Generator(
             val resourceLocation = REGISTRY.getId(item)
             val itemData = compound()
             itemData["id"] = REGISTRY.getRawId(item)
-            itemData["rarity"] = item.getRarity(ItemStack.EMPTY).ordinal
-            itemData["max_stack_size"] = item.maxCount
-            itemData["max_damage"] = item.maxDamage
-            IS_FIRE_RESISTANT_FIELD?.let {
-                itemData["is_fire_resistant"] = it.getBoolean(item)
+            item.getRarity(ItemStack.EMPTY).ordinal.let {
+                if (it != 0) {
+                    itemData["rarity"] = it
+                }
             }
-            itemData["is_complex"] = item.isNetworkSynced
+            if (item.maxCount != 64) {
+                itemData["max_stack_size"] = item.maxCount
+            }
+            if (item.maxDamage > 0) {
+                itemData["max_damage"] = item.maxDamage
+            }
+            IS_FIRE_RESISTANT_FIELD?.let {
+                if (it.getBoolean(item)) {
+                    itemData["is_fire_resistant"] = true
+                }
+            }
+            if (!item.isNetworkSynced) {
+                itemData["is_complex"] = item.isNetworkSynced
+            }
             item.getTranslationKey()?.let {
                 itemData["translation_key"] = it
             }
@@ -219,8 +231,10 @@ object ItemGenerator : Generator(
             }
 
 
-            itemData["class"] = item::class.java.realName
-
+            val className = item::class.java.realName
+            if (className != "Item") {
+                itemData["class"] = className
+            }
 
             data[resourceLocation.toString()] = itemData
         }
