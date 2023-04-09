@@ -70,6 +70,7 @@ object EntityDataDataTypeGenerator : Generator(
         "VECTOR3F" -> "VEC3F"
         "QUATERNIONF" -> "QUATERNIONF"
         "SNIFFER_STATE" -> "SNIFFER_STATE"
+        "TRANSFORMATION" -> "TRANSFORMATION" // 23w13a_or_b
         else -> TODO("Unknown meta data type: $this")
     }
 }

@@ -18,10 +18,7 @@ object MaterialGenerator : Generator(
             val color = MATERIAL_GET_COLOR_METHOD.invoke(material)
             val colorColor = color::class.java.getDeclaredField("color").getInt(color)
             materialData["color"] = colorColor
-            materialData["push_reaction"] = material.pistonBehavior.name.lowercase(Locale.getDefault())
             materialData["blocks_motion"] = material.blocksMovement()
-            materialData["flammable"] = material.isBurnable
-            materialData["liquid"] = material.isLiquid
             IS_SOFT_MATERIAL_FIELD?.let {
                 materialData["is_soft"] = it.getBoolean(material)
             }

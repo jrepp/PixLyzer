@@ -198,7 +198,9 @@ object BlockGenerator : Generator(
                 }
 
                 state.getCollisionShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("collision_shape")
-                state.getOutlineShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("outline_shape")
+                if (className != "PitcherCropBlock") { // 23w14a: crash because age does not match?
+                    state.getOutlineShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("outline_shape")
+                }
                 // ToDo state.getSidesShape(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION).add("sides_shape")
                 (BLOCK_STATE_GET_RAYCAST_SHAPE?.invoke(EntitySpawner.CLIENT_LEVEL, EMPTY_BLOCK_POSITION) as VoxelShape?)?.add("raycast_shape")
 

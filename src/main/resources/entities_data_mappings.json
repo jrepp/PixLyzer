@@ -22,7 +22,9 @@
       "STUCK_ARROW_COUNT": "LIVING_ENTITY_ARROW_COUNT",
       "STINGER_COUNT": "LIVING_ENTITY_ABSORPTION_HEARTS",
       "field_20348": "LIVING_ENTITY_ABSORPTION_HEARTS",
-      "SLEEPING_POSITION": "LIVING_ENTITY_BED_POSITION"
+      "SLEEPING_POSITION": "LIVING_ENTITY_BED_POSITION",
+      "field_44093": "field_44093",
+      "field_44094": "field_44094"
     }
   },
   "MobEntity": {
@@ -350,7 +352,8 @@
   },
   "TntEntity": {
     "data": {
-      "FUSE": "PRIMED_TNT_FUSE_TIME"
+      "FUSE": "PRIMED_TNT_FUSE_TIME",
+      "field_44108": "field_440108"
     }
   },
   "BlazeEntity": {
@@ -635,6 +638,7 @@
   "DisplayEntity": {
     "data": {
       "INTERPOLATION_START": "INTERPOLATION_START",
+      "START_INTERPOLATION": "INTERPOLATION_START",
       "INTERPOLATION_DURATION": "INTERPOLATION_DURATION",
       "TRANSLATION": "TRANSLATION",
       "SCALE": "SCALE",
@@ -662,6 +666,18 @@
       "WIDTH": "WIDTH",
       "HEIGHT": "HEIGHT",
       "RESPONSE": "RESPONSE"
+    }
+  },
+  "CowEntity": {
+    "data": {
+      "field_44102": "field_44102"
+    }
+  },
+  "class_8399": {
+    "data": {
+      "field_44074": "field_44074",
+      "field_44075": "field_44075",
+      "field_44076": "field_44076"
     }
   }
 }
