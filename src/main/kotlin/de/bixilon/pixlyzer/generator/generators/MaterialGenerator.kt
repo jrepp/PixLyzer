@@ -2,43 +2,49 @@ package de.bixilon.pixlyzer.generator.generators
 
 import com.google.common.collect.HashBiMap
 import de.bixilon.pixlyzer.generator.Generator
+import de.bixilon.pixlyzer.util.ReflectionUtil.getClass
 import de.bixilon.pixlyzer.util.ReflectionUtil.getField
 import de.bixilon.pixlyzer.util.Util.compound
-import net.minecraft.block.Material
 import net.minecraft.util.Identifier
 import java.lang.reflect.Modifier
 import java.util.*
 
 object MaterialGenerator : Generator(
-    "materials"
+    "materials",
+    allowEmpty = true,
 ) {
     override fun generate() {
         for ((resourceLocation, material) in MATERIALS) {
             val materialData = compound()
-            val color = MATERIAL_GET_COLOR_METHOD.invoke(material)
+            val color = MATERIAL_GET_COLOR_METHOD!!.invoke(material)
             val colorColor = color::class.java.getDeclaredField("color").getInt(color)
             materialData["color"] = colorColor
-            materialData["blocks_motion"] = material.blocksMovement()
-            IS_SOFT_MATERIAL_FIELD?.let {
-                materialData["is_soft"] = it.getBoolean(material)
-            }
-            materialData["solid_blocking"] = material.blocksLight()
-            materialData["replaceable"] = material.isReplaceable
-            materialData["solid"] = material.isSolid
+            SOFT?.let { materialData["is_soft"] = it.getBoolean(material) }
+            BLOCK_MOTION?.let { materialData["blocks_motion"] = it.getBoolean(material) }
+            BLOCKS_LIGHT?.let { materialData["solid_blocking"] = it.getBoolean(material) }
+            REPLACEABLE?.let { materialData["replaceable"] = it.getBoolean(material) }
+            SOLID?.let { materialData["solid"] = it.getBoolean(material) }
 
 
             data[resourceLocation.toString()] = materialData
         }
     }
 
-    private val MATERIAL_GET_COLOR_METHOD = Material::class.java.getDeclaredMethod("getColor")
 
-    private val IS_SOFT_MATERIAL_FIELD = getField(Material::class.java, "breakByHand")
+    val CLASS = getClass("net.minecraft.block.Material")
+    private val MATERIAL_GET_COLOR_METHOD = CLASS?.getDeclaredMethod("getColor")
 
-    private fun getMaterials(): HashBiMap<Identifier, Material> {
-        val materials: HashBiMap<Identifier, Material> = HashBiMap.create()
-        for (field in Material::class.java.declaredFields) {
-            if (field.type != Material::class.java) {
+    private val SOFT = getField(CLASS, "breakByHand")
+    private val BLOCK_MOTION = getField(CLASS, "blocksMovement")
+    private val REPLACEABLE = getField(CLASS, "replaceable")
+    private val SOLID = getField(CLASS, "isSolid")
+    private val BLOCKS_LIGHT = getField(CLASS, "blocksLight")
+
+    private fun getMaterials(): HashBiMap<Identifier, Any> {
+        if (CLASS == null) return HashBiMap.create()
+        val materials: HashBiMap<Identifier, Any> = HashBiMap.create()
+        for (field in CLASS.declaredFields) {
+            if (field.type != CLASS) {
                 continue
             }
             if (!Modifier.isStatic(field.modifiers)) {
@@ -46,7 +52,7 @@ object MaterialGenerator : Generator(
             }
 
             field.isAccessible = true
-            materials[Identifier(field.name.lowercase(Locale.getDefault()))] = field.get(null) as Material
+            materials[Identifier(field.name.lowercase(Locale.getDefault()))] = field.get(null)
         }
 
         return materials

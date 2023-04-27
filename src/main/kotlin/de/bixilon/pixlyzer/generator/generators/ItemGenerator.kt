@@ -14,7 +14,6 @@ import de.bixilon.pixlyzer.util.Util.nullCast
 import de.bixilon.pixlyzer.util.Util.realName
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
-import net.minecraft.block.Material
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.EquipmentSlot
 import net.minecraft.fluid.Fluid
@@ -120,7 +119,7 @@ object ItemGenerator : Generator(
                     itemData["strippables_blocks"] = strippables
                 }
 
-                AXE_EFFECTIVE_MATERIALS?.get(item)?.nullCast<Collection<Material>>()?.let {
+                AXE_EFFECTIVE_MATERIALS?.get(item)?.nullCast<Collection<Any>>()?.let {
                     val effectiveMaterials = mutableListOf<String>()
 
                     for (material in it) {

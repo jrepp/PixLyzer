@@ -93,7 +93,7 @@ object BlockGenerator : Generator(
                 ID_LIST_GET_METHOD.invoke(blockColorProviderList, BlockGenerator.REGISTRY.getRawId(block)) != null
             }
 
-            blockData["material"] = MaterialGenerator.MATERIALS.inverse()[block.material].toString()
+            MATERIAL?.let { blockData["material"] = MaterialGenerator.MATERIALS.inverse()[it.invoke(block)].toString() }
             blockData["hardness"] = block.hardness
 
             val states = compound()
@@ -299,6 +299,8 @@ object BlockGenerator : Generator(
     } catch (exception: Exception) {
         BlockState::class.java.getMethod("getOffsetPos", BlockView::class.java, BlockPos::class.java)
     }
+
+    private val MATERIAL = getGetter(Block::class.java, "getMaterial")
 
     private val BLOCK_GET_HARDNESS_METHOD = getClass("net.minecraft.block.AbstractBlock")?.getGetter("getHardness")
     private val BLOCK_SETTINGS_FIELD = getField(getClass("net.minecraft.block.AbstractBlock"), "settings")
