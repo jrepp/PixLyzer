@@ -44,7 +44,7 @@ object MaterialGenerator : Generator(
         if (CLASS == null) return HashBiMap.create()
         val materials: HashBiMap<Identifier, Any> = HashBiMap.create()
         for (field in CLASS.declaredFields) {
-            if (field.type != CLASS) {
+            if (field.type.name != CLASS.name) {
                 continue
             }
             if (!Modifier.isStatic(field.modifiers)) {
