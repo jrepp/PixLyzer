@@ -22,7 +22,6 @@ object StatisticsGenerator : Generator(
             val statisticData = compound()
             statisticData["id"] = REGISTRY.getRawId(statistic)
 
-            statisticData["translation_id"] = statistic.getTranslationKey()
 
             val registry = registryField.get(statistic)!!
 

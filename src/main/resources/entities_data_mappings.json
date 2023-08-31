@@ -652,7 +652,8 @@
       "WIDTH": "WIDTH",
       "HEIGHT": "HEIGHT",
       "GLOW_COLOR_OVERRIDE": "GLOW_COLOR_OVERRIDE",
-      "field_43151": "INTERPOLATION_START"
+      "field_43151": "INTERPOLATION_START",
+      "TELEPORT_DURATION": "TELEPORT_DURATION"
     }
   },
   "SnifferEntity": {
