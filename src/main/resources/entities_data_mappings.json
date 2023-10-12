@@ -680,5 +680,15 @@
       "field_44075": "field_44075",
       "field_44076": "field_44076"
     }
+  },
+  "VehicleEntity": {
+    "data": {
+      "DAMAGE_WOBBLE_TICKS": "WOBBLE_TICKS",
+      "DAMAGE_WOBBLE_SIDE": "WOBBLE_SIDE",
+      "DAMAGE_WOBBLE_STRENGTH": "WOBBLE_STRENGTH",
+      "damageWobbleTicks": "WOBBLE_TICKS",
+      "damageWobbleSide": "WOBBLE_SIDE",
+      "damageWobbleStrength": "WOBBLE_STRENGTH"
+    }
   }
 }
