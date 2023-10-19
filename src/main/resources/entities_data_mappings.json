@@ -353,7 +353,8 @@
   "TntEntity": {
     "data": {
       "FUSE": "PRIMED_TNT_FUSE_TIME",
-      "field_44108": "field_440108"
+      "field_44108": "field_440108",
+      "BLOCK_STATE": "BLOCK_STATE"
     }
   },
   "BlazeEntity": {
@@ -366,7 +367,7 @@
       "FUSE_SPEED": "CREEPER_STATE",
       "CHARGED": "CREEPER_IS_CHARGED",
       "IGNITED": "CREEPER_IS_IGNITED",
-      "field_19170": "3d_SHAREWARE_D20_BOOLEAN"
+      "field_19170": "3D_SHAREWARE_D20_BOOLEAN"
     }
   },
   "EndermanEntity": {
