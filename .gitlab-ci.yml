@@ -2,7 +2,7 @@ variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
   MAVEN_CLI_OPTS: "--errors --fail-at-end --show-version"
 
-image: gitlab-registry.bixilon.de:443/bixilon/pix-lyzer-docker-container:master
+image: gitlab-registry.bixilon.de:443/bixilon/pix-lyzer-docker-container
 
 cache:
   paths:
