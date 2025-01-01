@@ -50,7 +50,7 @@ YARN_MANIFEST_URL = "https://meta.fabricmc.net/v2/versions/yarn"
 TINY_MAPPINGS_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/yarn/"
 INTERMEDIARY_BASE_URL = "https://maven.fabricmc.net/net/fabricmc/intermediary/"
 
-COMPILE_VERSION = "22w45a"
+COMPILE_VERSION = "23w41a"
 
 MAJOR_VERSIONS = [COMPILE_VERSION, "1.19.3", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4"]
 
@@ -234,6 +234,15 @@ def replaceInFile(file, search, replace):
                 fout.write(line.replace(search, replace))
 
 
+def download_dependencies(version):
+    print("Installing dependencies (to %s)...." % DEPENDENCIES_FOLDER)
+    minecraft_launcher_lib.install.install_libraries(version, DEPENDENCIES_FOLDER, {})
+
+    print("Classpath: ")
+    print(minecraft_launcher_lib.command.get_libraries(version, DEPENDENCIES_FOLDER).replace(DEPENDENCIES_FOLDER + "versions/%s/%s.jar" % (version["id"], version["id"]), DATA_FOLDER + version["id"] + "_yarn/" + version["id"] + "-exhibitionism.jar"))
+    print("All dependencies set!")
+
+
 def compilePixLyzer():
     global DONT_COMPILE
     if DONT_COMPILE:
@@ -245,7 +254,11 @@ def compilePixLyzer():
     for versionEntry in searched:
         compileVersion[versionEntry] = searched[versionEntry]
 
-    checkJars(compileVersion, getVersionJson(compileVersion))
+    versionJson = getVersionJson(compileVersion)
+
+    checkJars(compileVersion, versionJson)
+    download_dependencies(versionJson)
+
     if runAndWait('mvn clean verify') != 0:
         raise Exception("Can not compile PixLyzer")
     print("PixLyzer is now compiled")
@@ -302,7 +315,7 @@ for version in VERSION_MANIFEST["versions"]:
     versionJson = getVersionJson(version)
 
     checkJars(version, versionJson)
-    minecraft_launcher_lib.install.install_libraries(versionJson, DEPENDENCIES_FOLDER, {})
+    download_dependencies(versionJson)
 
     if DOWNLOAD_AND_MAP_ONLY_MODE:
         break
@@ -315,9 +328,9 @@ for version in VERSION_MANIFEST["versions"]:
     classpath += ":target/classes"
 
     # execute
-    if runAndWait("%s --add-opens java.base/java.lang=ALL-UNNAMED -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % (JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
-        print("PixLyzer did not run successfully for %s" % version["id"])
-        break
+    #if runAndWait("%s --add-opens java.base/java.lang=ALL-UNNAMED -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % #(JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+    #    print("PixLyzer did not run successfully for %s" % version["id"])
+    #    break
 
     print("Done generating %s in %s" % (version["id"], (datetime.now() - versionStartTime)))
 
