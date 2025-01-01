@@ -27,8 +27,8 @@ if not os.path.isdir(DATA_FOLDER):
     os.mkdir(DATA_FOLDER)
 
 JAVA_PATH = "java"
-TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.8.6/tiny-remapper-0.8.6-fat.jar"
-TINY_REMAPPER_PATH = LIBRARIES_PATH + "tiny-remapper-0.8.6-fat.jar"
+TINY_REMAPPER_DOWNLOAD_PATH = "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.10.4/tiny-remapper-0.10.4-fat.jar"
+TINY_REMAPPER_PATH = LIBRARIES_PATH + "tiny-remapper-0.10.4-fat.jar"
 
 KOTLIN_VERSION = "1.7.21"
 JACKSON_VERSION = "2.14.0"
