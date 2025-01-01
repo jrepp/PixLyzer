@@ -328,9 +328,9 @@ for version in VERSION_MANIFEST["versions"]:
     classpath += ":target/classes"
 
     # execute
-    #if runAndWait("%s --add-opens java.base/java.lang=ALL-UNNAMED -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % #(JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
-    #    print("PixLyzer did not run successfully for %s" % version["id"])
-    #    break
+    if runAndWait("%s --add-opens java.base/java.lang=ALL-UNNAMED -Xverify:none -cp \"%s\" de.bixilon.pixlyzer.PixLyzer \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"" % #(JAVA_PATH, classpath, OUT_FOLDER + version["id"], HASH_FOLDER, JSON_ASSETS_HASH_INDEX_FILE, MBF_ASSETS_HASH_INDEX_FILE, version["id"])) != 0:
+        print("PixLyzer did not run successfully for %s" % version["id"])
+        break
 
     print("Done generating %s in %s" % (version["id"], (datetime.now() - versionStartTime)))
 
