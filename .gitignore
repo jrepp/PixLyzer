@@ -1,8 +1,7 @@
 .idea/
 *.iml
-out/
-target/
-src/main/resources/*.jar
+.gradle/
+.kotlin/
+build/
+data/
 logs/
-hash/
-wrapper/libraries
