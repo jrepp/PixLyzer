@@ -27,10 +27,11 @@ object Check {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val (output, reports) = args.map(::File)
+        val (store, version, reports) = args
+        val output = File(store, "json/$version")
         fun data(name: String) = MAPPER.readTree(output.resolve("$name.json"))
 
-        val registries = MAPPER.readTree(reports.resolve("registries.json"))
+        val registries = MAPPER.readTree(File(reports, "registries.json"))
         for ((name, registry) in REGISTRIES) {
             // Entities also contain the abstract classes, which have no id.
             val actual = data(name).properties().filter { it.value.has("id") }.associate { it.key to it.value["id"].asInt() }
@@ -39,7 +40,7 @@ object Check {
         }
 
         val blocks = data("blocks")
-        for ((name, block) in MAPPER.readTree(reports.resolve("blocks.json")).properties()) {
+        for ((name, block) in MAPPER.readTree(File(reports, "blocks.json")).properties()) {
             val states = blocks[name]?.get("states") ?: continue // already reported above
             expect("$name/states", block["states"].size(), states.size())
             for (state in block["states"]) {
@@ -52,7 +53,7 @@ object Check {
 
         val rarities = data("rarities").map { it["name"].asText() }
         val items = data("items")
-        for ((name, item) in MAPPER.readTree(reports.resolve("items.json")).properties()) {
+        for ((name, item) in MAPPER.readTree(File(reports, "items.json")).properties()) {
             val components = item["components"]
             val actual = items[name] ?: continue
             expect("$name/max_stack_size", components["minecraft:max_stack_size"].asInt(), actual["max_stack_size"]?.asInt() ?: 64)

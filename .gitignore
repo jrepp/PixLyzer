@@ -3,5 +3,4 @@
 .gradle/
 .kotlin/
 build/
-data/
 logs/

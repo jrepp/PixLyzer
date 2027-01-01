@@ -14,8 +14,23 @@ You need Java 21.
 ./gradlew generate -Pminecraft=1.21.1
 ```
 
-This writes one JSON file per topic to `data/1.21.1/`, and everything together as `hash/<xx>/<sha1>.mbf`, which is the file Minosoft
-loads. `-Poutput=<directory>` writes somewhere else. Run one version at a time: two builds in the same folder disturb each other.
+Run one version at a time: two builds in the same folder disturb each other.
+
+## Where the data is
+
+The data is derived from Minecraft and is not published. It stays in one folder on your computer, `~/.local/share/pixlyzer`, or the one that
+the environment variable `PIXLYZER_DATA` names. Both PixLyzer and Minosoft use it.
+
+| Path | Content |
+| --- | --- |
+| `index.json` | The current file of every Minecraft version: `{"1.21.1": "<sha1>"}` |
+| `hash/<first two characters>/<sha1>.mbf` | All data of a version in one file. This is what Minosoft loads. |
+| `json/<version>/<topic>.json` | The same data to read and compare |
+
+Refer to data by its Minecraft version, and to one exact state of it by the SHA-1. Equal input gives equal files, so anyone with the same commit
+gets the same SHA-1. Minosoft pins it as `pixlyzer_hash` in `assets_properties.json`.
+
+## Checking the data
 
 Minecraft's own data generator knows the ids, block states and item properties too. Compare with its reports (1.21 and newer):
 
