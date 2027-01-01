@@ -1,87 +1,59 @@
 # PixLyzer
 
-This tool acts like a minecraft jar mod. It generates all kind of data for versions that are supported by yarn. This is just the repository for the program, if you search for data, check here:
-https://gitlab.bixilon.de/bixilon/pixlyzer-data
+PixLyzer starts Minecraft's classes without a window or a server and writes down what it finds: ids, block states, shapes, hardness,
+item properties, entity sizes and much more. [Minosoft](https://github.com/jrepp/Minosoft) reads this data.
 
-If you are looking for a way to take a nicer look at the data, checkout [PixLyzer Vitrine](https://gitlab.bixilon.de/bixilon/pixlyzer-vitrine)
+This is a fork of [Bixilon's PixLyzer](https://gitlab.bixilon.de/bixilon/pixlyzer). The original runs on Yarn names and covers
+Minecraft 1.14 to 1.20.4; it is unchanged on the `yarn` branch. This version runs on Mojang's names and covers 1.20.4 and 1.21.1.
 
-## Contributing
+## Usage
 
-I'd be happy. Just make a PR and ensure, it is working for most versions (And please test with: `latest`, `1.17`, `1.16.5`, `1.15.2`, `1.14.4`, gitlab ci will do so automatically). Also tell me, if I should regenerate the assets for older versions. If you are not sure what branch to choose: `yarn`. The `mojang` is old and won't be used anymore.
+You need Java 21.
+
+```sh
+./gradlew generate -Pminecraft=1.21.1
+```
+
+This writes one JSON file per topic to `data/1.21.1/`, and everything together as `hash/<xx>/<sha1>.mbf`, which is the file Minosoft
+loads. `-Poutput=<directory>` writes somewhere else. Run one version at a time: two builds in the same folder disturb each other.
+
+Minecraft's own data generator knows the ids, block states and item properties too. Compare with its reports (1.21 and newer):
+
+```sh
+java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports
+./gradlew generate checkReports -Pminecraft=1.21.1 -Preports=<directory with the reports>
+```
+
+## Adding a Minecraft version
+
+1. Copy the newest folder in `src/` that starts with `mc` and name it after the version. `VersionData.kt` holds everything that differs
+   between versions, the rest is shared.
+2. Run `generate` and fix what does not compile. Reading a private field that no longer exists is an error, never a gap in the data.
+3. Entity data that has no name yet is listed at the end. Add it to `src/main/resources/names.json`.
+
+`names.json` also translates class names. They are part of the format, because Minosoft selects its block and item types by them, and
+they are Yarn names for historical reasons. Classes that are not listed keep their Mojang name.
+
+## Differences from the original data
+
+The 1.20.4 data matches the original except for these corrections:
+
+- Tint colors of block states are present. The original silently lost them.
+- `is_collision_shape_full_block` is true for full blocks. It used to be a copy of `large_collision_shape`, which is true for walls and fences.
+- `sound_type_pitch` is written whenever the pitch is not 1, not only when the volume is not 1.
+- Decorated pots have their own sounds, and pitcher crops have an outline.
+- `work_station` is gone. It was always -1.
+- The names of a few sound groups are Mojang's.
+
+Since 1.21 the server sends enchantments and paintings. The files contain those of a vanilla server, with the same ids.
 
 ## Generated data
 
-- All ids
-- Entity data
-  - Entity id, sizes, health, modifiers
-  - Identifier, Inherits
-  - Meta data
-  - More
-- Items
-  - Diggable blocks
-  - Spawn eggs tint colors
-    - Dig speeds
-    - Valid slots (for armor)
-    - Way more!
-- Dimensions
-- Blocks
-    - Models
-    - States
-    - Explosion resistance
-    - Hardness
-    - Sound effects
-    - Tint colors (for redstone, etc)
-    - Speed and Jump modifiers
-    - Way more!
-- Biomes
-    - Tint colors
-    - Temperature, Scale, Downfall, etc
-    - Sky, fog color, etc
-- Biome categories
-- Biome precipitations
-- Block entities
-- Creative inventory tabs
-- Enchantments
-    - Min/Max Level
-    - Categories
-- Rarities
-- Menu Types (aka inventories)
-- Mob effects
-    - Modifiers
-- Motives
-    - Sizes
-- Sounds
-- Villager data
-    - Professions
-    - Points of interest
-    - Types
-- Particles
-  - Models
-- Statistics
-- General version information
-  - Version name
-  - Protocol version
-  - Data version
-- Block entities
-- Sounds
-  - Categories
-  - Sounds
-- Way more!
+- Blocks: states, shapes, hardness, explosion resistance, light, tints, sounds
+- Items: stack size, durability, rarity, food, tools, armor, music discs, spawn eggs
+- Entities: size, attributes, entity data with names, class hierarchy
+- Fluids, particles, sounds and sound groups, status effects, potions, enchantments, paintings
+- Block entities, container types, command argument types, statistics, villager professions and types, points of interest
+- Fuel times, fire spread, map colors
 
-## Planned things
-
-- Entity models
-- Entity events/animation/states (however you want to call them)
-- Block entity models
-- Packets
-- Way more!
-
-## Dependencies
-
-- [Maven](https://maven.apache.org/)
-- [yarn](https://github.com/FabricMC/yarn)
-- [objenesis](https://github.com/easymock/objenesis)
-- [Kotlin](https://kotlinlang.org/)
-- [Exhibitionism](https://github.com/HeartPattern/Exhibitionism)
-- [ujson](https://pypi.org/project/ujson/)
-- [minecraft-launcher-lib](https://pypi.org/project/minecraft-launcher-lib/)
+Not included: biomes, dimensions and chat types, which the server sends, and models.
