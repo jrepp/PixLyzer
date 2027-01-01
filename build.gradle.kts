@@ -39,13 +39,16 @@ kotlin {
     compilerOptions.jvmTarget = JvmTarget.JVM_21
 }
 
+// Minosoft looks in the same place, so nothing has to be copied or published.
+val store = providers.environmentVariable("PIXLYZER_DATA").getOrElse("${System.getProperty("user.home")}/.local/share/pixlyzer")
+
 tasks.register<JavaExec>("generate") {
     group = "pixlyzer"
-    description = "Writes the data of the chosen Minecraft version to data/<version>"
+    description = "Writes the data of the chosen Minecraft version to the local data store"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "de.bixilon.pixlyzer.PixLyzer"
     workingDir = layout.buildDirectory.dir("run").get().asFile
-    args(providers.gradleProperty("output").getOrElse("$projectDir/data/$minecraft"))
+    args(store)
     doFirst { workingDir.mkdirs() }
 }
 
@@ -54,5 +57,5 @@ tasks.register<JavaExec>("checkReports") {
     description = "Compares the generated data with the reports of Minecraft's data generator: -Preports=<directory>"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "de.bixilon.pixlyzer.Check"
-    args(providers.gradleProperty("output").getOrElse("$projectDir/data/$minecraft"), providers.gradleProperty("reports").getOrElse("reports"))
+    args(store, minecraft, providers.gradleProperty("reports").getOrElse("reports"))
 }
